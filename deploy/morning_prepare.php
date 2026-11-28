@@ -192,6 +192,19 @@ function mp_score(array $it, array $now): array
     return $it;
 }
 
+function mp_fix_air_headline(string $text): string
+{
+    $lines = preg_split('/\R/u', $text) ?: [];
+    if (count($lines) < 2 || trim($lines[0]) === '') {
+        return $text;
+    }
+    if (trim($lines[1]) === '') {
+        return $text;
+    }
+    array_splice($lines, 1, 0, ['']);
+    return implode("\n", $lines);
+}
+
 function mp_normalize_cta(string $text, array $cfg): string
 {
     $lines = preg_split('/\R/u', $text) ?: [];
@@ -270,12 +283,23 @@ function mp_call_model(string $prompt, array $cfg): array
     $account = na100_secret($cfg['cloudflare_account_file']);
     $url = 'https://api.cloudflare.com/client/v4/accounts/' . $account
          . '/ai/run/' . $cfg['cloudflare_model'];
-    $payload = json_encode([
+    $payloadData = [
         'messages' => [[
             'role' => 'user', 'content' => $prompt,
         ]],
         'max_tokens' => 3200,
-    ], JSON_UNESCAPED_UNICODE);
+    ];
+    if (strpos(strtolower($cfg['cloudflare_model']), 'qwen3.8') !== false) {
+        // У qwen3.8 reasoning по умолчанию xhigh; просим сразу готовый текст.
+        $payloadData = [
+            'messages' => [
+                ['role' => 'system', 'content' => 'Отвечай только готовым текстом, без рассуждений.'],
+                ['role' => 'user', 'content' => $prompt],
+            ],
+            'reasoning_effort' => 'low',
+        ];
+    }
+    $payload = json_encode($payloadData, JSON_UNESCAPED_UNICODE);
     $ch = curl_init($url);
     curl_setopt_array($ch, [
         CURLOPT_POST => true,
@@ -285,13 +309,14 @@ function mp_call_model(string $prompt, array $cfg): array
             'Content-Type: application/json',
         ],
         CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 120,
+        CURLOPT_TIMEOUT => strpos(strtolower($cfg['cloudflare_model']), 'qwen3.8') !== false ? 300 : 120,
     ]);
     $raw = curl_exec($ch);
     $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlErr = curl_error($ch);
     curl_close($ch);
     if ($raw === false || $code < 200 || $code >= 300) {
-        return ['', 'HTTP ' . $code];
+        return ['', 'HTTP ' . $code . ' ERR=' . substr($curlErr, 0, 160)];
     }
     $data = json_decode((string) $raw, true);
     $choices = $data['result']['choices'] ?? [];
@@ -548,18 +573,22 @@ $validationErrors = [];
 while ($text !== '') {
     $text = mp_normalize_cta($text, $cfg);
     $text = mp_fix_headline($text);
+    $text = mp_fix_air_headline($text);
     [$errors, $warnings] = na100_validate($text, $cfg, ['free_tail' => true, 'min_len' => $minLen, 'max_len' => 3500]);
     if (!$errors) {
         break;
     }
     $validationErrors = $errors;
-    if ($attempts >= 3) {
+    if ($attempts >= 5) {
         $text = '';
         break;
     }
     $attempts++;
     $fix = "\nПРЕДЫДУЩИЙ ВЫВОД НЕ ПРОШЕЛ ПРОВЕРКУ: " . implode('; ', $errors)
-         . "\nИсправь ровно эти ошибки и верни готовый текст.\n";
+         . "\nЕсли ошибка длины — расширь уже написанные абзацы, добавив следствия "
+         . "и объяснения на основе тех же фактов, без новых сведений. "
+         . "Минимум 2000 знаков, максимум 3500. "
+         . "\nВот предыдущий текст:\n" . $text . "\nИсправь и верни готовый текст.\n";
     [$text, $modelError] = mp_call_model($prompt . $fix, $cfg);
 }
 

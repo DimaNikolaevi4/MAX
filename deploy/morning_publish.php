@@ -39,7 +39,7 @@ function mp_api(string $token, string $method, string $url, ?string $payload = n
     $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
     if ($raw === false || $code < 200 || $code >= 300) {
-        throw new RuntimeException('MAX API HTTP ' . $code);
+        throw new RuntimeException('MAX API HTTP ' . $code . ' BODY=' . substr((string) $raw, 0, 300));
     }
     return (string) $raw;
 }
@@ -120,9 +120,11 @@ try {
     } else {
         $q['status'] = 'publishing';
         mp_atomic($queueFile, json_encode($q, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
-        $token = na100_secret($channel === 'na100'
-            ? $cfg['na100_token_file'] : $cfg['token_file']);
-        $chatId = $channel === 'na100' ? $cfg['na100_chat_id'] : $cfg['chat_id'];
+        $tokenFile = $channel === 'calendar' ? $cfg['calendar_token_file']
+                   : ($channel === 'na100' ? $cfg['na100_token_file'] : $cfg['token_file']);
+        $token = na100_secret($tokenFile);
+        $chatId = $channel === 'calendar' ? $cfg['calendar_chat_id']
+                : ($channel === 'na100' ? $cfg['na100_chat_id'] : $cfg['chat_id']);
         $head = json_decode(mp_api($token, 'POST', 'https://platform-api2.max.ru/uploads?type=image'), true);
         $upUrl = (string) ($head['url'] ?? '');
         if ($upUrl === '') {
@@ -135,12 +137,15 @@ try {
         if ($mediaToken === '') {
             throw new RuntimeException('нет media token');
         }
-        $payload = json_encode([
+        $message = [
             'text' => $q['text'],
             'format' => 'markdown',
-            'notify' => true,
             'attachments' => [['type' => 'image', 'payload' => ['token' => $mediaToken]]],
-        ], JSON_UNESCAPED_UNICODE);
+        ];
+        if ($channel !== 'calendar') {
+            $message['notify'] = true;
+        }
+        $payload = json_encode($message, JSON_UNESCAPED_UNICODE);
         $res = json_decode(mp_api($token, 'POST',
                                   'https://platform-api2.max.ru/messages?chat_id='
                                   . $chatId, $payload), true);

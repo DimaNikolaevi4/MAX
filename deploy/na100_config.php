@@ -17,6 +17,8 @@ function na100_config(): array
         'chat_id' => -76927529477469,
         'na100_token_file' => $data . '/na100_token.txt',
         'na100_chat_id' => -76927529477469,
+        'calendar_token_file' => $data . '/calendar_token.txt',
+        'calendar_chat_id' => -81186287281501,
         'cloudflare_token_file' => $data . '/cloudflare-token.txt',
         'cloudflare_account_file' => $data . '/cloudflare-account.txt',
         'cloudflare_model' => '@cf/openai/gpt-oss-120b',
