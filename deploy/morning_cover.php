@@ -40,14 +40,27 @@ function mc_crop_16x9(string $bg, int $w = 1600, int $h = 900): GdImage
     return $out;
 }
 
-function mc_overlay(GdImage $im, int $x, int $y, int $w, int $h, int $alpha): void
+function mc_brightness(GdImage $im): float
+{
+    $sum = 0;
+    $n = 0;
+    for ($y = 20; $y < imagesy($im); $y += 60) {
+        for ($x = 20; $x < imagesx($im); $x += 60) {
+            $rgb = imagecolorat($im, $x, $y);
+            $sum += (($rgb >> 16) & 0xFF) * 0.299 + (($rgb >> 8) & 0xFF) * 0.587
+                  + ($rgb & 0xFF) * 0.114;
+            $n++;
+        }
+    }
+    return $n ? $sum / $n : 0;
+}
+
+function mc_overlay(GdImage $im, int $x, int $y, int $w, int $h, int $percent): void
 {
     $layer = imagecreatetruecolor($w, $h);
-    imagealphablending($layer, false);
-    $black = imagecolorallocatealpha($layer, 4, 8, 20, $alpha);
+    $black = imagecolorallocate($layer, 4, 8, 20);
     imagefilledrectangle($layer, 0, 0, $w, $h, $black);
-    imagesavealpha($layer, true);
-    imagecopy($im, $layer, $x, $y, 0, 0, $w, $h);
+    imagecopymerge($im, $layer, $x, $y, 0, 0, $w, $h, max(0, min(100, $percent)));
     imagedestroy($layer);
 }
 
@@ -87,8 +100,9 @@ function mc_make_cover(string $bgFile, string $font, string $outFile,
 {
     $im = mc_crop_16x9($bgFile);
     imagealphablending($im, true);
-    mc_overlay($im, 0, 0, 900, 900, 76);
-    mc_overlay($im, 900, 0, 700, 900, 96);
+    $bright = mc_brightness($im) > 110;
+    mc_overlay($im, 0, 0, 900, 900, $bright ? 65 : 45);
+    mc_overlay($im, 900, 0, 700, 900, $bright ? 70 : 55);
 
     $white = imagecolorallocate($im, 245, 248, 255);
     $green = imagecolorallocate($im, 64, 230, 160);
@@ -100,7 +114,7 @@ function mc_make_cover(string $bgFile, string $font, string $outFile,
     imagettftext($im, 96, 0, 70, 440, $white, $font, 'и технологии');
     imagettftext($im, 48, 0, 70, 570, $green, $font, mc_ru_date($date));
     imagettftext($im, 36, 0, 70, 655, $gray, $font, 'Ежедневный утренний обзор');
-    imagettftext($im, 30, 0, 70, 745, $gray, $font, 'max.ru/channel_na100');
+    imagettftext($im, 30, 0, 70, 745, $gray, $font, 'max.ru/channel_ainow');
 
     imageline($im, 900, 60, 900, 840, $line);
     imagettftext($im, 34, 0, 970, 100, $white, $font, 'Ф О Р М А Т');
