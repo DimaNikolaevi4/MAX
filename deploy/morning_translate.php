@@ -18,8 +18,9 @@ function mt_call(string $prompt, array $cfg): string
 {
     $token = na100_secret($cfg['cloudflare_token_file']);
     $account = na100_secret($cfg['cloudflare_account_file']);
+    $model = (string) ($cfg['cloudflare_translate_model'] ?? $cfg['cloudflare_model']);
     $url = 'https://api.cloudflare.com/client/v4/accounts/' . $account
-         . '/ai/run/' . $cfg['cloudflare_model'];
+         . '/ai/run/' . $model;
     $payload = json_encode([
         'messages' => [['role' => 'user', 'content' => $prompt]],
         'max_tokens' => 900,

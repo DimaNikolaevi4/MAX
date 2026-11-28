@@ -20,6 +20,16 @@ function na100_config(): array
         'cloudflare_token_file' => $data . '/cloudflare-token.txt',
         'cloudflare_account_file' => $data . '/cloudflare-account.txt',
         'cloudflare_model' => '@cf/openai/gpt-oss-120b',
+        // Перевод сюжетов: дешёвая быстрая модель, Basic Workers AI.
+        'cloudflare_translate_model' => '@cf/meta/llama-3.1-8b-instruct-fast',
+        // endpoint: direct = /ai/run/<model>; gateway = /ai/run + cf-aig-gateway-id.
+        'cloudflare_endpoint_mode' => 'direct',
+        'cloudflare_gateway_id' => 'default',
+        // Standard = счёт в конце цикла; unified = предоплаченные AI Gateway credits.
+        'cloudflare_billing' => 'standard',
+        'free_neurons_per_day' => 10000,
+        'rate_limit_per_minute' => 300,
+        'token_verify_endpoint' => '/user/tokens/verify',
         'forbidden_file' => $data . '/forbidden_orgs.json',
         'feeds_file' => $data . '/techdigest_feeds.json',
         'stop_file' => $data . '/stop_list.json',
