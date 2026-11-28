@@ -1,7 +1,12 @@
 <?php
 /**
- * Валидатор текста na100 на хостинге — подмножество shared/format_core.py §0.
- * CLI: php na100_validator.php <файл.txt|пост.md>   -> JSON с ошибками/предупреждениями.
+ * Валидатор текстов на хостинге — подмножество shared/format_core.py §0.
+ * Обычный режим: полный чек-лист na100.
+ * Режим --free (исключение для утренней новости ainow, AGENTS §0.11):
+ * только запреты вёрстки, длина, воздух, заголовок, внешние ссылки и орги.
+ * CTA и вопрос в этом режиме не проверяются.
+ *
+ * CLI: php na100_validator.php <файл> [--free]
  */
 declare(strict_types=1);
 
@@ -14,18 +19,47 @@ function na100_blocks(string $text): array
 
 function na100_is_subhead(string $line): bool
 {
-    return (bool) preg_match('/^[1-5]\x{FE0F}?\x{20E3}\s+\*\*[^*]+\*\*$/u', trim($line));
+    $line = trim($line);
+    return (bool) preg_match('/^[\W\d\x{FE0F}\x{20E3}\s]*\*\*[^*]+\*\*[\W\d\x{FE0F}\x{20E3}\s]*$/u', $line);
 }
 
-function na100_validate(string $text, array $cfg): array
+function na100_is_marker(string $line): bool
 {
+    $line = trim($line);
+    return (bool) preg_match('/^(?:—\s|•\s|[1-5]\x{FE0F}?\x{20E3})/u', $line);
+}
+
+function na100_check_links_and_forbidden(string $text, array $cfg, array &$errors): void
+{
+    preg_match_all('/\[[^\]]+\]\((https?:\/\/[^)\s]+)\)/u', $text, $links);
+    foreach ($links[1] as $url) {
+        if (!in_array($url, [$cfg['cta_url'], $cfg['ainow_url']], true)) {
+            $errors[] = 'NA100_LINKS: внешняя ссылка ' . $url;
+        }
+    }
+    $forbidden = @json_decode((string) @file_get_contents($cfg['forbidden_file']), true);
+    foreach (($forbidden['patterns'] ?? []) as $p) {
+        $pat = is_array($p) ? (string) ($p['pattern'] ?? '') : (string) $p;
+        if ($pat === '') {
+            continue;
+        }
+        $rx = strpos($pat, 're:') === 0 ? substr($pat, 3) : preg_quote($pat, '/');
+        if (preg_match('/' . $rx . '/ui', $text)) {
+            $errors[] = 'FORBIDDEN_ORG: ' . $pat;
+        }
+    }
+}
+
+function na100_validate(string $text, array $cfg, array $opts = []): array
+{
+    $freeTail = !empty($opts['free_tail']);
     $errors = [];
     $warnings = [];
     $text = str_replace("\r\n", "\n", $text);
     $len = mb_strlen($text, 'UTF-8');
     if ($len > 4000) {
         $errors[] = "LENGTH: {$len} > 4000";
-    } elseif ($len > 3600) {
+    } elseif ($len > 3600 && !$freeTail) {
         $warnings[] = "LENGTH_SOFT: {$len} > 3600";
     }
 
@@ -55,6 +89,27 @@ function na100_validate(string $text, array $cfg): array
         $errors[] = 'AIR_HEADLINE: нет пустой строки после заголовка';
     }
 
+    // Воздух между блоками: пустая строка между смысловыми блоками,
+    // но её нет под подзаголовком и между соседними маркерами/цитатами.
+    foreach ($meaningful as $k => [$idx, $line]) {
+        if ($k === 0 || !isset($meaningful[$k + 1])) {
+            continue;
+        }
+        [$nextIdx, $nextLine] = $meaningful[$k + 1];
+        if ($nextIdx === $idx + 1) {
+            if (na100_is_subhead($line)) {
+                continue;
+            }
+            if (na100_is_marker($line) && na100_is_marker($nextLine)) {
+                continue;
+            }
+            if (strpos(trim($line), '>') === 0 && strpos(trim($nextLine), '>') === 0) {
+                continue;
+            }
+            $errors[] = 'AIR_BLOCK: нет пустой строки между блоками';
+        }
+    }
+
     foreach ($lines as $ln) {
         if (preg_match('/^\s*(?:[-*+]|\d+\.)\s+/u', $ln)) {
             $errors[] = 'MARKUP_LIST: markdown-список';
@@ -68,6 +123,13 @@ function na100_validate(string $text, array $cfg): array
         if (strpos($ln, '`') !== false) {
             $errors[] = 'MARKUP_TICK: backtick';
         }
+    }
+
+    na100_check_links_and_forbidden($text, $cfg, $errors);
+
+    if ($freeTail) {
+        // Исключение AGENTS §0.11: CTA и вопрос не проверяются вообще.
+        return [$errors, $warnings];
     }
 
     $blocks = na100_blocks($text);
@@ -151,36 +213,17 @@ function na100_validate(string $text, array $cfg): array
         $errors[] = 'DIGEST_SUMMARY: нет «Итог дня»';
     }
 
-    // Внешние ссылки: только CTA
-    preg_match_all('/\[[^\]]+\]\((https?:\/\/[^)\s]+)\)/u', $text, $links);
-    foreach ($links[1] as $url) {
-        if (!in_array($url, [$cfg['cta_url'], $cfg['ainow_url']], true)) {
-            $errors[] = 'NA100_LINKS: внешняя ссылка ' . $url;
-        }
-    }
-
-    // Запрещённые организации
-    $forbidden = @json_decode((string) @file_get_contents($cfg['forbidden_file']), true);
-    foreach (($forbidden['patterns'] ?? []) as $p) {
-        $pat = is_array($p) ? (string) ($p['pattern'] ?? '') : (string) $p;
-        if ($pat === '') {
-            continue;
-        }
-        $rx = strpos($pat, 're:') === 0 ? substr($pat, 3) : preg_quote($pat, '/');
-        if (preg_match('/' . $rx . '/ui', $text)) {
-            $errors[] = 'FORBIDDEN_ORG: ' . $pat;
-        }
-    }
-
     return [$errors, $warnings];
 }
 
 if (PHP_SAPI === 'cli' && isset($argv[1])) {
+    $free = in_array('--free', $argv, true) || in_array('--ainow-news', $argv, true);
     $raw = (string) @file_get_contents($argv[1]);
     if (preg_match('/\A---\R.*?\R---\R?/us', $raw, $m)) {
         $raw = substr($raw, strlen($m[0]));
     }
-    [$errors, $warnings] = na100_validate($raw, na100_config());
+    [$errors, $warnings] = na100_validate($raw, na100_config(), ['free_tail' => $free]);
     echo json_encode(['errors' => $errors, 'warnings' => $warnings,
+                      'mode' => $free ? 'free' : 'strict',
                       'ok' => count($errors) === 0], JSON_UNESCAPED_UNICODE) . "\n";
 }

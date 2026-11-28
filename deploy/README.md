@@ -31,6 +31,9 @@
   (`cloudflare-token.txt`, `cloudflare-account.txt`), в репозитории их нет;
 - `na100_validator.php` — проверка текста по `AGENTS.md §0` (подмножество
   `shared/format_core.py`); CLI: `php na100_validator.php <файл>`.
+  Для утренней новости ainow (исключение §0.11) используется режим
+  `php na100_validator.php <файл> --free`: CTA и вопрос не проверяются,
+  остаются только запреты вёрстки, длина, воздух и заголовок.
 
 Следующие этапы: `na100_prepare.php` (06:30, RSS + ИИ + обложка GD) и
 `na100_publish.php` (07:30, публикация и state), затем cron и зеркало в GitHub.
