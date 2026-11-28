@@ -1,0 +1,120 @@
+<?php
+/**
+ * Брендированная обложка утреннего выпуска на хостинге (PHP/GD).
+ * Фон берётся из локального пула; шрифт загружен на хостинг.
+ */
+declare(strict_types=1);
+
+function mc_ru_date(string $date): string
+{
+    $weekdays = [1 => 'Понедельник', 'Вторник', 'Среда', 'Четверг',
+                 'Пятница', 'Суббота', 'Воскресенье'];
+    $months = [1 => 'января', 2 => 'февраля', 3 => 'марта', 4 => 'апреля',
+               5 => 'мая', 6 => 'июня', 7 => 'июля', 8 => 'августа',
+               9 => 'сентября', 10 => 'октября', 11 => 'ноября', 12 => 'декабря'];
+    $ts = strtotime($date);
+    return $weekdays[(int) date('N', $ts)] . ', ' . date('j', $ts) . ' '
+         . $months[(int) date('n', $ts)];
+}
+
+function mc_crop_16x9(string $bg, int $w = 1600, int $h = 900): GdImage
+{
+    $src = imagecreatefromjpeg($bg);
+    $sw = imagesx($src);
+    $sh = imagesy($src);
+    $target = $w / $h;
+    if ($sw / $sh > $target) {
+        $nw = (int) round($sh * $target);
+        $nh = $sh;
+        $sx = (int) round(($sw - $nw) / 2);
+        $sy = 0;
+    } else {
+        $nh = (int) round($sw / $target);
+        $sx = 0;
+        $sy = (int) round(($sh - $nh) / 2);
+        $nw = $sw;
+    }
+    $out = imagecreatetruecolor($w, $h);
+    imagecopyresampled($out, $src, 0, 0, $sx, $sy, $w, $h, $nw, $nh);
+    imagedestroy($src);
+    return $out;
+}
+
+function mc_overlay(GdImage $im, int $x, int $y, int $w, int $h, int $alpha): void
+{
+    $layer = imagecreatetruecolor($w, $h);
+    imagealphablending($layer, false);
+    $black = imagecolorallocatealpha($layer, 4, 8, 20, $alpha);
+    imagefilledrectangle($layer, 0, 0, $w, $h, $black);
+    imagesavealpha($layer, true);
+    imagecopy($im, $layer, $x, $y, 0, 0, $w, $h);
+    imagedestroy($layer);
+}
+
+function mc_wrap(string $s, int $max): array
+{
+    $words = preg_split('/\s+/u', trim($s)) ?: [];
+    $lines = [];
+    $cur = '';
+    foreach ($words as $word) {
+        $cand = $cur === '' ? $word : $cur . ' ' . $word;
+        if (mb_strlen($cand, 'UTF-8') > $max && $cur !== '') {
+            $lines[] = $cur;
+            $cur = $word;
+        } else {
+            $cur = $cand;
+        }
+    }
+    if ($cur !== '') {
+        $lines[] = $cur;
+    }
+    return array_slice($lines, 0, 2);
+}
+
+function mc_short_title(string $s): string
+{
+    $s = preg_replace('/^(?:[0-9]+[.)]\s*)/u', '', $s) ?? $s;
+    $words = preg_split('/\s+/u', trim($s)) ?: [];
+    $out = implode(' ', array_slice($words, 0, 6));
+    if (count($words) > 6) {
+        $out .= '…';
+    }
+    return $out;
+}
+
+function mc_make_cover(string $bgFile, string $font, string $outFile,
+                       array $sources, string $date): void
+{
+    $im = mc_crop_16x9($bgFile);
+    imagealphablending($im, true);
+    mc_overlay($im, 0, 0, 900, 900, 76);
+    mc_overlay($im, 900, 0, 700, 900, 96);
+
+    $white = imagecolorallocate($im, 245, 248, 255);
+    $green = imagecolorallocate($im, 64, 230, 160);
+    $gray = imagecolorallocate($im, 150, 165, 190);
+    $line = imagecolorallocate($im, 70, 90, 120);
+
+    imagettftext($im, 42, 0, 70, 95, $gray, $font, '7:00');
+    imagettftext($im, 96, 0, 70, 320, $white, $font, 'Новости ИИ');
+    imagettftext($im, 96, 0, 70, 440, $white, $font, 'и технологии');
+    imagettftext($im, 48, 0, 70, 570, $green, $font, mc_ru_date($date));
+    imagettftext($im, 36, 0, 70, 655, $gray, $font, 'Ежедневный утренний обзор');
+    imagettftext($im, 30, 0, 70, 745, $gray, $font, 'max.ru/channel_na100');
+
+    imageline($im, 900, 60, 900, 840, $line);
+    imagettftext($im, 34, 0, 970, 100, $white, $font, 'Ф О Р М А Т');
+    $y = 215;
+    foreach (array_slice($sources, 0, 5) as $i => $src) {
+        $num = str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT);
+        imagettftext($im, 46, 0, 960, $y, $green, $font, $num);
+        $title = mc_short_title((string) ($src['title'] ?? ''));
+        foreach (mc_wrap($title, 22) as $j => $lineText) {
+            imagettftext($im, 28, 0, 1100, $y - 8 + $j * 38, $white, $font, $lineText);
+        }
+        imageline($im, 960, $y + 95, 1540, $y + 95, $line);
+        $y += 135;
+    }
+    imagepng($im, $outFile);
+    imagedestroy($im);
+}
