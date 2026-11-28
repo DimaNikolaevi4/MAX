@@ -216,7 +216,8 @@ function na100_validate(string $text, array $cfg, array $opts = []): array
     return [$errors, $warnings];
 }
 
-if (PHP_SAPI === 'cli' && isset($argv[1])) {
+if (PHP_SAPI === 'cli' && isset($argv[1])
+    && basename((string) ($argv[0] ?? '')) === 'na100_validator.php') {
     $free = in_array('--free', $argv, true) || in_array('--ainow-news', $argv, true);
     $raw = (string) @file_get_contents($argv[1]);
     if (preg_match('/\A---\R.*?\R---\R?/us', $raw, $m)) {

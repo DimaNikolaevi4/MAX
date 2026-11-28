@@ -7,7 +7,7 @@ declare(strict_types=1);
 
 function na100_config(): array
 {
-    $data = '/0s3/blogger-data';
+    $data = '/home/m/mitiba/0s3/blogger-data';
     return [
         'data_dir' => $data,
         'queue_dir' => $data . '/na100',
@@ -19,6 +19,8 @@ function na100_config(): array
         'cloudflare_account_file' => $data . '/cloudflare-account.txt',
         'cloudflare_model' => '@cf/openai/gpt-oss-120b',
         'forbidden_file' => $data . '/forbidden_orgs.json',
+        'feeds_file' => $data . '/techdigest_feeds.json',
+        'stop_file' => $data . '/stop_list.json',
         'publish_time' => '07:30',
         'cta_url' => 'https://max.ru/channel_na100',
         'cta_label' => 'Новости технологий ИИ, нейросетей и инноваций',

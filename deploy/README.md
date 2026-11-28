@@ -35,8 +35,14 @@
   `php na100_validator.php <файл> --free`: CTA и вопрос не проверяются,
   остаются только запреты вёрстки, длина, воздух и заголовок.
 
-Следующие этапы: `na100_prepare.php` (06:30, RSS + ИИ + обложка GD) и
-`na100_publish.php` (07:30, публикация и state), затем cron и зеркало в GitHub.
+Также развёрнуты и проверены в DRY:
+
+- `morning_prepare.php` — RSS → отбор/скоринг → Cloudflare gpt-oss-120b →
+  валидатор `--free` → обложка GD → очередь `na100/<дата>.json`;
+- `morning_publish.php` — повторная валидация, TTL, lock, загрузка обложки,
+  отправка в MAX и state. DRY: `php morning_publish.php --dry`.
+
+Следующие этапы: cron 06:30/07:30, алерты, runbook и зеркало в GitHub.
 
 ## Слоты
 
