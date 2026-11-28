@@ -498,15 +498,22 @@ foreach ($selected as &$it) {
     }
 }
 unset($it);
-$translated = mt_translate_sources($selected, $cfg);
+$usageLog = [];
+$translated = mt_translate_sources($selected, $cfg, $usageLog);
+$translationTokens = 0;
+foreach ($usageLog as $u) {
+    $translationTokens += (int) ($u['tokens'] ?? 0);
+}
+mp_atomic_write($cfg['queue_dir'] . '/translation-usage-' . $now['date'] . $suffix . '.json',
+                json_encode($usageLog, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
 $before = count($selected);
 $selected = array_values(array_filter($selected, 'mp_informative'));
 $droppedShort = $before - count($selected);
 $N = count($selected);
 $minLen = 2000;
 $report[] = 'SOURCES_TOTAL=' . count($items) . ' ENRICHED=' . $enriched
-          . ' TRANSLATED=' . $translated . ' DROPPED_SHORT=' . $droppedShort
-          . ' SELECTED=' . $N;
+          . ' TRANSLATED=' . $translated . ' TRANSLATION_TOKENS=' . $translationTokens
+          . ' DROPPED_SHORT=' . $droppedShort . ' SELECTED=' . $N;
 
 $sources = '';
 foreach ($selected as $i => $it) {
