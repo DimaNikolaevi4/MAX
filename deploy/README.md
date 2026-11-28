@@ -41,6 +41,9 @@
   валидатор `--free` → обложка GD → очередь `na100/<дата>.json`;
 - `morning_publish.php` — повторная валидация, TTL, lock, загрузка обложки,
   отправка в MAX и state. DRY: `php morning_publish.php --dry`.
+  Параметры сравнения моделей: `--label <имя>` (отдельная очередь/обложка/state),
+  `--sources <файл>` (замороженные сюжеты), `--model <model id>`,
+  `--channel na100|ainow`.
 
 Следующие этапы: cron 06:30/07:30, алерты, runbook и зеркало в GitHub.
 

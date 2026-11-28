@@ -55,8 +55,19 @@ function mp_atomic(string $path, string $data): void
 $dry = in_array('--dry', $argv ?? [], true);
 $cfg = na100_config();
 $today = date('Y-m-d');
-$queueFile = $cfg['queue_dir'] . '/' . $today . '.json';
-$lockFile = $cfg['queue_dir'] . '/publish.lock';
+$label = '';
+$channel = 'ainow';
+foreach (($argv ?? []) as $i => $arg) {
+    if ($arg === '--label' && isset($argv[$i + 1])) {
+        $label = (string) $argv[$i + 1];
+    }
+    if ($arg === '--channel' && isset($argv[$i + 1])) {
+        $channel = (string) $argv[$i + 1];
+    }
+}
+$suffix = $label === '' ? '' : '-' . $label;
+$queueFile = $cfg['queue_dir'] . '/' . $today . $suffix . '.json';
+$lockFile = $cfg['queue_dir'] . '/publish' . $suffix . '.lock';
 $stateFile = $cfg['state_file'];
 $report = [];
 
@@ -109,7 +120,9 @@ try {
     } else {
         $q['status'] = 'publishing';
         mp_atomic($queueFile, json_encode($q, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
-        $token = na100_secret($cfg['token_file']);
+        $token = na100_secret($channel === 'na100'
+            ? $cfg['na100_token_file'] : $cfg['token_file']);
+        $chatId = $channel === 'na100' ? $cfg['na100_chat_id'] : $cfg['chat_id'];
         $head = json_decode(mp_api($token, 'POST', 'https://platform-api2.max.ru/uploads?type=image'), true);
         $upUrl = (string) ($head['url'] ?? '');
         if ($upUrl === '') {
@@ -130,7 +143,7 @@ try {
         ], JSON_UNESCAPED_UNICODE);
         $res = json_decode(mp_api($token, 'POST',
                                   'https://platform-api2.max.ru/messages?chat_id='
-                                  . $cfg['chat_id'], $payload), true);
+                                  . $chatId, $payload), true);
         $body = $res['message']['body'] ?? [];
         $mid = (string) ($body['mid'] ?? '');
         if ($mid === '') {
@@ -153,11 +166,11 @@ try {
         $report[] = 'PUBLISHED=YES';
         mp_publish_log('OK: ' . implode(' | ', $report));
     }
-    mp_atomic($cfg['queue_dir'] . '/publish-report-' . $today . '.txt',
+    mp_atomic($cfg['queue_dir'] . '/publish-report-' . $today . $suffix . '.txt',
               implode("\n", $report) . "\n");
 } catch (Throwable $e) {
     $report[] = 'FAIL=' . $e->getMessage();
-    mp_atomic($cfg['queue_dir'] . '/publish-report-' . $today . '.txt',
+    mp_atomic($cfg['queue_dir'] . '/publish-report-' . $today . $suffix . '.txt',
               implode("\n", $report) . "\n");
     mp_publish_log('FAIL: ' . $e->getMessage());
     exit(1);

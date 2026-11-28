@@ -15,6 +15,8 @@ function na100_config(): array
         'media_dir' => $data . '/media/na100',
         'token_file' => $data . '/na100_token.txt',
         'chat_id' => -76927529477469,
+        'na100_token_file' => $data . '/na100_token.txt',
+        'na100_chat_id' => -76927529477469,
         'cloudflare_token_file' => $data . '/cloudflare-token.txt',
         'cloudflare_account_file' => $data . '/cloudflare-account.txt',
         'cloudflare_model' => '@cf/openai/gpt-oss-120b',

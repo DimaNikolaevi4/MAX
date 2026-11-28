@@ -108,6 +108,40 @@ function mp_score(array $it, array $now): array
     return $it;
 }
 
+function mp_normalize_cta(string $text, array $cfg): string
+{
+    $lines = preg_split('/\R/u', $text) ?: [];
+    foreach ($lines as &$line) {
+        if (strpos($line, $cfg['ainow_url']) !== false
+            && !preg_match('/^\s*>\s*\*\*Подписывайтесь/u', $line)) {
+            $line = '> **Подписывайтесь на [AI](' . $cfg['ainow_url']
+                  . ')** — нейросети и инструменты без воды';
+        }
+    }
+    unset($line);
+    return implode("\n", $lines);
+}
+
+function mp_wrap(string $s, int $maxChars): array
+{
+    $words = preg_split('/\s+/u', trim($s)) ?: [];
+    $lines = [];
+    $cur = '';
+    foreach ($words as $w) {
+        $candidate = $cur === '' ? $w : $cur . ' ' . $w;
+        if (mb_strlen($candidate, 'UTF-8') > $maxChars && $cur !== '') {
+            $lines[] = $cur;
+            $cur = $w;
+        } else {
+            $cur = $candidate;
+        }
+    }
+    if ($cur !== '') {
+        $lines[] = $cur;
+    }
+    return array_slice($lines, 0, 2);
+}
+
 function mp_fix_headline(string $text): string
 {
     $lines = preg_split('/\R/u', $text) ?: [];
@@ -184,14 +218,16 @@ function mp_cover(string $path, array $titles, string $font): void
     if (is_file($font)) {
         imagettftext($im, 44, 0, 80, 110, $white, $font, 'Утренняя новость');
         imagettftext($im, 26, 0, 80, 160, $accent, $font, 'AI / MAX / Format 1');
-        $y = 250;
+        $y = 240;
         foreach (array_slice($titles, 0, 5) as $i => $t) {
-            $t = mb_strlen($t, 'UTF-8') > 46
-                ? mb_substr($t, 0, 45, 'UTF-8') . '…'
-                : $t;
-            imagettftext($im, 22, 0, 80, $y, $i % 2 ? $gray : $white, $font,
-                         ($i + 1) . '. ' . $t);
-            $y += 86;
+            $wrapped = mp_wrap($t, 46);
+            foreach ($wrapped as $j => $line) {
+                $prefix = $j === 0 ? ($i + 1) . '. ' : '   ';
+                imagettftext($im, 20, 0, 80, $y, $i % 2 ? $gray : $white, $font,
+                             $prefix . $line);
+                $y += 30;
+            }
+            $y += 22;
         }
         imagettftext($im, 18, 0, 80, 740, $gray, $font, 'FORMAT');
     } else {
@@ -207,6 +243,20 @@ function mp_cover(string $path, array $titles, string $font): void
 }
 
 $cfg = na100_config();
+$label = '';
+$sourcesFile = '';
+foreach (($argv ?? []) as $i => $arg) {
+    if ($arg === '--model' && isset($argv[$i + 1])) {
+        $cfg['cloudflare_model'] = (string) $argv[$i + 1];
+    }
+    if ($arg === '--label' && isset($argv[$i + 1])) {
+        $label = (string) $argv[$i + 1];
+    }
+    if ($arg === '--sources' && isset($argv[$i + 1])) {
+        $sourcesFile = (string) $argv[$i + 1];
+    }
+}
+$suffix = $label === '' ? '' : '-' . $label;
 $now = ['ts' => time(), 'date' => date('Y-m-d')];
 $report = [];
 
@@ -325,6 +375,13 @@ foreach ($items as $it) {
         $selected[] = $it;
     }
 }
+if ($sourcesFile !== '' && is_file($sourcesFile)) {
+    $frozen = json_decode((string) file_get_contents($sourcesFile), true);
+    if (is_array($frozen)) {
+        $selected = $frozen;
+        $report[] = 'FROZEN_SOURCES=yes';
+    }
+}
 $N = count($selected);
 $report[] = 'SOURCES_TOTAL=' . count($items) . ' SELECTED=' . $N;
 
@@ -362,6 +419,7 @@ $prompt = str_replace(
 $attempts = 1;
 $validationErrors = [];
 while ($text !== '') {
+    $text = mp_normalize_cta($text, $cfg);
     $text = mp_fix_headline($text);
     [$errors, $warnings] = na100_validate($text, $cfg, ['free_tail' => true]);
     if (!$errors) {
@@ -382,7 +440,7 @@ if ($text === '') {
     $report[] = 'MODEL_FAIL ' . ($modelError ?: 'VALIDATION_FAILED');
     $queue = [
         'schema_version' => 1,
-        'post_id' => 'ainow-morning-' . $now['date'],
+        'post_id' => 'ainow-morning-' . $now['date'] . $suffix,
         'date' => $now['date'],
         'status' => 'failed',
         'created_at' => date('c'),
@@ -394,9 +452,9 @@ if ($text === '') {
         'attempts' => $attempts,
         'last_error' => $modelError ?: 'VALIDATION_FAILED',
     ];
-    mp_atomic_write($cfg['queue_dir'] . '/' . $now['date'] . '.json',
+    mp_atomic_write($cfg['queue_dir'] . '/' . $now['date'] . $suffix . '.json',
                     json_encode($queue, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
-    mp_atomic_write($cfg['queue_dir'] . '/report-' . $now['date'] . '.txt',
+    mp_atomic_write($cfg['queue_dir'] . '/report-' . $now['date'] . $suffix . '.txt',
                     implode("\n", $report) . "\n");
     mp_log('FAIL: ' . implode('; ', $report));
     exit(1);
@@ -406,13 +464,13 @@ $dir = $cfg['media_dir'] . '/' . $now['date'];
 if (!is_dir($dir)) {
     mkdir($dir, 0700, true);
 }
-$coverFile = 'morning-' . $now['date'] . '.png';
+$coverFile = 'morning-' . $now['date'] . $suffix . '.png';
 $font = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf';
 mp_cover($dir . '/' . $coverFile, array_column($selected, 'title'), $font);
 
 $queue = [
     'schema_version' => 1,
-    'post_id' => 'ainow-morning-' . $now['date'],
+    'post_id' => 'ainow-morning-' . $now['date'] . $suffix,
     'date' => $now['date'],
     'status' => 'prepared',
     'created_at' => date('c'),
@@ -434,11 +492,11 @@ $queue = [
     'has_reaction_call' => (int) (bool) preg_match('/реакц|🔥/ui', $text),
     'reaction_count' => null,
 ];
-mp_atomic_write($cfg['queue_dir'] . '/' . $now['date'] . '.json',
+mp_atomic_write($cfg['queue_dir'] . '/' . $now['date'] . $suffix . '.json',
                 json_encode($queue, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
 $report[] = 'TEXT_LEN=' . mb_strlen($text, 'UTF-8');
 $report[] = 'HASH=' . $queue['content_hash'];
 $report[] = 'ATTEMPTS=' . $attempts;
-mp_atomic_write($cfg['queue_dir'] . '/report-' . $now['date'] . '.txt',
+mp_atomic_write($cfg['queue_dir'] . '/report-' . $now['date'] . $suffix . '.txt',
                 implode("\n", $report) . "\n");
 mp_log('OK: ' . implode(' | ', $report));
