@@ -19,7 +19,7 @@ function mp_api(string $token, string $method, string $url, ?string $payload = n
                 ?string $file = null, ?string $mime = null): string
 {
     $ch = curl_init($url);
-    $headers = ['Authorization: Bearer ' . $token];
+    $headers = ['Authorization: ' . $token];
     $opts = [CURLOPT_CUSTOMREQUEST => $method, CURLOPT_RETURNTRANSFER => true,
              CURLOPT_TIMEOUT => 120, CURLOPT_HTTPHEADER => $headers];
     if ($payload !== null) {
