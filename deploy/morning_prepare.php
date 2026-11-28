@@ -41,6 +41,88 @@ function mp_http_get(string $url, int $timeout = 20): ?string
     return (string) $body;
 }
 
+function mp_fetch_article(string $url): string
+{
+    if ($url === '' || !preg_match('#^https?://#i', $url)) {
+        return '';
+    }
+    $buf = '';
+    $ch = curl_init($url);
+    $ca = '/home/m/mitiba/0s3/blogger-data/russian_ca_bundle.pem';
+    $opts = [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 15,
+        CURLOPT_CONNECTTIMEOUT => 6,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_USERAGENT => 'MAX-morning-news/1.0',
+        CURLOPT_WRITEFUNCTION => function ($ch, string $data) use (&$buf): int {
+            $buf .= $data;
+            return strlen($buf) > 400000 ? 0 : strlen($data);
+        },
+    ];
+    if (is_file($ca)) {
+        $opts[CURLOPT_CAINFO] = $ca;
+    }
+    curl_setopt_array($ch, $opts);
+    curl_exec($ch);
+    curl_close($ch);
+    return $buf;
+}
+
+function mp_extract_article_facts(string $html): string
+{
+    $parts = [];
+    preg_match_all('/<meta[^>]+(?:name|property)=["\x27](?:description|og:description)["\x27][^>]+content=["\x27]([^"\x27]+)["\x27]/i',
+                   $html, $m);
+    foreach (($m[1] ?? []) as $v) {
+        $parts[] = $v;
+    }
+    preg_match_all('/<p[^>]*>(.*?)<\/p>/is', $html, $p);
+    foreach (array_slice(($p[1] ?? []), 0, 8) as $v) {
+        $parts[] = $v;
+    }
+    $out = [];
+    foreach ($parts as $v) {
+        $t = mp_plain((string) $v);
+        if (mb_strlen($t, 'UTF-8') >= 40) {
+            $out[] = $t;
+        }
+    }
+    return implode(' ', $out);
+}
+
+function mp_merge_facts(string $base, string $extra): string
+{
+    $sentences = preg_split('/(?<=[.!?])\s+/u', $base . ' ' . $extra) ?: [];
+    $seen = [];
+    $out = '';
+    foreach ($sentences as $s) {
+        $s = trim($s);
+        if ($s === '') {
+            continue;
+        }
+        $key = mb_strtolower(preg_replace('/\s+/u', ' ', $s) ?? $s, 'UTF-8');
+        if (isset($seen[$key])) {
+            continue;
+        }
+        $seen[$key] = 1;
+        $candidate = $out === '' ? $s : $out . ' ' . $s;
+        if (mb_strlen($candidate, 'UTF-8') > 800) {
+            break;
+        }
+        $out = $candidate;
+    }
+    return $out;
+}
+
+function mp_informative(array $it): bool
+{
+    $facts = (string) ($it['facts'] ?? '');
+    $sentences = preg_split('/(?<=[.!?])\s+/u', $facts) ?: [];
+    return mb_strlen($facts, 'UTF-8') >= 160
+        && (count($sentences) >= 2 || (bool) preg_match('/\d/u', $facts));
+}
+
 function mp_plain(string $s): string
 {
     $s = strip_tags($s);
@@ -383,8 +465,33 @@ if ($sourcesFile !== '' && is_file($sourcesFile)) {
         $report[] = 'FROZEN_SOURCES=yes';
     }
 }
+$enriched = 0;
+foreach ($selected as &$it) {
+    $url = (string) ($it['url'] ?? '');
+    if ($url === '') {
+        continue;
+    }
+    $html = mp_fetch_article($url);
+    if ($html === '') {
+        continue;
+    }
+    $extra = mp_extract_article_facts($html);
+    if ($extra === '') {
+        continue;
+    }
+    $merged = mp_merge_facts((string) ($it['facts'] ?? ''), $extra);
+    if (mb_strlen($merged, 'UTF-8') > mb_strlen((string) ($it['facts'] ?? ''), 'UTF-8')) {
+        $it['facts'] = $merged;
+        $enriched++;
+    }
+}
+unset($it);
+$before = count($selected);
+$selected = array_values(array_filter($selected, 'mp_informative'));
+$droppedShort = $before - count($selected);
 $N = count($selected);
-$report[] = 'SOURCES_TOTAL=' . count($items) . ' SELECTED=' . $N;
+$report[] = 'SOURCES_TOTAL=' . count($items) . ' ENRICHED=' . $enriched
+          . ' DROPPED_SHORT=' . $droppedShort . ' SELECTED=' . $N;
 
 $sources = '';
 foreach ($selected as $i => $it) {
