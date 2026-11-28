@@ -57,10 +57,15 @@ function na100_validate(string $text, array $cfg, array $opts = []): array
     $warnings = [];
     $text = str_replace("\r\n", "\n", $text);
     $len = mb_strlen($text, 'UTF-8');
-    if ($len > 4000) {
-        $errors[] = "LENGTH: {$len} > 4000";
+    $maxLen = (int) ($opts['max_len'] ?? 4000);
+    $minLen = (int) ($opts['min_len'] ?? 0);
+    if ($len > $maxLen) {
+        $errors[] = "LENGTH_MAX: {$len} > {$maxLen}";
     } elseif ($len > 3600 && !$freeTail) {
         $warnings[] = "LENGTH_SOFT: {$len} > 3600";
+    }
+    if ($minLen > 0 && $len < $minLen) {
+        $errors[] = "LENGTH_MIN: {$len} < {$minLen}";
     }
 
     $lines = preg_split('/\R/u', $text) ?: [];
