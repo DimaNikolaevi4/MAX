@@ -107,11 +107,7 @@ function mp_merge_facts(string $base, string $extra): string
             continue;
         }
         $seen[$key] = 1;
-        $candidate = $out === '' ? $s : $out . ' ' . $s;
-        if (mb_strlen($candidate, 'UTF-8') > 800) {
-            break;
-        }
-        $out = $candidate;
+        $out = $out === '' ? $s : $out . ' ' . $s;
     }
     return $out;
 }
@@ -129,7 +125,7 @@ function mp_plain(string $s): string
     $s = strip_tags($s);
     $s = html_entity_decode($s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
     $s = preg_replace('/\s+/u', ' ', $s) ?? '';
-    return trim(mb_substr($s, 0, 300, 'UTF-8'));
+    return trim($s);
 }
 
 function mp_tokens(string $s): array
@@ -139,27 +135,67 @@ function mp_tokens(string $s): array
     return array_unique($m[0] ?? []);
 }
 
-function mp_dedup(array $items): array
+/**
+ * Объединить близкие заголовки в кластеры вместо простого удаления дублей.
+ * В кластере остаётся один представитель, но facts всех источников сливаются,
+ * а число независимых источников становится сигналом силы новости.
+ */
+function mp_merge_clusters(array $items, float $threshold = 0.5): array
 {
-    $out = [];
+    $clusters = [];
     foreach ($items as $it) {
-        $a = mp_tokens($it['title']);
-        $dup = false;
-        foreach ($out as $kept) {
-            $b = mp_tokens($kept['title']);
-            if (!$a || !$b) {
+        $tokens = mp_tokens((string) ($it['title'] ?? ''));
+        $best = -1;
+        $bestSim = 0.0;
+        foreach ($clusters as $k => $c) {
+            if (!$tokens || !$c['tokens']) {
                 continue;
             }
-            $inter = count(array_intersect($a, $b));
-            $union = count(array_unique(array_merge($a, $b)));
-            if ($union && $inter / $union >= 0.6) {
-                $dup = true;
-                break;
+            $inter = count(array_intersect($tokens, $c['tokens']));
+            $union = count(array_unique(array_merge($tokens, $c['tokens'])));
+            $sim = $union ? $inter / $union : 0.0;
+            if ($sim > $bestSim) {
+                $bestSim = $sim;
+                $best = $k;
             }
         }
-        if (!$dup) {
-            $out[] = $it;
+        if ($best >= 0 && $bestSim >= $threshold) {
+            $clusters[$best]['items'][] = $it;
+        } else {
+            $clusters[] = ['tokens' => $tokens, 'items' => [$it]];
         }
+    }
+    $out = [];
+    foreach ($clusters as $c) {
+        $group = $c['items'];
+        $rep = $group[0];
+        $sources = [];
+        $regions = [];
+        $hosts = [];
+        $factsParts = [];
+        foreach ($group as $g) {
+            $s = (string) ($g['source'] ?? '');
+            if ($s !== '' && !in_array($s, $sources, true)) {
+                $sources[] = $s;
+            }
+            $r = (string) ($g['region'] ?? 'world');
+            if (!in_array($r, $regions, true)) {
+                $regions[] = $r;
+            }
+            $host = parse_url((string) ($g['url'] ?? ''), PHP_URL_HOST);
+            if (is_string($host) && $host !== '') {
+                $hosts[strtolower($host)] = true;
+            }
+            $factsParts[] = (string) ($g['facts'] ?? '');
+        }
+        $rep['source'] = implode(', ', $sources);
+        $rep['sources'] = $sources;
+        $rep['source_count'] = count($sources);
+        $rep['regions'] = $regions;
+        $rep['hosts'] = implode(' ', array_keys($hosts));
+        $rep['facts'] = mp_merge_facts('', implode(' ', $factsParts));
+        $rep['cluster_size'] = count($group);
+        $out[] = $rep;
     }
     return $out;
 }
@@ -178,17 +214,22 @@ function mp_score(array $it, array $now): array
     $influence = min(10, 2 + $signals * 2);
     $novelty = 10;
     $authority = 5;
+    $hay = (string) ($it['hosts'] ?? '') . ' ' . (string) ($it['source'] ?? '');
     foreach (['techcrunch.com' => 8, 'theverge.com' => 8, 'tomshardware.com' => 8,
               'habr.com' => 7, 'opennet.ru' => 7, 'scmp.com' => 8,
               'techradar.com' => 6, 'ieee.org' => 9, 'phys.org' => 7] as $host => $w) {
-        if (stripos($it['source'], $host) !== false) {
+        if (stripos($hay, $host) !== false) {
             $authority = $w;
         }
     }
+    // Подтверждение несколькими источниками: 1 -> 6, 2 -> 9, 3+ -> 10.
+    $n = max(1, (int) ($it['source_count'] ?? 1));
+    $corroboration = min(10, 6 + ($n - 1) * 3);
     $it['parts'] = ['fresh' => $fresh, 'influence' => $influence,
-                    'novelty' => $novelty, 'authority' => $authority];
-    $it['total'] = round(0.3 * $fresh + 0.4 * $influence + 0.2 * $novelty
-                         + 0.1 * $authority, 2);
+                    'novelty' => $novelty, 'authority' => $authority,
+                    'corroboration' => $corroboration, 'sources' => $n];
+    $it['total'] = round(0.25 * $fresh + 0.35 * $influence + 0.15 * $novelty
+                         + 0.05 * $authority + 0.20 * $corroboration, 2);
     return $it;
 }
 
@@ -418,7 +459,6 @@ foreach (($feeds['feeds'] ?? []) as $feed) {
         $items[] = [
             'title' => $title,
             'source' => (string) $feed['name'],
-            'date' => date('Y-m-d', $pub),
             'ts' => $pub,
             'region' => (string) ($feed['region'] ?? 'world'),
             'url' => (string) ($node->link ?? ''),
@@ -527,7 +567,14 @@ foreach ($filtered as $it) {
     }
 }
 $filtered = $techFiltered;
-$items = mp_dedup($filtered);
+$beforeClusters = count($filtered);
+$items = mp_merge_clusters($filtered);
+$clusterMax = 0;
+foreach ($items as $it) {
+    $clusterMax = max($clusterMax, (int) ($it['cluster_size'] ?? 1));
+}
+$report[] = 'CLUSTERS in=' . $beforeClusters . ' left=' . count($items)
+          . ' max=' . $clusterMax;
 foreach ($items as &$it) {
     $it = mp_score($it, $now);
 }
@@ -542,7 +589,8 @@ foreach (['ru' => 1, 'cn' => 1, 'world' => 3] as $region => $quota) {
         if ($used >= $quota) {
             break;
         }
-        if ($it['region'] === $region && !in_array($it['title'], array_column($selected, 'title'), true)) {
+        $regions = $it['regions'] ?? [$it['region'] ?? 'world'];
+        if (in_array($region, $regions, true) && !in_array($it['title'], array_column($selected, 'title'), true)) {
             $selected[] = $it;
             $used++;
         }
@@ -597,7 +645,15 @@ $before = count($selected);
 $selected = array_values(array_filter($selected, 'mp_informative'));
 $droppedShort = $before - count($selected);
 $N = count($selected);
+$factsTotal = 0;
+$factsMax = 0;
+foreach ($selected as $it) {
+    $len = mb_strlen((string) ($it['facts'] ?? ''), 'UTF-8');
+    $factsTotal += $len;
+    $factsMax = max($factsMax, $len);
+}
 $minLen = 2000;
+$report[] = 'FACTS_TOTAL=' . $factsTotal . ' FACTS_MAX=' . $factsMax;
 $report[] = 'SOURCES_TOTAL=' . count($items) . ' ENRICHED=' . $enriched
           . ' TRANSLATED=' . $translated . ' TRANSLATION_TOKENS=' . $translationTokens
           . ' DROPPED_SHORT=' . $droppedShort . ' SELECTED=' . $N;
