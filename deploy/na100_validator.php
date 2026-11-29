@@ -29,6 +29,54 @@ function na100_is_marker(string $line): bool
     return (bool) preg_match('/^(?:—\s|•\s|[1-5]\x{FE0F}?\x{20E3})/u', $line);
 }
 
+/**
+ * Загрузить список паттернов. Fail-closed: нет файла или он битый — исключение.
+ * Возвращает весь массив конфига (patterns + violence_patterns).
+ */
+function na100_load_patterns(array $cfg): array
+{
+    $path = (string) ($cfg['forbidden_file'] ?? '');
+    if ($path === '' || !is_file($path)) {
+        throw new RuntimeException('нет файла forbidden_orgs.json — проверка запрещённых не может отработать');
+    }
+    $raw = @file_get_contents($path);
+    $data = $raw === false ? null : json_decode($raw, true);
+    if (!is_array($data)) {
+        throw new RuntimeException('битый forbidden_orgs.json');
+    }
+    return $data;
+}
+
+function na100_pattern_list(array $data, string $key): array
+{
+    $out = [];
+    foreach ((array) ($data[$key] ?? []) as $p) {
+        $pat = is_array($p) ? (string) ($p['pattern'] ?? '') : (string) $p;
+        if (trim($pat) !== '') {
+            $out[] = $pat;
+        }
+    }
+    return $out;
+}
+
+/** Первое совпадение паттерна в тексте или '' если чисто. */
+function na100_match_patterns(string $text, array $patterns, string &$context = ''): string
+{
+    foreach ($patterns as $pat) {
+        // Границы слова обязательны: иначе «теракт» матчит «интерактивной».
+        $rx = strpos($pat, 're:') === 0
+            ? '\b' . substr($pat, 3)
+            : '\b' . preg_quote($pat, '/') . '\b';
+        if (@preg_match('/' . $rx . '/ui', $text, $m, PREG_OFFSET_CAPTURE) === 1) {
+            $bytePos = (int) ($m[0][1] ?? 0);
+            $charPos = mb_strlen(substr($text, 0, $bytePos), 'UTF-8');
+            $context = mb_substr($text, max(0, $charPos - 45), 110);
+            return $pat;
+        }
+    }
+    return '';
+}
+
 function na100_check_links_and_forbidden(string $text, array $cfg, array &$errors): void
 {
     preg_match_all('/\[[^\]]+\]\((https?:\/\/[^)\s]+)\)/u', $text, $links);
@@ -37,16 +85,20 @@ function na100_check_links_and_forbidden(string $text, array $cfg, array &$error
             $errors[] = 'NA100_LINKS: внешняя ссылка ' . $url;
         }
     }
-    $forbidden = @json_decode((string) @file_get_contents($cfg['forbidden_file']), true);
-    foreach (($forbidden['patterns'] ?? []) as $p) {
-        $pat = is_array($p) ? (string) ($p['pattern'] ?? '') : (string) $p;
-        if ($pat === '') {
-            continue;
-        }
-        $rx = strpos($pat, 're:') === 0 ? substr($pat, 3) : preg_quote($pat, '/');
-        if (preg_match('/' . $rx . '/ui', $text)) {
-            $errors[] = 'FORBIDDEN_ORG: ' . $pat;
-        }
+    try {
+        $data = na100_load_patterns($cfg);
+    } catch (RuntimeException $e) {
+        $errors[] = 'FORBIDDEN_CONFIG: ' . $e->getMessage();
+        return;
+    }
+    $pats = na100_pattern_list($data, 'patterns');
+    if (!$pats) {
+        $errors[] = 'FORBIDDEN_CONFIG: пустой список паттернов';
+        return;
+    }
+    $hit = na100_match_patterns($text, $pats);
+    if ($hit !== '') {
+        $errors[] = 'FORBIDDEN_ORG: ' . $hit;
     }
 }
 

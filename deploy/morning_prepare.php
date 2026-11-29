@@ -428,6 +428,44 @@ foreach (($feeds['feeds'] ?? []) as $feed) {
     }
 }
 
+// Этап 2: отсев запрещённых организаций и элементов насилия сразу после RSS.
+// Fail-closed: без конфига паттернов выпуск не собирается.
+try {
+    $safetyData = na100_load_patterns($cfg);
+} catch (RuntimeException $e) {
+    mp_log('FAIL: ' . $e->getMessage());
+    exit(2);
+}
+$orgPatterns = na100_pattern_list($safetyData, 'patterns');
+$violencePatterns = na100_pattern_list($safetyData, 'violence_patterns');
+if (!$orgPatterns) {
+    mp_log('FAIL: пустой список запрещённых паттернов');
+    exit(2);
+}
+$safetyIn = count($items);
+$safeItems = [];
+foreach ($items as $it) {
+    $hay = mb_strtolower((string) ($it['title'] ?? '') . ' ' . (string) ($it['facts'] ?? ''), 'UTF-8');
+    $ctx = '';
+    $orgHit = na100_match_patterns($hay, $orgPatterns, $ctx);
+    if ($orgHit !== '') {
+        $report[] = 'DROP_FORBIDDEN ' . $orgHit . ' [' . $ctx . '] | '
+                  . mb_substr((string) ($it['title'] ?? ''), 0, 60);
+        continue;
+    }
+    $ctx = '';
+    $violenceHit = na100_match_patterns($hay, $violencePatterns, $ctx);
+    if ($violenceHit !== '') {
+        $report[] = 'DROP_VIOLENCE ' . $violenceHit . ' [' . $ctx . '] | '
+                  . mb_substr((string) ($it['title'] ?? ''), 0, 60);
+        continue;
+    }
+    $safeItems[] = $it;
+}
+$items = $safeItems;
+$report[] = 'SAFETY_FILTER in=' . $safetyIn . ' left=' . count($items)
+          . ' org=' . count($orgPatterns) . ' violence=' . count($violencePatterns);
+
 $stop = json_decode((string) @file_get_contents($cfg['stop_file']), true);
 $exclude = array_map('mb_strtolower', (array) ($stop['exclude_topics'] ?? []));
 $filtered = [];
