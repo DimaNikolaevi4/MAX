@@ -70,6 +70,18 @@ function mp_fetch_article(string $url): string
     return $buf;
 }
 
+/** Убрать служебные элементы страницы перед извлечением фактов. */
+function mp_strip_page_chrome(string $html): string
+{
+    $html = preg_replace('/<!--.*?-->/s', ' ', $html) ?? $html;
+    $html = preg_replace('#<(script|style|noscript|svg|nav|footer|header|aside|form|button|iframe|template)\b[^>]*>.*?</\1>#is',
+                         ' ', $html) ?? $html;
+    $html = preg_replace('#<(div|section|span|ul|ol|li|a)\b[^>]*(?:class|id)=["\'][^"\']*'
+        . '(nav|menu|footer|header|sidebar|breadcrumb|related|comment|subscribe|share|social|cookie|promo|advert|ads?|recirc|pagination|author-box)'
+        . '[^"\']*["\'][^>]*>.*?</\1>#is', ' ', $html) ?? $html;
+    return $html;
+}
+
 function mp_extract_article_facts(string $html): string
 {
     $parts = [];
@@ -78,7 +90,12 @@ function mp_extract_article_facts(string $html): string
     foreach (($m[1] ?? []) as $v) {
         $parts[] = $v;
     }
-    preg_match_all('/<p[^>]*>(.*?)<\/p>/is', $html, $p);
+    $clean = mp_strip_page_chrome($html);
+    $body = $clean;
+    if (preg_match('#<(article|main)\b[^>]*>(.*?)</\1>#is', $clean, $section)) {
+        $body = $section[2];
+    }
+    preg_match_all('/<p[^>]*>(.*?)<\/p>/is', $body, $p);
     foreach (array_slice(($p[1] ?? []), 0, 8) as $v) {
         $parts[] = $v;
     }
@@ -89,7 +106,8 @@ function mp_extract_article_facts(string $html): string
             $out[] = $t;
         }
     }
-    return implode(' ', $out);
+    // mp_merge_facts убирает повторные предложения, лимита длины больше нет.
+    return mp_merge_facts('', implode(' ', $out));
 }
 
 function mp_enrich_item(array $it): array
@@ -638,17 +656,35 @@ if ($sourcesFile !== '' && is_file($sourcesFile)) {
     }
 }
 $enriched = 0;
+$enrichedTop = 0;
 $minFacts = (int) ($cfg['min_story_facts_chars'] ?? 300);
+// Главный сюжет — максимальный total по ранжированию, а не просто первый
+// в списке квот (там первый — лучший по РФ).
+$topIdx = -1;
+$topScore = -1.0;
 foreach ($selected as $i => $it) {
-    // Статью тянем только для тонких сюжетов: хорошее описание из RSS не портим.
-    if (!$frozenUsed && mb_strlen((string) ($it['facts'] ?? ''), 'UTF-8') >= $minFacts) {
+    $score = (float) ($it['total'] ?? -1);
+    if ($score > $topScore) {
+        $topScore = $score;
+        $topIdx = $i;
+    }
+}
+foreach ($selected as $i => $it) {
+    $isTop = ($i === $topIdx && !$frozenUsed);
+    // Статью тянем для тонких сюжетов и для главного: ему можно дать больше деталей.
+    if (!$frozenUsed && !$isTop
+        && mb_strlen((string) ($it['facts'] ?? ''), 'UTF-8') >= $minFacts) {
         continue;
     }
     [$selected[$i], $ok] = mp_enrich_item($it);
     if ($ok) {
         $enriched++;
+        if ($isTop) {
+            $enrichedTop++;
+        }
     }
 }
+$report[] = 'ENRICHED=' . $enriched . ' ENRICHED_TOP=' . $enrichedTop;
 
 $volumes = [];
 $thinIdx = [];
@@ -723,7 +759,7 @@ foreach ($selected as $it) {
 }
 $minLen = 2000;
 $report[] = 'FACTS_TOTAL=' . $factsTotal . ' FACTS_MAX=' . $factsMax;
-$report[] = 'SOURCES_TOTAL=' . count($items) . ' ENRICHED=' . $enriched
+$report[] = 'SOURCES_TOTAL=' . count($items)
           . ' TRANSLATED=' . $translated . ' TRANSLATION_TOKENS=' . $translationTokens
           . ' NEURONS=' . round($translationNeurons, 3)
           . ' DROPPED_UNTRANSLATED=' . $translationFailed
