@@ -634,13 +634,25 @@ foreach ($selected as &$it) {
 }
 unset($it);
 $usageLog = [];
-$translated = mt_translate_sources($selected, $cfg, $usageLog);
+$tr = mt_translate_sources($selected, $cfg, $usageLog);
+$translated = (int) ($tr['translated'] ?? 0);
+$translationFailed = (int) ($tr['failed'] ?? 0);
+if ($translationFailed > 0) {
+    $first = (array) (($tr['details'] ?? [])[0] ?? []);
+    $report[] = 'TRANSLATION_FAIL=' . $translationFailed
+              . ' first=' . (string) ($first['title'] ?? '')
+              . ' errors=' . json_encode((array) ($first['errors'] ?? []), JSON_UNESCAPED_UNICODE);
+}
 $translationTokens = 0;
 foreach ($usageLog as $u) {
     $translationTokens += (int) ($u['tokens'] ?? 0);
 }
 mp_atomic_write($cfg['queue_dir'] . '/translation-usage-' . $now['date'] . $suffix . '.json',
                 json_encode($usageLog, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+if ($translationFailed > 0) {
+    mp_atomic_write($cfg['queue_dir'] . '/translation-fail-' . $now['date'] . $suffix . '.json',
+                    json_encode($tr['details'] ?? [], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+}
 $before = count($selected);
 $selected = array_values(array_filter($selected, 'mp_informative'));
 $droppedShort = $before - count($selected);
@@ -656,6 +668,7 @@ $minLen = 2000;
 $report[] = 'FACTS_TOTAL=' . $factsTotal . ' FACTS_MAX=' . $factsMax;
 $report[] = 'SOURCES_TOTAL=' . count($items) . ' ENRICHED=' . $enriched
           . ' TRANSLATED=' . $translated . ' TRANSLATION_TOKENS=' . $translationTokens
+          . ' DROPPED_UNTRANSLATED=' . $translationFailed
           . ' DROPPED_SHORT=' . $droppedShort . ' SELECTED=' . $N;
 
 $sources = '';

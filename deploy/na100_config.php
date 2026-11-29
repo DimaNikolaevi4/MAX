@@ -24,8 +24,10 @@ function na100_config(): array
         'cloudflare_model' => '@cf/openai/gpt-oss-120b',
         // Перевод сюжетов: специализированная модель en->ru (детерминированнее LLM).
         'cloudflare_translation_model' => '@cf/meta/m2m100-1.2b',
-        // Fallback, если translation API недоступен или язык не en.
+        // Fallback 1, если translation API недоступен или язык не en.
         'cloudflare_translate_model' => '@cf/meta/llama-3.1-8b-instruct-fast',
+        // Fallback 2: после двух неудач перевод считается аномалией.
+        'cloudflare_translate_fallback2_model' => '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
         // endpoint: direct = /ai/run/<model>; gateway = /ai/run + cf-aig-gateway-id.
         'cloudflare_endpoint_mode' => 'direct',
         'cloudflare_gateway_id' => 'default',
