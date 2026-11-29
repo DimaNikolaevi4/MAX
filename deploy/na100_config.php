@@ -21,6 +21,9 @@ function na100_config(): array
         'calendar_chat_id' => -81186287281501,
         'cloudflare_token_file' => $data . '/cloudflare-token.txt',
         'cloudflare_account_file' => $data . '/cloudflare-account.txt',
+        // Резерв: отдельный аккаунт со своей квотой Neurons.
+        'cloudflare_token_backup_file' => $data . '/cloudflare-token-backup.txt',
+        'cloudflare_account_backup_file' => $data . '/cloudflare-account-backup.txt',
         'cloudflare_model' => '@cf/openai/gpt-oss-120b',
         // Перевод сюжетов: специализированная модель en->ru (детерминированнее LLM).
         'cloudflare_translation_model' => '@cf/meta/m2m100-1.2b',

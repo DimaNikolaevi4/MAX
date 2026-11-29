@@ -16,10 +16,8 @@ function mt_has_cyrillic(string $s): bool
     return $c > 0 && $c >= $l;
 }
 
-function mt_api(string $model, array $payload, array $cfg): array
+function mt_api_once(string $model, array $payload, array $cfg, string $token, string $account): array
 {
-    $token = na100_secret($cfg['cloudflare_token_file']);
-    $account = na100_secret($cfg['cloudflare_account_file']);
     $url = 'https://api.cloudflare.com/client/v4/accounts/' . $account
          . '/ai/run/' . $model;
     $ch = curl_init($url);
@@ -36,7 +34,8 @@ function mt_api(string $model, array $payload, array $cfg): array
     $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
     if ($raw === false || $code < 200 || $code >= 300) {
-        return [['_error' => 'HTTP ' . $code], 0, 0];
+        $body = is_string($raw) ? $raw : '';
+        return [['_error' => 'HTTP ' . $code, '_body' => $body], 0, 0];
     }
     $data = json_decode((string) $raw, true);
     if (!is_array($data)) {
@@ -56,6 +55,35 @@ function mt_api(string $model, array $payload, array $cfg): array
         }
     }
     $neurons = (float) ($usage['neurons'] ?? 0);
+    return [$res, $tokens, $neurons];
+}
+
+/** Основной аккаунт, при 401/429/4006 — резервный со своей квотой. */
+function mt_api(string $model, array $payload, array $cfg): array
+{
+    $token = na100_secret($cfg['cloudflare_token_file']);
+    $account = na100_secret($cfg['cloudflare_account_file']);
+    [$res, $tokens, $neurons] = mt_api_once($model, $payload, $cfg, $token, $account);
+    $bad = isset($res['_error']);
+    if ($bad && isset($res['_body']) && strpos((string) $res['_body'], '4006') !== false) {
+        $bad = true;
+    }
+    if (!$bad) {
+        return [$res, $tokens, $neurons];
+    }
+    $backupToken = @$cfg['cloudflare_token_backup_file'] ?? '';
+    $backupAccount = @$cfg['cloudflare_account_backup_file'] ?? '';
+    if ($backupToken === '' || $backupAccount === '' || !is_file($backupToken) || !is_file($backupAccount)) {
+        return [$res, $tokens, $neurons];
+    }
+    [$res2, $tokens2, $neurons2] = mt_api_once(
+        $model, $payload, $cfg,
+        trim((string) file_get_contents($backupToken)),
+        trim((string) file_get_contents($backupAccount)));
+    if (!isset($res2['_error'])) {
+        $GLOBALS['mt_backup_used'] = ($GLOBALS['mt_backup_used'] ?? 0) + 1;
+        return [$res2, $tokens2, $neurons2];
+    }
     return [$res, $tokens, $neurons];
 }
 

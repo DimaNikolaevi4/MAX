@@ -422,10 +422,8 @@ function mp_atomic_write(string $path, string $data): void
     rename($tmp, $path);
 }
 
-function mp_call_model(string $prompt, array $cfg): array
+function mp_call_model_once(string $prompt, array $cfg, string $token, string $account): array
 {
-    $token = na100_secret($cfg['cloudflare_token_file']);
-    $account = na100_secret($cfg['cloudflare_account_file']);
     $url = 'https://api.cloudflare.com/client/v4/accounts/' . $account
          . '/ai/run/' . $cfg['cloudflare_model'];
     $payloadData = [
@@ -475,6 +473,35 @@ function mp_call_model(string $prompt, array $cfg): array
         return ['', 'EMPTY_RESPONSE RAW=' . mb_substr((string) $raw, 0, 600, 'UTF-8')];
     }
     return [$text, ''];
+}
+
+/** Основной аккаунт, при 401/429/4006 — резервный со своей квотой. */
+function mp_call_model(string $prompt, array $cfg): array
+{
+    $token = na100_secret($cfg['cloudflare_token_file']);
+    $account = na100_secret($cfg['cloudflare_account_file']);
+    [$text, $error] = mp_call_model_once($prompt, $cfg, $token, $account);
+    if ($text !== '' && $error === '') {
+        return [$text, ''];
+    }
+    if (strpos($error, 'HTTP 401') === false && strpos($error, 'HTTP 429') === false
+        && strpos($error, '4006') === false) {
+        return [$text, $error];
+    }
+    $backupToken = (string) ($cfg['cloudflare_token_backup_file'] ?? '');
+    $backupAccount = (string) ($cfg['cloudflare_account_backup_file'] ?? '');
+    if ($backupToken === '' || $backupAccount === ''
+        || !is_file($backupToken) || !is_file($backupAccount)) {
+        return [$text, $error];
+    }
+    [$text2, $error2] = mp_call_model_once(
+        $prompt, $cfg, trim((string) file_get_contents($backupToken)),
+        trim((string) file_get_contents($backupAccount)));
+    if ($text2 !== '' && $error2 === '') {
+        $GLOBALS['mp_model_backup_used'] = 1;
+        return [$text2, ''];
+    }
+    return [$text, $error . ' BACKUP=' . $error2];
 }
 
 function mp_cover(string $path, array $titles, string $font): void
@@ -898,6 +925,8 @@ while ($text !== '') {
 }
 $report[] = 'MODEL_NEURONS=' . round((float) ($GLOBALS['mp_model_neurons'] ?? 0), 3)
           . ' MODEL_TOKENS=' . (int) ($GLOBALS['mp_model_tokens'] ?? 0);
+$report[] = 'MODEL_BACKUP=' . (int) ($GLOBALS['mp_model_backup_used'] ?? 0)
+          . ' TRANSLATION_BACKUP=' . (int) ($GLOBALS['mt_backup_used'] ?? 0);
 
 if ($text === '') {
     $report[] = 'MODEL_FAIL ' . ($modelError ?: 'VALIDATION_FAILED');
