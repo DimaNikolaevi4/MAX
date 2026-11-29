@@ -644,8 +644,10 @@ if ($translationFailed > 0) {
               . ' errors=' . json_encode((array) ($first['errors'] ?? []), JSON_UNESCAPED_UNICODE);
 }
 $translationTokens = 0;
+$translationNeurons = 0.0;
 foreach ($usageLog as $u) {
     $translationTokens += (int) ($u['tokens'] ?? 0);
+    $translationNeurons += (float) ($u['neurons'] ?? 0);
 }
 mp_atomic_write($cfg['queue_dir'] . '/translation-usage-' . $now['date'] . $suffix . '.json',
                 json_encode($usageLog, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
@@ -668,6 +670,7 @@ $minLen = 2000;
 $report[] = 'FACTS_TOTAL=' . $factsTotal . ' FACTS_MAX=' . $factsMax;
 $report[] = 'SOURCES_TOTAL=' . count($items) . ' ENRICHED=' . $enriched
           . ' TRANSLATED=' . $translated . ' TRANSLATION_TOKENS=' . $translationTokens
+          . ' NEURONS=' . round($translationNeurons, 3)
           . ' DROPPED_UNTRANSLATED=' . $translationFailed
           . ' DROPPED_SHORT=' . $droppedShort . ' SELECTED=' . $N;
 
