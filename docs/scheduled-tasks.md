@@ -13,7 +13,8 @@
 
 | Канал / задача | Время (МСК) | Где | Примечание |
 | --- | --- | --- | --- |
-| na100 (подготовка) | 07:30 | хостинг, `morning_prepare.php` | RSS → ИИ → валидация → обложка → очередь; **без публикации** |
+| na100 (подготовка) | 07:30 | хостинг, `morning_prepare.php` | RSS → ИИ → валидация → обложка → очередь |
+| na100 (публикация) | 07:35 | хостинг, `morning_publish.php` | авто-отправка в `ainow`; гейты state/TTL/валидатор |
 | ainow | 12:00 | хостинг, `post_cron.php` | кросс-пост Format 1, `publish_time` в посте |
 | ainow | 21:30 | хостинг, `post_cron.php` | посты плана |
 | catden | 20:00 | хостинг, `post_cron.php` | единый слот; утренний 07:32 отменён |
@@ -33,10 +34,16 @@
   `/usr/local/bin/php8.3 /home/m/mitiba/0s3/blogger-cron/morning_prepare.php >> /home/m/mitiba/0s3/blogger-data/na100/morning_cron.log 2>&1`.
   Она готовит выпуск: RSS → факты → перевод → модель → валидатор → обложка →
   очередь `<дата>.json`.
-- **Публикация в cron не входит.** Пост уходит в канал только по прямой команде
-  владельца: `php morning_publish.php --channel ainow` (проверки — с `--dry`).
-- Результат сборки смотрится в `blogger-data/na100/`: `report-<дата>.txt`,
-  `<дата>.json`, `translation-usage-<дата>.json`, лог `morning_cron.log`.
+- С 29.11.2026 добавлена вторая задача `35 7 * * *`:
+  `/usr/local/bin/php8.3 /home/m/mitiba/0s3/blogger-cron/morning_publish.php --channel ainow >> /home/m/mitiba/0s3/blogger-data/na100/morning_publish_cron.log 2>&1`.
+  Она публикует подготовленный пост автоматически в 07:35 МСК; перед отправкой
+  проверяются lock, `status=prepared`, отсутствие записи в state, TTL 36 ч,
+  валидатор и наличие обложки. Повторная публикация того же `post_id` блокируется
+  через state. Ручная публикация по-прежнему возможна той же командой с `--dry`.
+- Результат сборки и отправки смотрится в `blogger-data/na100/`:
+  `report-<дата>.txt`, `<дата>.json`, `publish-report-<дата>.txt`,
+  `translation-usage-<дата>.json`, логи `morning_cron.log` и
+  `morning_publish_cron.log`.
 - Старая схема с локальным таймером и ручным дайджестом из `digests/` упразднена.
 
 ## Календарь блогера
