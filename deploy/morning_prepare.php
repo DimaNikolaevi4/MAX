@@ -126,10 +126,27 @@ function mp_rss_image_candidates($node, string $html): array
             }
         }
     }
-    if (preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $html, $m)) {
-        $urls[] = html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $alt = '';
+    if (preg_match('/<img\b[^>]*>/i', $html, $tag)) {
+        $attrs = $tag[0];
+        $src = '';
+        if (preg_match('/src=["\']([^"\']+)["\']/i', $attrs, $m)) {
+            $src = html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        }
+        if (preg_match('/alt=["\']([^"\']+)["\']/i', $attrs, $m)) {
+            $alt = html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        }
+        if ($src !== '') {
+            $urls[] = $src;
+        }
     }
-    return array_values(array_unique(array_filter($urls)));
+    $out = [];
+    foreach (array_values(array_unique(array_filter($urls))) as $url) {
+        $path = parse_url($url, PHP_URL_PATH);
+        $name = is_string($path) ? basename($path) : '';
+        $out[] = ['url' => $url, 'label' => mb_strtolower($alt . ' ' . $name, 'UTF-8')];
+    }
+    return $out;
 }
 
 function mp_insert_credit(string $text, string $credit): string

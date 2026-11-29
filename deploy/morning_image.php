@@ -113,11 +113,16 @@ function mi_pick_image(array $selected, array $cfg, array &$report): ?array
         if ($hero === '') {
             continue;
         }
-        foreach ((array) ($it['image_candidates'] ?? []) as $url) {
-            $url = (string) $url;
+        foreach ((array) ($it['image_candidates'] ?? []) as $cand) {
+            $url = is_array($cand) ? (string) ($cand['url'] ?? '') : (string) $cand;
+            $label = is_array($cand) ? (string) ($cand['label'] ?? '') : '';
             $domain = mi_domain($url);
-            // Оба шага требуют проверенный домен: без allowed картинка не берётся.
-            if ($domain === '' || in_array($domain, $denied, true) || !isset($allowed[$domain])) {
+            // Шаг 1: бренд должен быть явно указан в alt/имени файла,
+            // домен — не в denied. Требование allowed относится только к шагу 2.
+            if ($domain === '' || in_array($domain, $denied, true)) {
+                continue;
+            }
+            if (mb_strpos($label, $hero, 0, 'UTF-8') === false) {
                 continue;
             }
             $img = mi_validate_image($url, $cfg);
@@ -134,8 +139,8 @@ function mi_pick_image(array $selected, array $cfg, array &$report): ?array
 
     // Шаг 2: только домены с подтверждённой лицензией.
     foreach ($selected as $it) {
-        foreach ((array) ($it['image_candidates'] ?? []) as $url) {
-            $url = (string) $url;
+        foreach ((array) ($it['image_candidates'] ?? []) as $cand) {
+            $url = is_array($cand) ? (string) ($cand['url'] ?? '') : (string) $cand;
             $domain = mi_domain($url);
             if (!isset($allowed[$domain]) || in_array($domain, $denied, true)) {
                 continue;
