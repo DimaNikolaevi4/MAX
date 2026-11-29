@@ -130,7 +130,7 @@ function mi_pick_image(array $selected, array $cfg, array &$report): ?array
                 continue;
             }
             $result = mi_save_image($img, $url, 'rss-trademark', 'Иллюстрация: ' . $domain,
-                                    $cfg, $report);
+                                    'illustration', $cfg, $report);
             $result['meta']['hero'] = $hero;
             $report[] = 'IMAGE_HERO=' . $hero;
             return $result;
@@ -154,14 +154,16 @@ function mi_pick_image(array $selected, array $cfg, array &$report): ?array
             $credit = ($entry['credit_type'] ?? 'illustration') === 'documentary'
                 ? 'Фото: пресс-служба ' . $company
                 : 'Иллюстрация: ' . $domain;
-            return mi_save_image($img, $url, 'rss-allowed', $credit, $cfg, $report);
+            $type = ($entry['credit_type'] ?? 'illustration') === 'documentary'
+                ? 'documentary' : 'illustration';
+            return mi_save_image($img, $url, 'rss-allowed', $credit, $type, $cfg, $report);
         }
     }
     return null;
 }
 
 function mi_save_image(array $img, string $url, string $source, string $credit,
-                       array $cfg, array &$report): array
+                       string $type, array $cfg, array &$report): array
 {
     $ext = $img['mime'] === 'image/png' ? 'png' : ($img['mime'] === 'image/webp' ? 'webp' : 'jpg');
     $dir = $cfg['media_dir'] . '/' . date('Y-m-d');
@@ -178,7 +180,7 @@ function mi_save_image(array $img, string $url, string $source, string $credit,
         'source' => $source,
         'credit_line' => $credit,
         'meta' => [
-            'type' => $source === 'rss-allowed' ? 'illustration' : 'illustration',
+            'type' => $type,
             'source' => $source,
             'domain' => mi_domain($url),
             'url' => $url,

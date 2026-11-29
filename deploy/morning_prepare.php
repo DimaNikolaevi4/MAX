@@ -461,9 +461,14 @@ function mp_call_model(string $prompt, array $cfg): array
     $curlErr = curl_error($ch);
     curl_close($ch);
     if ($raw === false || $code < 200 || $code >= 300) {
-        return ['', 'HTTP ' . $code . ' ERR=' . substr($curlErr, 0, 160)];
+        $body = is_string($raw) ? substr($raw, 0, 240) : '';
+        return ['', 'HTTP ' . $code . ' ERR=' . substr($curlErr, 0, 120) . ' BODY=' . $body];
     }
     $data = json_decode((string) $raw, true);
+    $usage = (array) ($data['result']['usage'] ?? []);
+    $GLOBALS['mp_model_neurons'] = ($GLOBALS['mp_model_neurons'] ?? 0) + (float) ($usage['neurons'] ?? 0);
+    $GLOBALS['mp_model_tokens'] = ($GLOBALS['mp_model_tokens'] ?? 0)
+        + (int) ($usage['total_tokens'] ?? ($usage['prompt_tokens'] ?? 0) + ($usage['completion_tokens'] ?? 0));
     $choices = $data['result']['choices'] ?? [];
     $text = (string) (($choices[0]['message']['content'] ?? '') ?: ($choices[0]['text'] ?? ''));
     if ($text === '') {
@@ -864,6 +869,8 @@ if ($pickedImage !== null) {
     $report[] = 'IMAGE_SOURCE=own-pool';
 }
 
+$GLOBALS['mp_model_neurons'] = 0.0;
+$GLOBALS['mp_model_tokens'] = 0;
 [$text, $modelError] = mp_call_model($prompt, $cfg);
 $attempts = 1;
 $validationErrors = [];
@@ -889,6 +896,8 @@ while ($text !== '') {
          . "\nВот предыдущий текст:\n" . $text . "\nИсправь и верни готовый текст.\n";
     [$text, $modelError] = mp_call_model($prompt . $fix, $cfg);
 }
+$report[] = 'MODEL_NEURONS=' . round((float) ($GLOBALS['mp_model_neurons'] ?? 0), 3)
+          . ' MODEL_TOKENS=' . (int) ($GLOBALS['mp_model_tokens'] ?? 0);
 
 if ($text === '') {
     $report[] = 'MODEL_FAIL ' . ($modelError ?: 'VALIDATION_FAILED');
