@@ -162,6 +162,15 @@ try {
             'cta_target' => $q['cta_target'] ?? 'self',
             'has_reaction_call' => $q['has_reaction_call'] ?? null,
         ];
+        // Запоминаем заголовки выпуска, чтобы они не повторились в следующие 7 дней.
+        $seen = na100_prune_fps($state, 7);
+        foreach ((array) ($q['sources'] ?? []) as $src) {
+            $fp = na100_title_fp((string) ($src['title'] ?? ''));
+            if ($fp !== '') {
+                $seen[$fp] = $now;
+            }
+        }
+        $state['seen_titles'] = $seen;
         mp_atomic($stateFile, json_encode($state, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
         $q['status'] = 'published';
         $q['published_at'] = $now;

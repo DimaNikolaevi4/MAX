@@ -408,7 +408,7 @@ foreach (($feeds['feeds'] ?? []) as $feed) {
             break;
         }
         $pub = strtotime((string) ($node->pubDate ?? ''));
-        if (!$pub || ($now['ts'] - $pub) > 36 * 3600) {
+        if (!$pub || ($now['ts'] - $pub) > 24 * 3600) {
             continue;
         }
         $title = mp_plain((string) ($node->title ?? ''));
@@ -465,6 +465,30 @@ foreach ($items as $it) {
 $items = $safeItems;
 $report[] = 'SAFETY_FILTER in=' . $safetyIn . ' left=' . count($items)
           . ' org=' . count($orgPatterns) . ' violence=' . count($violencePatterns);
+
+// Защита от повтора между выпусками: заголовки, уже опубликованные за 7 дней.
+$statePath = (string) $cfg['state_file'];
+$stateRaw = is_file($statePath) ? @file_get_contents($statePath) : false;
+$stateData = $stateRaw === false ? [] : json_decode((string) $stateRaw, true);
+if (!is_array($stateData)) {
+    $stateData = [];
+}
+$recentFp = na100_recent_fps($stateData, 7);
+$repeatSeen = [];
+$repeatIn = count($items);
+$repeatSafe = [];
+foreach ($items as $it) {
+    $fp = na100_title_fp((string) ($it['title'] ?? ''));
+    if ($fp === '' || isset($recentFp[$fp]) || isset($repeatSeen[$fp])) {
+        $report[] = 'DROP_REPEAT ' . $fp . ' | ' . mb_substr((string) ($it['title'] ?? ''), 0, 60);
+        continue;
+    }
+    $repeatSeen[$fp] = true;
+    $repeatSafe[] = $it;
+}
+$items = $repeatSafe;
+$report[] = 'REPEAT_FILTER in=' . $repeatIn . ' left=' . count($items)
+          . ' known=' . count($recentFp);
 
 $stop = json_decode((string) @file_get_contents($cfg['stop_file']), true);
 $exclude = array_map('mb_strtolower', (array) ($stop['exclude_topics'] ?? []));

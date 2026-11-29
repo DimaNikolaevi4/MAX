@@ -53,3 +53,43 @@ function na100_secret(string $path): string
     }
     return $value;
 }
+
+/** Отпечаток заголовка для защиты от повтора между выпусками. */
+function na100_title_fp(string $title): string
+{
+    $t = mb_strtolower($title, 'UTF-8');
+    $t = preg_replace('/[^\p{L}\p{N}]+/u', ' ', $t) ?? '';
+    $t = preg_replace('/\s+/u', ' ', trim($t)) ?? '';
+    return $t === '' ? '' : substr(sha1($t), 0, 16);
+}
+
+/** Отпечатки, опубликованные за последние $days дней. */
+function na100_recent_fps(array $state, int $days = 7): array
+{
+    $out = [];
+    $limit = time() - $days * 86400;
+    foreach ((array) ($state['seen_titles'] ?? []) as $fp => $date) {
+        $ts = strtotime((string) $date);
+        if ($ts && $ts >= $limit) {
+            $out[(string) $fp] = true;
+        }
+    }
+    return $out;
+}
+
+/** Урезать список отпечатков до последних $days дней и 200 записей. */
+function na100_prune_fps(array $state, int $days = 7): array
+{
+    $kept = [];
+    $limit = time() - $days * 86400;
+    foreach ((array) ($state['seen_titles'] ?? []) as $fp => $date) {
+        $ts = strtotime((string) $date);
+        if ($ts && $ts >= $limit) {
+            $kept[(string) $fp] = (string) $date;
+        }
+    }
+    if (count($kept) > 200) {
+        $kept = array_slice($kept, -200, null, true);
+    }
+    return $kept;
+}
