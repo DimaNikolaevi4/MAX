@@ -116,7 +116,8 @@ function mi_pick_image(array $selected, array $cfg, array &$report): ?array
         foreach ((array) ($it['image_candidates'] ?? []) as $url) {
             $url = (string) $url;
             $domain = mi_domain($url);
-            if ($domain === '' || in_array($domain, $denied, true)) {
+            // Оба шага требуют проверенный домен: без allowed картинка не берётся.
+            if ($domain === '' || in_array($domain, $denied, true) || !isset($allowed[$domain])) {
                 continue;
             }
             $img = mi_validate_image($url, $cfg);
