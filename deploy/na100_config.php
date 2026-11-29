@@ -34,6 +34,8 @@ function na100_config(): array
         // Standard = счёт в конце цикла; unified = предоплаченные AI Gateway credits.
         'cloudflare_billing' => 'standard',
         'free_neurons_per_day' => 10000,
+        // Минимальный объём facts сюжета до перевода; тонкие заменяются следующими по рангу.
+        'min_story_facts_chars' => 300,
         'rate_limit_per_minute' => 300,
         'token_verify_endpoint' => '/user/tokens/verify',
         'forbidden_file' => $data . '/forbidden_orgs.json',

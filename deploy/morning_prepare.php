@@ -92,6 +92,29 @@ function mp_extract_article_facts(string $html): string
     return implode(' ', $out);
 }
 
+function mp_enrich_item(array $it): array
+{
+    $url = (string) ($it['url'] ?? '');
+    if ($url === '') {
+        return [$it, false];
+    }
+    $html = mp_fetch_article($url);
+    if ($html === '') {
+        return [$it, false];
+    }
+    $extra = mp_extract_article_facts($html);
+    if ($extra === '') {
+        return [$it, false];
+    }
+    $old = (string) ($it['facts'] ?? '');
+    $merged = mp_merge_facts($old, $extra);
+    if (mb_strlen($merged, 'UTF-8') > mb_strlen($old, 'UTF-8')) {
+        $it['facts'] = $merged;
+        return [$it, true];
+    }
+    return [$it, false];
+}
+
 function mp_merge_facts(string $base, string $extra): string
 {
     $sentences = preg_split('/(?<=[.!?])\s+/u', $base . ' ' . $extra) ?: [];
@@ -605,34 +628,66 @@ foreach ($items as $it) {
         $selected[] = $it;
     }
 }
+$frozenUsed = false;
 if ($sourcesFile !== '' && is_file($sourcesFile)) {
     $frozen = json_decode((string) file_get_contents($sourcesFile), true);
     if (is_array($frozen)) {
         $selected = $frozen;
+        $frozenUsed = true;
         $report[] = 'FROZEN_SOURCES=yes';
     }
 }
 $enriched = 0;
-foreach ($selected as &$it) {
-    $url = (string) ($it['url'] ?? '');
-    if ($url === '') {
+$minFacts = (int) ($cfg['min_story_facts_chars'] ?? 300);
+foreach ($selected as $i => $it) {
+    // Статью тянем только для тонких сюжетов: хорошее описание из RSS не портим.
+    if (!$frozenUsed && mb_strlen((string) ($it['facts'] ?? ''), 'UTF-8') >= $minFacts) {
         continue;
     }
-    $html = mp_fetch_article($url);
-    if ($html === '') {
-        continue;
-    }
-    $extra = mp_extract_article_facts($html);
-    if ($extra === '') {
-        continue;
-    }
-    $merged = mp_merge_facts((string) ($it['facts'] ?? ''), $extra);
-    if (mb_strlen($merged, 'UTF-8') > mb_strlen((string) ($it['facts'] ?? ''), 'UTF-8')) {
-        $it['facts'] = $merged;
+    [$selected[$i], $ok] = mp_enrich_item($it);
+    if ($ok) {
         $enriched++;
     }
 }
-unset($it);
+
+$volumes = [];
+$thinIdx = [];
+foreach ($selected as $i => $it) {
+    $len = mb_strlen((string) ($it['facts'] ?? ''), 'UTF-8');
+    $volumes[] = $len;
+    if ($len < $minFacts) {
+        $thinIdx[] = $i;
+    }
+}
+$report[] = 'VOLUMES=' . implode(',', $volumes) . ' MIN=' . $minFacts;
+if (!$frozenUsed && $thinIdx) {
+    $thinCount = count($thinIdx);
+    $titles = array_column($selected, 'title');
+    $backfilled = 0;
+    foreach ($items as $cand) {
+        if ($backfilled >= $thinCount) {
+            break;
+        }
+        $ct = (string) ($cand['title'] ?? '');
+        if (in_array($ct, $titles, true)) {
+            continue;
+        }
+        if (mb_strlen((string) ($cand['facts'] ?? ''), 'UTF-8') < $minFacts) {
+            [$cand, $ok] = mp_enrich_item($cand);
+            if ($ok) {
+                $enriched++;
+            }
+        }
+        if (mb_strlen((string) ($cand['facts'] ?? ''), 'UTF-8') < $minFacts) {
+            continue;
+        }
+        $idx = array_shift($thinIdx);
+        $selected[$idx] = $cand;
+        $titles[] = $ct;
+        $backfilled++;
+    }
+    $report[] = 'THIN_DROPPED=' . $thinCount . ' BACKFILLED=' . $backfilled;
+}
 $usageLog = [];
 $tr = mt_translate_sources($selected, $cfg, $usageLog);
 $translated = (int) ($tr['translated'] ?? 0);
