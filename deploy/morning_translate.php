@@ -36,15 +36,15 @@ function mt_api(string $model, array $payload, array $cfg): array
     $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
     if ($raw === false || $code < 200 || $code >= 300) {
-        return [['_error' => 'HTTP ' . $code], 0];
+        return [['_error' => 'HTTP ' . $code], 0, 0];
     }
     $data = json_decode((string) $raw, true);
     if (!is_array($data)) {
-        return [['_error' => 'BAD_JSON'], 0];
+        return [['_error' => 'BAD_JSON'], 0, 0];
     }
     $res = $data['result'] ?? [];
     if (!is_array($res)) {
-        return [['_error' => 'BAD_RESULT'], 0];
+        return [['_error' => 'BAD_RESULT'], 0, 0];
     }
     $usage = $res['usage'] ?? [];
     $tokens = (int) ($usage['total_tokens'] ?? 0);
@@ -55,13 +55,14 @@ function mt_api(string $model, array $payload, array $cfg): array
             }
         }
     }
-    return [$res, $tokens];
+    $neurons = (float) ($usage['neurons'] ?? 0);
+    return [$res, $tokens, $neurons];
 }
 
 function mt_via_translator(string $text, array $cfg, array &$usageLog, string &$err): string
 {
     $model = (string) ($cfg['cloudflare_translation_model'] ?? '@cf/meta/m2m100-1.2b');
-    [$res, $tokens] = mt_api($model, [
+    [$res, $tokens, $neurons] = mt_api($model, [
         'text' => $text,
         'source_lang' => 'en',
         'target_lang' => 'ru',
@@ -79,7 +80,8 @@ function mt_via_translator(string $text, array $cfg, array &$usageLog, string &$
         $err = $model . ': перевод без кириллицы';
         return '';
     }
-    $usageLog[] = ['model' => $model, 'stage' => 'translator', 'tokens' => $tokens];
+    $usageLog[] = ['model' => $model, 'stage' => 'translator', 'tokens' => $tokens,
+                   'neurons' => $neurons];
     return $out;
 }
 
@@ -88,7 +90,7 @@ function mt_via_llm(string $text, string $model, array $cfg, array &$usageLog,
 {
     $prompt = "Переведи на русский язык. Сохрани все цифры, даты, имена и смыслы. "
             . "Не добавляй новых сведений и не сокращай. Верни только перевод.\n\n" . $text;
-    [$res, $tokens] = mt_api($model, [
+    [$res, $tokens, $neurons] = mt_api($model, [
         'messages' => [['role' => 'user', 'content' => $prompt]],
         'max_tokens' => 900,
     ], $cfg);
@@ -102,7 +104,8 @@ function mt_via_llm(string $text, string $model, array $cfg, array &$usageLog,
         $err = $model . ': нет русского текста';
         return '';
     }
-    $usageLog[] = ['model' => $model, 'stage' => $stage, 'tokens' => $tokens];
+    $usageLog[] = ['model' => $model, 'stage' => $stage, 'tokens' => $tokens,
+                   'neurons' => $neurons];
     return $out;
 }
 
@@ -145,6 +148,18 @@ function mt_translate_text(string $text, array $cfg, array &$usageLog, array &$f
  * Перевести все сюжеты. Непереведённые удаляются из $sources.
  * Возвращает статистику: translated / failed / details.
  */
+/** Разделить переведённый текст на заголовок и facts по маркеру §§§. */
+function mt_split_pair(string $out): array
+{
+    $parts = explode('§§§', $out);
+    if (count($parts) < 2) {
+        return ['', ''];
+    }
+    $title = trim(array_shift($parts));
+    $facts = trim(implode('§§§', $parts));
+    return [$title, $facts];
+}
+
 function mt_translate_sources(array &$sources, array $cfg, array &$usageLog): array
 {
     $kept = [];
@@ -153,13 +168,34 @@ function mt_translate_sources(array &$sources, array $cfg, array &$usageLog): ar
     foreach ($sources as $it) {
         $title = (string) ($it['title'] ?? '');
         $facts = (string) ($it['facts'] ?? '');
-        if (mt_has_cyrillic($title) && mt_has_cyrillic($facts)) {
+        $titleNeed = $title !== '' && !mt_has_cyrillic($title);
+        $factsNeed = $facts !== '' && !mt_has_cyrillic($facts);
+        if (!$titleNeed && !$factsNeed) {
             $kept[] = $it;
             continue;
         }
         $fails = [];
-        $newTitle = mt_translate_text($title, $cfg, $usageLog, $fails);
-        $newFacts = mt_translate_text($facts, $cfg, $usageLog, $fails);
+        $newTitle = $title;
+        $newFacts = $facts;
+        if ($titleNeed && $factsNeed) {
+            // Один вызов на сюжет вместо двух. Маркер §§§ не переводится.
+            $combined = $title . "\n§§§\n" . $facts;
+            $out = mt_translate_text($combined, $cfg, $usageLog, $fails);
+            [$t, $f] = mt_split_pair($out);
+            if ($t !== '' && $f !== '' && mt_has_cyrillic($t) && mt_has_cyrillic($f)) {
+                $newTitle = $t;
+                $newFacts = $f;
+            } else {
+                // Маркер потерян — старая схема с двумя вызовами.
+                $fails = [];
+                $newTitle = mt_translate_text($title, $cfg, $usageLog, $fails);
+                $newFacts = mt_translate_text($facts, $cfg, $usageLog, $fails);
+            }
+        } elseif ($titleNeed) {
+            $newTitle = mt_translate_text($title, $cfg, $usageLog, $fails);
+        } else {
+            $newFacts = mt_translate_text($facts, $cfg, $usageLog, $fails);
+        }
         if ($newTitle === '' || $newFacts === ''
             || !mt_has_cyrillic($newTitle) || !mt_has_cyrillic($newFacts)) {
             $failed[] = [
@@ -171,6 +207,7 @@ function mt_translate_sources(array &$sources, array $cfg, array &$usageLog): ar
         $it['title'] = $newTitle;
         $it['facts'] = $newFacts;
         $it['translated'] = true;
+        $it['translation_mode'] = ($titleNeed && $factsNeed) ? 'combined' : 'single';
         $kept[] = $it;
         $translated++;
     }
