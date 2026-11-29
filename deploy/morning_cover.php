@@ -19,7 +19,17 @@ function mc_ru_date(string $date): string
 
 function mc_crop_16x9(string $bg, int $w = 1600, int $h = 900): GdImage
 {
-    $src = imagecreatefromjpeg($bg);
+    $mime = (string) (@getimagesize($bg)['mime'] ?? '');
+    if ($mime === 'image/png') {
+        $src = imagecreatefrompng($bg);
+    } elseif ($mime === 'image/webp' && function_exists('imagecreatefromwebp')) {
+        $src = imagecreatefromwebp($bg);
+    } else {
+        $src = imagecreatefromjpeg($bg);
+    }
+    if (!$src) {
+        throw new RuntimeException('не удалось прочитать фон обложки');
+    }
     $sw = imagesx($src);
     $sh = imagesy($src);
     $target = $w / $h;

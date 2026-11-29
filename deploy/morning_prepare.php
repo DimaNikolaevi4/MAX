@@ -10,6 +10,7 @@ require_once __DIR__ . '/na100_config.php';
 require_once __DIR__ . '/na100_validator.php';
 require_once __DIR__ . '/morning_cover.php';
 require_once __DIR__ . '/morning_translate.php';
+require_once __DIR__ . '/morning_image.php';
 
 date_default_timezone_set('Europe/Moscow');
 
@@ -108,6 +109,51 @@ function mp_extract_article_facts(string $html): string
     }
     // mp_merge_facts убирает повторные предложения, лимита длины больше нет.
     return mp_merge_facts('', implode(' ', $out));
+}
+
+function mp_rss_image_candidates($node, string $html): array
+{
+    $urls = [];
+    if (isset($node->enclosure['url'])) {
+        $urls[] = (string) $node->enclosure['url'];
+    }
+    $media = $node->children('http://search.yahoo.com/mrss/');
+    foreach (['content', 'thumbnail'] as $tag) {
+        foreach ($media->$tag as $m) {
+            $u = (string) $m['url'];
+            if ($u !== '') {
+                $urls[] = $u;
+            }
+        }
+    }
+    if (preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $html, $m)) {
+        $urls[] = html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+    return array_values(array_unique(array_filter($urls)));
+}
+
+function mp_insert_credit(string $text, string $credit): string
+{
+    if ($credit === '' || strpos($text, $credit) !== false) {
+        return $text;
+    }
+    $lines = preg_split('/\R/u', $text) ?: [];
+    $tail = -1;
+    foreach ($lines as $i => $ln) {
+        $t = trim($ln);
+        if (strpos($t, '> **Подписывайтесь') === 0
+            || preg_match('/^(?:🔥|реакц|а вы что думаете|как думаете)/ui', $t)) {
+            $tail = $i;
+            break;
+        }
+    }
+    if ($tail >= 0) {
+        array_splice($lines, $tail, 0, [$credit, '']);
+    } else {
+        $lines[] = '';
+        $lines[] = $credit;
+    }
+    return implode("\n", $lines);
 }
 
 function mp_enrich_item(array $it): array
@@ -504,6 +550,8 @@ foreach (($feeds['feeds'] ?? []) as $feed) {
             'region' => (string) ($feed['region'] ?? 'world'),
             'url' => (string) ($node->link ?? ''),
             'facts' => mp_plain((string) ($node->description ?? '')),
+            'image_candidates' => mp_rss_image_candidates(
+                $node, (string) ($node->description ?? '')),
         ];
         $n++;
     }
@@ -792,6 +840,15 @@ $prompt = str_replace(
     [(string) $N, $sources, $lengths[min(5, max(0, $N))]],
     $promptTemplate);
 
+$pickedImage = mi_pick_image($selected, $cfg, $report);
+$creditLine = (string) ($pickedImage['credit_line'] ?? '');
+if ($pickedImage !== null) {
+    mp_atomic_write($cfg['queue_dir'] . '/image-meta-' . $now['date'] . $suffix . '.json',
+                    json_encode($pickedImage['meta'], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+} else {
+    $report[] = 'IMAGE_SOURCE=own-pool';
+}
+
 [$text, $modelError] = mp_call_model($prompt, $cfg);
 $attempts = 1;
 $validationErrors = [];
@@ -799,6 +856,7 @@ while ($text !== '') {
     $text = mp_normalize_cta($text, $cfg);
     $text = mp_fix_headline($text);
     $text = mp_fix_air_headline($text);
+    $text = mp_insert_credit($text, $creditLine);
     [$errors, $warnings] = na100_validate($text, $cfg, ['free_tail' => true, 'min_len' => $minLen, 'max_len' => 3500]);
     if (!$errors) {
         break;
@@ -855,7 +913,7 @@ if (!$backgrounds) {
     throw new RuntimeException('нет фонов для обложки');
 }
 sort($backgrounds);
-$bgFile = $backgrounds[abs(crc32($now['date'] . $suffix)) % count($backgrounds)];
+$bgFile = $pickedImage['file'] ?? $backgrounds[abs(crc32($now['date'] . $suffix)) % count($backgrounds)];
 $font = $cfg['data_dir'] . '/fonts/segoeuib.ttf';
 if (!is_file($font)) {
     throw new RuntimeException('нет шрифта для обложки');
@@ -882,6 +940,8 @@ $queue = [
     'cover_file' => $coverFile,
     'cover_source' => 'branded/php-gd',
     'cover_background' => basename($bgFile),
+    'image_credit' => $creditLine,
+    'image_source' => $pickedImage['source'] ?? 'own-pool',
     'cover_license' => 'own-pool',
     'cover_bytes' => filesize($dir . '/' . $coverFile),
     'has_reaction_call' => (int) (bool) preg_match('/реакц|🔥/ui', $text),
