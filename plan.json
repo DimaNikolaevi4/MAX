@@ -1265,8 +1265,8 @@
       "title": "Статья «Автопилот каналов в MAX»: прочитать черновик и утвердить",
       "when": "2026-12-01",
       "time": null,
-      "status": "backlog",
-      "why": "черновики готовы: docs/articles/habr-avtopilot-kanala.md и vc-korotkaya-versiya.md; нужна вычитка владельца и правка фактов от первого лица",
+      "status": "in-progress",
+      "why": "черновики готовы: docs/articles/habr-avtopilot-kanala.md и vc-korotkaya-versiya.md; нужна вычитка владельца и правка фактов от первого лица 30.11.2026: черновик отправлен в канал «календарь» тремя частями (mid.ffffb629582f9aa301a22beb17b6371b, mid.ffffb629582f9aa301a22beb1d244960, mid.ffffb629582f9aa301a22beb224145d6); ждём прочтения и «ок» владельца.",
       "link": "docs/articles/README.md",
       "source": "orchestrator"
     },
