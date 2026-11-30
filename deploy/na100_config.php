@@ -14,7 +14,7 @@ function na100_config(): array
         'state_file' => $data . '/state/na100_state.json',
         'media_dir' => $data . '/media/na100',
         'token_file' => $data . '/na100_token.txt',
-        'chat_id' => -76927529477469,
+        'chat_id' => -76964086179165,
         'na100_token_file' => $data . '/na100_token.txt',
         'na100_chat_id' => -76927529477469,
         'calendar_token_file' => $data . '/calendar_token.txt',
