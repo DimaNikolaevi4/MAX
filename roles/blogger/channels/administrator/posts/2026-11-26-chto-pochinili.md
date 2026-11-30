@@ -1,12 +1,16 @@
 ---
 channel: administrator
-status: approved
+status: published
 format: markdown
 notify: true
 format_core: 1
 cta_target: ainow
 publish_time: 09:00
 image_file: chto-pochinili-2026-11-26.png
+message_id: mid.ffffba0776009aa301a2171554f608ec
+published_at: 2026-11-26T12:00:03+03:00
+channel_id: -76933769422173
+url: https://max.ru/channel_administrator/AaIXFVT2COw
 ---
 
 **🛠 Что мы починили: формат постов и гейты публикации**

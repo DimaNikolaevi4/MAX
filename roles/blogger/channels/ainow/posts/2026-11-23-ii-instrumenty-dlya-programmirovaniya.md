@@ -1,12 +1,16 @@
 ---
 channel: ainow
-status: approved
+status: published
 format: markdown
 notify: true
 topic: ИИ-инструменты для программирования (задание владельца 15.11)
 alice_note: 15.11 — написан по заданию владельца, прошёл Алису (режим «Эксперт»), правки интегрированы
 approved_note: 15.11 — одобрен владельцем (текст+обложка), публикация 23.11 07:15 (слот подтверждён)
 image_file: 2026-11-23-cover.png
+message_id: mid.ffffba0066fb9aa301a209ac1c4b3453
+published_at: 2026-11-23T21:30:04+03:00
+channel_id: -76964086179165
+url: https://max.ru/channel_ainow/AaIJrBxLNFM
 ---
 
 **ИИ-инструменты для программирования: что попробовать бесплатно**

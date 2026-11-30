@@ -1,11 +1,15 @@
 ---
 channel: ainow
-status: approved
+status: published
 format: markdown
 notify: true
 format_core: 1
 publish_time: 12:00
 image_file: 2026-11-24-format1-cover.png
+message_id: mid.ffffba0066fb9aa301a20cc89dbe5128
+published_at: 2026-11-24T12:00:03+03:00
+channel_id: -76964086179165
+url: https://max.ru/channel_ainow/AaIMyJ2-USg
 ---
 
 **Ставки перед IPO: что читать в чужих оценках**

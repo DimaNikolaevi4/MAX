@@ -1,6 +1,6 @@
 ---
 channel: ainow
-status: approved
+status: published
 format: markdown
 notify: true
 approved_at: "2026-11-23"
@@ -8,6 +8,10 @@ topic: семь настольных AI-агентов — обзор и ком�
 image_file: 2026-11-28-cover.png
 media_note: "23.11.2026: обложку дал владелец (orig (1).jpg, 1344x768, соотношение 1,75). В репозитории — local/images/2026-11-28-cover.png; на хостинг кладётся как covers/ainow/2026-11-28-cover.png."
 rework_note: "23.11.2026: текст владельца сокращён с ~5,6 тыс. до ~2,5 тыс. знаков, убраны непроверенные числа (200+ провайдеров, 50+ навыков, 200+ MCP-инструментов) и хайп; проверено по сайтам: ZCode (Z.ai, GLM), TRAE (ByteDance, режим SOLO), Hermes (Nous Research, постоянная память)."
+message_id: mid.ffffba0066fb9aa301a2236be1c54986
+published_at: 2026-11-28T21:30:02+03:00
+channel_id: -76964086179165
+url: https://max.ru/channel_ainow/AaIja-HFSYY
 ---
 
 **Семь AI-агентов для ПК: от кода до календаря**

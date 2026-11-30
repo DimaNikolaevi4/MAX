@@ -1,6 +1,6 @@
 ---
 channel: administrator
-status: approved
+status: published
 format: markdown
 notify: true
 format_core: 1
@@ -8,6 +8,10 @@ cta_target: self
 series: cifra-nedeli
 publish_time: 09:00
 image_file: cifra-nedeli-2026-11-24.png
+message_id: mid.ffffba0776009aa301a20c23d1a05b6f
+published_at: 2026-11-24T09:00:03+03:00
+channel_id: -76933769422173
+url: https://max.ru/channel_administrator/AaIMI9GgW28
 ---
 
 **📊 Цифра недели: что показали наши каналы**

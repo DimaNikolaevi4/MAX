@@ -1,6 +1,6 @@
 ---
 channel: catden
-status: approved
+status: published
 approved_at: "2026-11-20"
 format: markdown
 notify: true
@@ -10,6 +10,10 @@ source: nev/Бенгальский кот.docx
 series: 007
 part: 1/1
 text_revised: "20.11.2026 — текст заменён на улучшенную редакцию (прислал владелец)"
+message_id: mid.ffffb62cfe529aa301a2231984027fd5
+published_at: 2026-11-28T20:00:04+03:00
+channel_id: -81170615067997
+url: https://max.ru/channel_catden/AaIjGYQCf9U
 ---
 
 **Бенгальская кошка: леопард в вашем доме**

@@ -1,6 +1,6 @@
 ---
 channel: ainow
-status: approved
+status: published
 format: markdown
 notify: true
 approved_at: "2026-11-23"
@@ -9,6 +9,10 @@ alice_note: 18.11 — черновик по гипотезе 7 («чат бот 
 image_file: 2026-11-26-cover.png
 media_note: "23.11.2026: обложку дал владелец — Agent_Image___Render…webp (1920x1072, соотношение 1.79). В репозитории — local/images/2026-11-26-cover.png; на хостинг кладётся как covers/ainow/2026-11-26-cover.png."
 rework_note: "23.11.2026: текст переписан по варианту владельца — финал по §0 (CTA-цитата, затем вопрос последним блоком), убраны backticks, пустые строки под подзаголовками и просторечие «физлицо»; перелинковка 1–2 сохранена. Обложку владелец пришлёт позже."
+message_id: mid.ffffba0066fb9aa301a2191f28907c58
+published_at: 2026-11-26T21:30:02+03:00
+channel_id: -76964086179165
+url: https://max.ru/channel_ainow/AaIZHyiQfFg
 ---
 
 **Чат-бот в MAX: 5 проверок перед доступом**

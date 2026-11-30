@@ -1,6 +1,6 @@
 ---
 channel: ainow
-status: approved
+status: published
 format: markdown
 notify: true
 topic: нейросеть без регистрации (СЯ гипотеза 1)
@@ -9,6 +9,10 @@ approved_note: 15.11 — одобрен владельцем (текст+обл�
 image_file: 2026-11-24-cover.png
 edited_at: 2026-11-24T21:22:00+03:00
 edit_note: правка владельца 24.11 в канале «Календарь» (добавлен абзац про NVIDIA, уточнён первый абзац); синхронизировано без PUT
+message_id: mid.ffffba0066fb9aa301a20ed276e24093
+published_at: 2026-11-24T21:30:03+03:00
+channel_id: -76964086179165
+url: https://max.ru/channel_ainow/AaIO0nbiQJM
 ---
 
 **Нейросеть без регистрации: проверили, кто пускает без входа**

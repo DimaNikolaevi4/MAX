@@ -1,6 +1,6 @@
 ---
 channel: ainow
-status: approved
+status: published
 format: markdown
 notify: true
 approved_at: "2026-11-23"
@@ -9,6 +9,10 @@ alice_note: 18.11 — черновик по гипотезе 6 («как опр�
 image_file: 2026-11-25-cover.png
 media_note: "23.11.2026: обложку дал владелец — ai_video_detect_variant2.png (1344x768, соотношение 1,75). Файл положен в репозиторий как local/images/2026-11-25-cover.png; на хостинг кладётся как covers/ainow/2026-11-25-cover.png."
 rework_note: "23.11.2026: текст переписан по замечанию владельца — финал по §0 (CTA-цитата, призыв к реакциям, финальный вопрос последним блоком); жаргон заменён на понятные формулировки."
+message_id: mid.ffffba0066fb9aa301a213f8cf271494
+published_at: 2026-11-25T21:30:02+03:00
+channel_id: -76964086179165
+url: https://max.ru/channel_ainow/AaIT-M8nFJQ
 ---
 
 **Как отличить ИИ-видео: 6 детекторов и 5 признаков**
