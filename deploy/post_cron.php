@@ -277,6 +277,17 @@ function runChannel(string $slug, array $conf, bool $isDry, string $dataDir): vo
                 ];
                 saveState($conf['state_file'], $state);
                 logLine("$tag OK $name mid={$result['mid']}");
+
+                // Зеркало в Telegram (fresh): сразу после публикации поста ainow.
+                if ($slug === 'ainow') {
+                    try {
+                        require_once __DIR__ . '/tg_mirror_lib.php';
+                        $mirrorReport = tgmPublish((string) $result['mid'], $dataDir, 'fresh');
+                        logLine("$tag tg-mirror: " . implode(' | ', $mirrorReport));
+                    } catch (Throwable $e) {
+                        logLine("$tag WARN tg-mirror: " . $e->getMessage());
+                    }
+                }
                 // Медиа больше не нужны (картинки ушли в MAX, CDN) — удаляем.
                 foreach ($media as $c) {
                     if (@unlink($c)) {

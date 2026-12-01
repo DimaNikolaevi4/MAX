@@ -179,6 +179,16 @@ try {
         $report[] = 'MID=' . $mid;
         $report[] = 'PUBLISHED=YES';
         mp_publish_log('OK: ' . implode(' | ', $report));
+        // Зеркало утреннего выпуска в Telegram (fresh), только для канала ainow.
+        if ($channel === 'ainow') {
+            try {
+                require_once __DIR__ . '/tg_mirror_lib.php';
+                $mirrorReport = tgmPublish($mid, $cfg['data_dir'], 'fresh');
+                mp_publish_log('TG_MIRROR: ' . implode(' | ', $mirrorReport));
+            } catch (Throwable $e) {
+                mp_publish_log('WARN tg-mirror: ' . $e->getMessage());
+            }
+        }
     }
     mp_atomic($cfg['queue_dir'] . '/publish-report-' . $today . $suffix . '.txt',
               implode("\n", $report) . "\n");

@@ -145,12 +145,15 @@ if ($method === 'sendPhoto') {
     $params['text'] = $in['text'] ?? '';
     $params['disable_web_page_preview'] = true;
 }
-if (!empty($in['button_url'])) {
-    $params['reply_markup'] = json_encode([
-        'inline_keyboard' => [[
-            ['text' => $in['button_text'] ?? 'Перейти в канал', 'url' => $in['button_url']],
-        ]],
-    ]);
+if (!empty($in['button_url']) || !empty($in['button2_url'])) {
+    $row = [];
+    if (!empty($in['button_url'])) {
+        $row[] = ['text' => $in['button_text'] ?? 'Перейти в канал', 'url' => (string) $in['button_url']];
+    }
+    if (!empty($in['button2_url'])) {
+        $row[] = ['text' => $in['button2_text'] ?? 'Подписаться', 'url' => (string) $in['button2_url']];
+    }
+    $params['reply_markup'] = json_encode(['inline_keyboard' => [$row]], JSON_UNESCAPED_UNICODE);
 }
 
 $ch = curl_init('https://api.telegram.org/bot' . $cfg['token'] . '/' . $method);
