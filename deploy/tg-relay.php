@@ -65,6 +65,38 @@ if (($in['action'] ?? '') === 'delete') {
     exit;
 }
 
+// служебное действие: смена описания канала
+if (($in['action'] ?? '') === 'setDescription') {
+    $ch = curl_init('https://api.telegram.org/bot' . $cfg['token'] . '/setChatDescription');
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => ['chat_id' => $chatId, 'description' => (string)($in['description'] ?? '')],
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 20,
+    ]);
+    $out = curl_exec($ch);
+    $err = curl_error($ch);
+    curl_close($ch);
+    echo $out !== false ? $out : json_encode(['ok' => false, 'error' => 'relay: curl: ' . $err]);
+    exit;
+}
+
+// служебное действие: закреп сообщения в канале
+if (($in['action'] ?? '') === 'pin') {
+    $ch = curl_init('https://api.telegram.org/bot' . $cfg['token'] . '/pinChatMessage');
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => ['chat_id' => $chatId, 'message_id' => (int)($in['message_id'] ?? 0)],
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 20,
+    ]);
+    $out = curl_exec($ch);
+    $err = curl_error($ch);
+    curl_close($ch);
+    echo $out !== false ? $out : json_encode(['ok' => false, 'error' => 'relay: curl: ' . $err]);
+    exit;
+}
+
 $hasFile = !empty($_FILES['photo_file']['tmp_name']) && is_uploaded_file($_FILES['photo_file']['tmp_name']);
 $method = ($hasFile || !empty($in['photo'])) ? 'sendPhoto' : 'sendMessage';
 

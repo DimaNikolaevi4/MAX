@@ -99,7 +99,7 @@
       "header_media_aspect": "16:9",
       "platform": "telegram",
       "title": "Нейро Мульт Студия",
-      "description": "Telegram-канал https://t.me/Neuro_Animation_Studio (chat_id -1002087111322), закрывается: аудитория переливается в ainow (MAX). Публикация — через релей на хостинге 0s3.ru (deploy/tg-relay.php), т.к. api.telegram.org из локальной среды недоступен.",
+      "description": "Зеркало AI-дайджеста из MAX: разборы нейросетей и практика. Подписывайтесь на AI в MAX! https://max.ru/channel_ainow",
       "cta_label": "AI в MAX",
       "cta_url": "https://max.ru/channel_ainow",
       "format_profile": "telegram",
