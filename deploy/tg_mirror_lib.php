@@ -294,7 +294,9 @@ function tgmPublish(string $sourceMid, string $dataDir, string $kind = 'fresh'):
             return $report;
         }
 
-        $body = tgmNormalize(tgmAdapt($src['text'], $cfg, $report));
+        // Механическая обработка (без ИИ-агента): текст как есть; медиа не включаем.
+        $body = tgmNormalize($src['text']);
+        $report[] = 'ADAPT=SKIPPED-MODE';
         // В тексте не должно быть посторонних ссылок (они уходят в кнопки).
         if (preg_match_all('/https?:\/\/[^\s<]+/u', $body, $links)) {
             foreach (($links[0] ?? []) as $url) {
@@ -307,17 +309,9 @@ function tgmPublish(string $sourceMid, string $dataDir, string $kind = 'fresh'):
         $html = tgmHtml($body);
         $report[] = 'BODY_LEN=' . mb_strlen($body, 'UTF-8');
 
+        // Медиа не включаем: текстовый пост без обложки (лимит по длине).
         $imagePath = null;
-        if ($src['image'] !== '') {
-            $tmp = $cfg['queue_dir'] . '/mirror-cover-' . preg_replace('/[^A-Za-z0-9_-]/', '_', $sourceMid) . '.img';
-            if (tgmDownloadImage($src['image'], $tmp, $report)) {
-                $imagePath = $tmp;
-            }
-        }
         $tgMid = tgmSend($html, $imagePath, $dataDir, $report);
-        if ($imagePath !== null) {
-            @unlink($imagePath);
-        }
         $state['mirrors'][$sourceMid] = [
             'tg_mid' => $tgMid,
             'at' => date('c'),
