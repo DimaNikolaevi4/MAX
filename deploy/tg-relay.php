@@ -97,6 +97,20 @@ if (($in['action'] ?? '') === 'setDescription') {
     exit;
 }
 
+// служебное действие: чтение канала (проверка названия/описания/закрепа)
+if (($in['action'] ?? '') === 'getChat') {
+    $ch = curl_init('https://api.telegram.org/bot' . $cfg['token'] . '/getChat?' . http_build_query(['chat_id' => $chatId]));
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 20,
+    ]);
+    $out = curl_exec($ch);
+    $err = curl_error($ch);
+    curl_close($ch);
+    echo $out !== false ? $out : json_encode(['ok' => false, 'error' => 'relay: curl: ' . $err]);
+    exit;
+}
+
 // служебное действие: закреп сообщения в канале
 if (($in['action'] ?? '') === 'pin') {
     $ch = curl_init('https://api.telegram.org/bot' . $cfg['token'] . '/pinChatMessage');
