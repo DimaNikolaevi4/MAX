@@ -10,8 +10,8 @@
  *
  * Режимы:
  *   CLI (cron): php post_cron.php            — крон запускает в минуты публикаций
- *              (crontab: 07:15–07:45 — утренний прогон и статистика; 09:00 вт — administrator;
- *              12:00 — Format 1; 19:30 — zabava; 20:00 — catden; 21:30 — посты плана ainow);
+ *              (crontab: 09:00 вт — administrator; 12:00 — Format 1; 19:30 — zabava;
+ *              20:00 — catden; 21:30 — посты плана ainow; статистика — task stats_cron, 02:00);
  *              gate: gate_time (ранний слот) и publish_time поста/канала
  *   web (обёртка post_web.php, секрет):      ?s=<секрет>       — DRY: сводка без отправок
  *                                            ?s=<секрет>&go=1  — реальный запуск вне расписания
@@ -123,12 +123,6 @@ foreach ($CHANNELS as $slug => $conf) {
 
 logLine('=== конец запуска каналов');
 
-// Статистика каналов (снапшоты) — после всех публикаций, в 07:45-запуске.
-if (!$isDry && date('H:i') >= '07:45' && date('H:i') < '09:00') {
-    logLine('=== статистика каналов');
-    require_once __DIR__ . '/stats_cron.php';
-    statsRunAll($DATA_DIR, $isDry);
-}
 exit;
 
 /* ------------------------------------------------------------------ */

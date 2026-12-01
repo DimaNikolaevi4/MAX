@@ -2,8 +2,8 @@
 /**
  * stats_cron.php — сбор статистики каналов MAX на хостинге (снапшоты).
  *
- * Вызывается из post_cron.php в 07:45-запуске (после всех публикаций),
- * либо напрямую CLI: php stats_cron.php.
+ * Вызывается напрямую CLI из task cron stats_cron (02:00 MSK):
+ * php stats_cron.php. В post_cron.php статистика больше не входит.
  *
  * По каждому каналу:
  *   * GET /chats/{chat_id} — подписчики, число сообщений;
