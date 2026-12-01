@@ -65,6 +65,22 @@ if (($in['action'] ?? '') === 'delete') {
     exit;
 }
 
+// служебное действие: смена названия канала
+if (($in['action'] ?? '') === 'setTitle') {
+    $ch = curl_init('https://api.telegram.org/bot' . $cfg['token'] . '/setChatTitle');
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => ['chat_id' => $chatId, 'title' => (string)($in['title'] ?? '')],
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 20,
+    ]);
+    $out = curl_exec($ch);
+    $err = curl_error($ch);
+    curl_close($ch);
+    echo $out !== false ? $out : json_encode(['ok' => false, 'error' => 'relay: curl: ' . $err]);
+    exit;
+}
+
 // служебное действие: смена описания канала
 if (($in['action'] ?? '') === 'setDescription') {
     $ch = curl_init('https://api.telegram.org/bot' . $cfg['token'] . '/setChatDescription');
