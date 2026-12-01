@@ -1205,8 +1205,8 @@
       "title": "[Коты, кошки и котята] Власти США выделят 1,5 млн долларов на оценку популяции бездомных кошек в Вашинг",
       "when": "2026-11-30",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
+      "status": "done",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята» 01.12.2026: сверено с каналом — выход 2026-11-30 20:00 МСК, mid mid.ffffb62cfe529aa301a22d6639f56731; фронтmatter синхронизирован.",
       "link": "roles/blogger/channels/catden/posts/2026-11-30-011-vlasti-ssha-vydelyat-15-milliona-dollarov-dlya-p-p1.md",
       "source": "auto"
     },
@@ -1215,9 +1215,9 @@
       "title": "[AI] ИИ-агрегаторы: один кошелёк вместо десятка подписок",
       "when": "2026-11-30",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
-      "link": "roles/blogger/channels/ainow/posts/2026-11-30-ii-agregatory-odin-koshelek-vmesto-podpisok.md",
+      "status": "skipped",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI» 01.12.2026: публикация перенесена на 02.12 (файл 2026-12-02-ii-agregatory-odin-koshelek-vmesto-podpisok.md), на 30.11 пост не выходил; задача закрыта как перенесённая.",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-02-ii-agregatory-odin-koshelek-vmesto-podpisok.md",
       "source": "auto"
     },
     {
@@ -1225,8 +1225,8 @@
       "title": "[Забавное] Мама с медвежатами на рыбалке",
       "when": "2026-11-30",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
+      "status": "done",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное» 01.12.2026: сверено с каналом — выход 2026-11-30 19:30 МСК, mid mid.ffffbf6800678aa301a22d4ac4372735; фронтmatter синхронизирован.",
       "link": "roles/blogger/channels/zabava/posts/2026-11-30-random-AZ_aYrh4HL0.md",
       "source": "auto"
     },

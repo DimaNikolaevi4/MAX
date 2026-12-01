@@ -1,6 +1,6 @@
 ---
 channel: catden
-status: approved
+status: published
 approved_at: "2026-11-30"
 format: markdown
 notify: true
@@ -9,6 +9,10 @@ source: nev/Власти США выделят 1.docx
 series: 011
 part: 1/1
 text_revised: "20.11.2026 — текст заменён на улучшенную редакцию (прислал владелец)"
+message_id: mid.ffffb62cfe529aa301a22d6639f56731
+published_at: 2026-11-30T20:00:03+03:00
+channel_id: -81170615067997
+url: https://max.ru/channel_catden/AaItZjn1ZzE
 ---
 
 **Власти США выделят 1,5 млн долларов на оценку популяции бездомных кошек в Вашингтоне**
