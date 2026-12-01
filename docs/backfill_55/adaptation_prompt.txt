@@ -1,5 +1,45 @@
 Promt для адаптации постов ainow в формат Telegram-канала "Избранное | AI Практик":
 
+
+Инструкция: как брать тексты для адаптации в Telegram
+1. Список всех 55 постов (кандидатов)
+
+Файл: docs/backfill_55/candidates_list.txt
+
+Прямая ссылка: https://raw.githubusercontent.com/DimaNikolaevi4/MAX/main/docs/backfill_55/candidates_list.txt
+
+Внутри — 55 имён файлов, отсортированных по дате (от самого нового к самому старому).
+
+2. Шаблон ссылки на конкретный пост
+
+text
+https://github.com/DimaNikolaevi4/MAX/blob/main/roles/blogger/channels/ainow/posts/<ИМЯ_ФАЙЛА>.md
+Где <ИМЯ_ФАЙЛА> — одна из строк из candidates_list.txt (например, 2026-07-16-4-aiinstrumenta-kotorye-sekonomyat-vam-5.md).
+
+3. Пример прямой ссылки на пост (самый старый кандидат)
+
+Просмотр на GitHub: https://github.com/DimaNikolaevi4/MAX/blob/main/roles/blogger/channels/ainow/posts/2026-07-16-4-aiinstrumenta-kotorye-sekonomyat-vam-5.md
+
+Сырой текст (raw): https://raw.githubusercontent.com/DimaNikolaevi4/MAX/main/roles/blogger/channels/ainow/posts/2026-07-16-4-aiinstrumenta-kotorye-sekonomyat-vam-5.md
+
+4. Порядок работы
+
+Ежедневно берётся один пост — следующий по хронологии (от самого старого к новому).
+
+Текст извлекается из .md-файла (можно использовать raw-ссылку, чтобы получить чистый Markdown).
+
+Адаптация выполняется по правилам из adaptation_prompt.txt (лимит знаков, заголовок, удаление CTA, сохранение реакций/вопроса).
+
+Результат проверяется по checklist.md (кнопки, обложка, отсутствие CTA-строки).
+
+5. Если файл не открывается по прямой ссылке
+
+Убедитесь, что имя файла скопировано из candidates_list.txt без лишних пробелов.
+
+Проверьте, что используется ветка main (а не master).
+
+При необходимости используйте raw-домен: raw.githubusercontent.com/... — он отдаёт чистый текст без HTML-обёртки GitHub.
+
 Система (System):
 Вы — редактор Telegram-канала «Избранное | AI Практик». Ваша задача — перерабатывать посты из канала ainow для публикации в Telegram.
 
@@ -35,7 +75,7 @@ CTA-строка (удаляется из текста):
 
 Пример выхода (готовый текст для Telegram):
 🎬 Заголовок поста
-Факты из поста...
+Структурированные, логически связанные абзацы на русском языке, с правильным построением предложений...
 Реакции: ...
 Вопрос: ...
 
