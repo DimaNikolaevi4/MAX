@@ -11,7 +11,7 @@ alice_note: 18.11 — черновик первого субботнего по�
 message_id: mid.ffffba0066fb9aa301a232defe432f10
 channel_id: -76964086179165
 url: https://max.ru/channel_ainow/AaIy3v5DLxA
-published_at: 2026-12-01T21:30:00+03:00
+published_at: 2026-12-01T21:30:04+03:00
 edited_at: 2026-12-02T07:16:52+03:00
 ---
 

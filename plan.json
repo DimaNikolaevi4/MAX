@@ -1235,8 +1235,8 @@
       "title": "[Коты, кошки и котята] На фото — герои завтрашнего выпуска",
       "when": "2026-12-01",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
+      "status": "done",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята» 02.12.2026: сверено с каналом — выход 2026-12-01 20:00 МСК, mid mid.ffffb62cfe529aa301a2328c94672d14; front matter синхронизирован.",
       "link": "roles/blogger/channels/catden/posts/2026-12-01-012-vozniknovenie-porody-sibirskih-koshek-img1.md",
       "source": "auto"
     },
@@ -1245,8 +1245,8 @@
       "title": "[AI] Что не сработало: ИИ-редактор в браузере",
       "when": "2026-12-01",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
+      "status": "done",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI» 02.12.2026: сверено с каналом — выход 2026-12-01 21:30 МСК, mid mid.ffffba0066fb9aa301a232defe432f10; front matter синхронизирован.",
       "link": "roles/blogger/channels/ainow/posts/2026-12-01-chto-ne-srabotalo-ii-redaktor-v-brauzere.md",
       "source": "auto"
     },
@@ -1255,8 +1255,8 @@
       "title": "[Забавное] Маленький аллигатор",
       "when": "2026-12-01",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
+      "status": "done",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное» 02.12.2026: сверено с каналом — выход 2026-12-01 19:30 МСК, mid mid.ffffbf6800678aa301a2327125bd7ae9; front matter синхронизирован.",
       "link": "roles/blogger/channels/zabava/posts/2026-12-01-random-AaDpA01fcXY.md",
       "source": "auto"
     },
