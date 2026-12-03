@@ -184,6 +184,21 @@ function runChannel(string $slug, array $conf, bool $isDry, string $dataDir): vo
             // кросс-пост Format 1 — 12:00); иначе — слот канала (посты плана).
             if (!$isDry && !$ghost) {
                 $postTime = (string) ($meta['publish_time'] ?? ($conf['publish_time'] ?? ''));
+                // Слот 12:00 у ainow занимает дневной выпуск из утренней очереди
+                // (morning_publish.php --label noon). Если он подготовлен или уже
+                // вышел, ручной Format 1 в тот же слот не публикуем — иначе два
+                // поста в одну минуту.
+                if ($slug === 'ainow' && $postTime === '12:00') {
+                    $noonQueue = $dataDir . '/na100/' . $today . '-noon.json';
+                    if (is_file($noonQueue)) {
+                        $noon = json_decode((string) @file_get_contents($noonQueue), true);
+                        $noonStatus = is_array($noon) ? (string) ($noon['status'] ?? '') : '';
+                        if (in_array($noonStatus, ['prepared', 'publishing', 'published'], true)) {
+                            logLine("$tag skip $name: слот 12:00 занят дневным выпуском ($noonStatus)");
+                            continue;
+                        }
+                    }
+                }
                 if ($postTime !== '' && date('H:i') < $postTime) {
                     logLine("$tag wait $name: publish_time=$postTime");
                     continue;

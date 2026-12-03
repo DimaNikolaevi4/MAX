@@ -180,7 +180,8 @@ try {
         $report[] = 'PUBLISHED=YES';
         mp_publish_log('OK: ' . implode(' | ', $report));
         // Зеркало утреннего выпуска в Telegram (fresh), только для канала ainow.
-        if ($channel === 'ainow') {
+        // Дневной выпуск (--label noon) в Telegram не дублируется.
+        if ($channel === 'ainow' && $label === '') {
             try {
                 require_once __DIR__ . '/tg_mirror_lib.php';
                 $mirrorReport = tgmPublish($mid, $cfg['data_dir'], 'fresh');

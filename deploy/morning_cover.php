@@ -74,7 +74,7 @@ function mc_overlay(GdImage $im, int $x, int $y, int $w, int $h, int $percent): 
     imagedestroy($layer);
 }
 
-function mc_wrap(string $s, int $max): array
+function mc_wrap(string $s, int $max, int $limit = 2): array
 {
     $words = preg_split('/\s+/u', trim($s)) ?: [];
     $lines = [];
@@ -91,7 +91,7 @@ function mc_wrap(string $s, int $max): array
     if ($cur !== '') {
         $lines[] = $cur;
     }
-    return array_slice($lines, 0, 2);
+    return array_slice($lines, 0, $limit);
 }
 
 function mc_short_title(string $s): string
@@ -139,6 +139,47 @@ function mc_make_cover(string $bgFile, string $font, string $outFile,
         imageline($im, 960, $y + 95, 1540, $y + 95, $line);
         $y += 135;
     }
+    imagepng($im, $outFile);
+    imagedestroy($im);
+}
+
+/**
+ * Обложка дневного выпуска (12:00): случайный фон из пула, «Дневные
+ * размышления», дата и один заголовок главной новости.
+ */
+function mc_make_noon_cover(string $bgFile, string $font, string $outFile,
+                            string $headline, string $date): void
+{
+    $im = mc_crop_16x9($bgFile);
+    imagealphablending($im, true);
+    $bright = mc_brightness($im) > 110;
+    mc_overlay($im, 0, 0, 1600, 900, $bright ? 70 : 54);
+
+    $white = imagecolorallocate($im, 245, 248, 255);
+    $green = imagecolorallocate($im, 64, 230, 160);
+    $gray = imagecolorallocate($im, 150, 165, 190);
+    $line = imagecolorallocate($im, 90, 110, 140);
+
+    imagettftext($im, 40, 0, 70, 95, $gray, $font, '12:00');
+    imagettftext($im, 28, 0, 215, 92, $gray, $font, 'дневной выпуск');
+    imageline($im, 70, 128, 1530, 128, $line);
+
+    imagettftext($im, 76, 0, 70, 268, $white, $font, 'Дневные');
+    imagettftext($im, 76, 0, 70, 356, $white, $font, 'размышления');
+    imagettftext($im, 40, 0, 70, 424, $green, $font, mc_ru_date($date));
+
+    $headline = trim(preg_replace('/\s+/u', ' ', $headline) ?? $headline);
+    if (mb_strlen($headline, 'UTF-8') > 92) {
+        $headline = rtrim(mb_substr($headline, 0, 91, 'UTF-8')) . '…';
+    }
+    $y = 530;
+    foreach (mc_wrap($headline, 34, 3) as $lineText) {
+        imagettftext($im, 48, 0, 70, $y, $white, $font, $lineText);
+        $y += 66;
+    }
+
+    imagettftext($im, 28, 0, 70, 852, $gray, $font, 'max.ru/channel_ainow');
+
     imagepng($im, $outFile);
     imagedestroy($im);
 }

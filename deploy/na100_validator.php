@@ -102,6 +102,22 @@ function na100_check_links_and_forbidden(string $text, array $cfg, array &$error
     }
 }
 
+/** Мягкая проверка хвоста для свободного формата: только предупреждения. */
+function na100_warn_tail(string $text, array &$warnings): void
+{
+    $blocks = na100_blocks($text);
+    $last = trim((string) (end($blocks) ?: ''));
+    if (!preg_match('/^>\s*\*\*Подписывайтесь на \[[^\]]+\]\([^)\s]+\)\*\*\s*—\s*.+$/mu', $text)) {
+        $warnings[] = 'TAIL_CTA: нет подписки — для свободного формата допустимо';
+    }
+    if (!preg_match('/реакц|🔥|поставьте|ставьте|жмите|лайк/ui', $text)) {
+        $warnings[] = 'TAIL_REACTION: нет призыва к реакции — допустимо';
+    }
+    if ($last === '' || strpos($last, "\n") !== false || !preg_match('/\?$/u', $last)) {
+        $warnings[] = 'TAIL_QUESTION: последний блок не вопрос — допустимо';
+    }
+}
+
 function na100_validate(string $text, array $cfg, array $opts = []): array
 {
     $freeTail = !empty($opts['free_tail']);
@@ -186,6 +202,10 @@ function na100_validate(string $text, array $cfg, array $opts = []): array
 
     if ($freeTail) {
         // Исключение AGENTS §0.11: CTA и вопрос не проверяются вообще.
+        // warn_tail — мягкие подсказки по хвосту, публикацию не блокируют.
+        if (!empty($opts['warn_tail'])) {
+            na100_warn_tail($text, $warnings);
+        }
         return [$errors, $warnings];
     }
 

@@ -46,6 +46,10 @@ function na100_config(): array
         'stop_file' => $data . '/stop_list.json',
         // 03.12.2026: слот публикации смещён с 07:35 на 07:00 (решение владельца).
         'publish_time' => '07:00',
+        // Дневной выпуск 12:00: одна главная новость из утренней очереди.
+        'noon_min_len' => 3300,
+        'noon_max_len' => 4000,
+        'noon_story_min_facts' => 1200,
         'cta_url' => 'https://max.ru/channel_na100',
         'cta_label' => 'Новости технологий ИИ, нейросетей и инноваций',
         'ainow_url' => 'https://max.ru/channel_ainow',
