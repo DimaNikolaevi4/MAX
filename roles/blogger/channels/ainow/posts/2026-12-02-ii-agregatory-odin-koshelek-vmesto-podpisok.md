@@ -1,8 +1,12 @@
 ---
 channel: ainow
-status: approved
+status: published
 format: markdown
 notify: true
+published_at: 2026-12-02T21:30:02+03:00
+message_id: mid.ffffba0066fb9aa301a2380553510a07
+channel_id: -76964086179165
+url: https://max.ru/channel_ainow/AaI4BVNRCgc
 approved_at: "2026-11-23"
 topic: ИИ-агрегаторы — один кошелёк вместо десятка подписок
 image_file: 2026-12-02-cover.png

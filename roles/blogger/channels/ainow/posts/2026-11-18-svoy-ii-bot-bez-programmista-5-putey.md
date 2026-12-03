@@ -3,6 +3,9 @@ channel: ainow
 status: published
 published_at: 2026-11-18T07:15:00+03:00
 published_note: 18.11.2026 - владельцем подтверждено, что пост вышел
+message_id: mid.ffffba0066fb9aa301a1ecdd857d6633
+channel_id: -76964086179165
+url: https://max.ru/channel_ainow/AaHs3YV9ZjM
 format: markdown
 notify: true
 topic: создать нейросеть/бота без кода (СЯ гипотеза 3)

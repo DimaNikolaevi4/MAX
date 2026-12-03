@@ -1,8 +1,12 @@
 ---
 channel: ainow
-status: approved
+status: published
 format: markdown
 notify: true
+published_at: 2026-12-01T21:30:04+03:00
+message_id: mid.ffffba0066fb9aa301a232defe432f10
+channel_id: -76964086179165
+url: https://max.ru/channel_ainow/AaIy3v5DLxA
 topic: воскресенье, «что не сработало»: браузерный ИИ-редактор (первый пост нового формата)
 image_file: 2026-12-01-cover.png
 approved_note: "18.11 — текст одобрен владельцем; 23.11 — перенос с 29.11 на 01.12 (сдвиг на 2 дня, решение владельца), слот 21:30; обложка — резервная из архива, можно заменить"
