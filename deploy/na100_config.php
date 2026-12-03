@@ -44,7 +44,8 @@ function na100_config(): array
         'forbidden_file' => $data . '/forbidden_orgs.json',
         'feeds_file' => $data . '/techdigest_feeds.json',
         'stop_file' => $data . '/stop_list.json',
-        'publish_time' => '07:30',
+        // 03.12.2026: слот публикации смещён с 07:35 на 07:00 (решение владельца).
+        'publish_time' => '07:00',
         'cta_url' => 'https://max.ru/channel_na100',
         'cta_label' => 'Новости технологий ИИ, нейросетей и инноваций',
         'ainow_url' => 'https://max.ru/channel_ainow',
