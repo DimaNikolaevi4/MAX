@@ -1,6 +1,6 @@
 ---
 channel: ainow
-status: approved
+status: published
 format: markdown
 notify: true
 format_core: 1
@@ -10,6 +10,10 @@ image_file: 2026-12-03-cover.png
 spell_ignore: "нейросетями, дедлайном"
 media_note: '03.12.2026: обложку дал владелец (C:/Users/Бардаковы/Downloads/tsk_f58a5583b8e69ab72d6dcf79fd35f644.png, PNG 2752x1401, соотношение 1,964, ≥1,50; §5д/§5б — используется как есть). На хостинг кладётся covers/ainow/2026-12-03-cover.png.'
 topic: ИИ — время или деньги: неделя запросов в рублях, кэш и бесплатные модели
+message_id: mid.ffffba0066fb9aa301a23d2bb3e226ef
+published_at: 2026-12-03T21:30:04+03:00
+channel_id: -76964086179165
+url: https://max.ru/channel_ainow/AaI9K7PiJu8
 ---
 
 **ИИ — время или деньги**

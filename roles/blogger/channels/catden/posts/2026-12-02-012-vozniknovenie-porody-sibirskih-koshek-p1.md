@@ -1,6 +1,6 @@
 ---
 channel: catden
-status: approved
+status: published
 approved_at: "2026-11-30"
 format: markdown
 notify: true
@@ -8,6 +8,10 @@ image_file: nev/posting/images/012-vozniknovenie-porody-sibirskih-koshek-p1.jpeg
 source: nev/Возникновение породы сибирских кошек.docx
 series: 012
 part: 1/1
+message_id: mid.ffffb62cfe529aa301a237b2ee476987
+published_at: 2026-12-02T20:00:03+03:00
+channel_id: -81170615067997
+url: https://max.ru/channel_catden/AaI3su5HaYc
 ---
 
 **Возникновение породы сибирских кошек**
