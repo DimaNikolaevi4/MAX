@@ -138,9 +138,11 @@ def main() -> None:
                 ch["delete_on"], "todo", "решение владельца зафиксировано в реестре")
 
     # --- служебные/оркестраторские задачи (не перегенерируются из постов) ---
-    # export_plan строит plan.json с нуля; задачи с source in {kalendar,orchestrator}
-    # или id с префиксом orch- сохраняются из существующего plan.json, чтобы
-    # «служебная команда в плане» (оркестрация kalendar↔MAX) переживала экспорт.
+    # export_plan строит plan.json с нуля из постов, плана «Забавного» и реестра
+    # каналов. Всё, что заведено руками (source != "auto": owner, kalendar,
+    # orchestrator, agent), сохраняется из существующего plan.json — иначе
+    # ручные задачи (контент-план, статьи, служебные команды) теряются при
+    # каждом экспорте. Задачи из постов всегда идут с source="auto".
     preserved: list[dict] = []
     if OUT.is_file():
         try:
@@ -151,7 +153,7 @@ def main() -> None:
                 src = str(t.get("source") or "")
                 if tid in known:
                     continue
-                if src in {"kalendar", "orchestrator"} or tid.startswith("orch-"):
+                if src != "auto" or tid.startswith("orch-"):
                     preserved.append(t)
         except Exception:
             preserved = []

@@ -1,166 +1,6 @@
 {
   "tasks": [
     {
-      "id": "max-2026-10-29-brauzernye-aiagenty-ustupayut-rabochemu-stolu",
-      "title": "[AI] 🧭 Браузерные ИИ-агенты сдают позиции: индустрия перебирается на рабочий стол",
-      "when": "2026-10-29",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-10-29-brauzernye-aiagenty-ustupayut-rabochemu-stolu.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-10-29-kanal-obedinyaetsya-s-ai",
-      "title": "[Каналы в MAX: рост и автопилот] 🚀 Канал объединяется с AI: инструменты для авторов каналов теперь там",
-      "when": "2026-10-29",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/administrator/posts/2026-10-29-kanal-obedinyaetsya-s-ai.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-10-29-kto-vedet-etot-kanal",
-      "title": "[AI] ⚙️ Кто ведёт этот канал — и что я могу сделать для вашего",
-      "when": "2026-10-29",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-10-29-kto-vedet-etot-kanal.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-10-29-chem-delalsya-poludnica-instrumenty",
-      "title": "[AI] 🛠 Чем делался «Полудница»: четыре инструмента в связке",
-      "when": "2026-10-30",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-10-29-chem-delalsya-poludnica-instrumenty.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-10-29-pajplajn-poludnicy-ot-knigi-do-youtube",
-      "title": "[AI] ⚙️ Пайплайн нейро-мультфильма: от текста книги до YouTube",
-      "when": "2026-10-30",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-10-29-pajplajn-poludnicy-ot-knigi-do-youtube.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-10-29-poludnica-kak-nachinalas-istoriya",
-      "title": "[AI] 🎬 Нейро-мультфильм «Полудница»: как это начиналось",
-      "when": "2026-10-30",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-10-29-poludnica-kak-nachinalas-istoriya.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-10-30-ii-agent-dlya-kanala",
-      "title": "[Каналы в MAX: рост и автопилот] 🛠 ИИ-агент для канала: что уже можно автоматизировать",
-      "when": "2026-10-30",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/administrator/posts/2026-10-30-ii-agent-dlya-kanala.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-10-30-kanal-pereezzhaet-v-max",
-      "title": "[Нейро Мульт Студия] 🎬 Канал переезжает в MAX",
-      "when": "2026-10-30",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/tg_neuro/posts/2026-10-30-kanal-pereezzhaet-v-max.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-10-31-bot-api-max",
-      "title": "[Каналы в MAX: рост и автопилот] 🛠 Bot API MAX: что реально умеет бот канала",
-      "when": "2026-10-31",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/administrator/posts/2026-10-31-bot-api-max.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-10-31-gotovaya-seriya-multfilma",
-      "title": "[AI] 🎬 Готовая серия мультфильма: переход от кадров к полноценному эпизоду",
-      "when": "2026-10-31",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-10-31-gotovaya-seriya-multfilma.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-10-31-pajplajn-serii-ot-knigi-do-youtube",
-      "title": "[Нейро Мульт Студия] 🎬 Как книга становится мультфильмом",
-      "when": "2026-10-31",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/tg_neuro/posts/2026-10-31-pajplajn-serii-ot-knigi-do-youtube.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-01-ii-kartinki-v-kommercii",
-      "title": "[AI] 🧠 Можно ли брать ИИ-картинки в коммерцию: разбор по сервисам",
-      "when": "2026-11-01",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-11-01-ii-kartinki-v-kommercii.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-01-kontent-plan-na-nedelyu",
-      "title": "[Каналы в MAX: рост и автопилот] 📅 Контент-план на неделю: как собрать его с ИИ за час",
-      "when": "2026-11-01",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/administrator/posts/2026-11-01-kontent-plan-na-nedelyu.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-01-ruchnaya-rabota",
-      "title": "[Нейро Мульт Студия] 🎨 Ручная работа, которую ИИ не заменит",
-      "when": "2026-11-01",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/tg_neuro/posts/2026-11-01-ruchnaya-rabota.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-02-chto-delegirovat-botu",
-      "title": "[Каналы в MAX: рост и автопилот] 🤝 Что делегировать боту, а что оставить себе",
-      "when": "2026-11-02",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/administrator/posts/2026-11-02-chto-delegirovat-botu.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-03-metriki-kanala",
-      "title": "[Каналы в MAX: рост и автопилот] 📊 Пять метрик канала, которые стоит смотреть раз в неделю",
-      "when": "2026-11-03",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/administrator/posts/2026-11-03-metriki-kanala.md",
-      "source": "auto"
-    },
-    {
       "id": "max-2026-11-04-posledniy-post-gde-vas-zhdut",
       "title": "[Каналы в MAX: рост и автопилот] 🚪 Мы переехали на AI",
       "when": "2026-11-04",
@@ -172,7 +12,7 @@
     },
     {
       "id": "max-2026-11-04-posledniy-post-zdes",
-      "title": "[Нейро Мульт Студия] 🚪 Мы переехали на AI",
+      "title": "[Избранное | AI Практик] 🚪 Мы переехали на AI",
       "when": "2026-11-04",
       "time": null,
       "status": "done",
@@ -352,7 +192,7 @@
     },
     {
       "id": "max-2026-11-02-vtoraya-chast-chto-dalshe",
-      "title": "[Нейро Мульт Студия] 🎬 Вторая часть «Полудницы»: что уже готово",
+      "title": "[Избранное | AI Практик] 🎬 Вторая часть «Полудницы»: что уже готово",
       "when": "2026-11-11",
       "time": null,
       "status": "done",
@@ -362,7 +202,7 @@
     },
     {
       "id": "max-2026-11-03-otvety-na-voprosy",
-      "title": "[Нейро Мульт Студия] 💬 Отвечаю на вопросы из комментариев",
+      "title": "[Избранное | AI Практик] 💬 Отвечаю на вопросы из комментариев",
       "when": "2026-11-11",
       "time": null,
       "status": "done",
@@ -372,7 +212,7 @@
     },
     {
       "id": "max-2026-11-10-zveri-i-ulybki",
-      "title": "[Нейро Мульт Студия] 🧡 Пока здесь тишина — есть «Забавное»",
+      "title": "[Избранное | AI Практик] 🧡 Пока здесь тишина — есть «Забавное»",
       "when": "2026-11-11",
       "time": null,
       "status": "done",
@@ -886,7 +726,7 @@
       "when": "2026-11-23",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI» 30.11.2026: сверено с каналом — пост вышел 2026-11-23 в 21:30 МСК, mid mid.ffffba0066fb9aa301a209ac1c4b3453; файл синхронизирован с фактом публикации, задача закрыта. Маркер `scheduled` не означал неопубликованный пост.",
+      "why": "",
       "link": "roles/blogger/channels/ainow/posts/2026-11-23-ii-instrumenty-dlya-programmirovaniya.md",
       "source": "auto"
     },
@@ -906,13 +746,13 @@
       "when": "2026-11-23",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное» 30.11.2026: сверено с каналом — пост вышел 2026-11-23 в 19:30 МСК, mid mid.ffffbf6800678aa301a2093e56574af1; файл синхронизирован с фактом публикации, задача закрыта. Маркер `scheduled` не означал неопубликованный пост.",
+      "why": "",
       "link": "roles/blogger/channels/zabava/posts/2026-11-23-random-19265728809544.md",
       "source": "auto"
     },
     {
       "id": "max-2026-11-24-iz-telegram-v-max",
-      "title": "[Нейро Мульт Студия] 🎬 Почему я переношу мультстудию в MAX",
+      "title": "[Избранное | AI Практик] 🎬 Почему я переношу мультстудию в MAX",
       "when": "2026-11-23",
       "time": null,
       "status": "done",
@@ -936,7 +776,7 @@
       "when": "2026-11-24",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Каналы в MAX: рост и автопилот» 30.11.2026: сверено с каналом — пост вышел 2026-11-24 в 09:00 МСК, mid mid.ffffba0776009aa301a20c23d1a05b6f; файл синхронизирован с фактом публикации, задача закрыта. Маркер `scheduled` не означал неопубликованный пост.",
+      "why": "",
       "link": "roles/blogger/channels/administrator/posts/2026-11-24-cifra-nedeli.md",
       "source": "auto"
     },
@@ -946,7 +786,7 @@
       "when": "2026-11-24",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI» 30.11.2026: сверено с каналом — пост вышел 2026-11-24 в 21:30 МСК, mid mid.ffffba0066fb9aa301a20ed276e24093; файл синхронизирован с фактом публикации, задача закрыта. Маркер `scheduled` не означал неопубликованный пост.",
+      "why": "",
       "link": "roles/blogger/channels/ainow/posts/2026-11-24-neyroset-bez-registracii-proverili-kto-puskaet.md",
       "source": "auto"
     },
@@ -966,7 +806,7 @@
       "when": "2026-11-24",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное» 30.11.2026: сверено с каналом — пост вышел 2026-11-24 в 19:30 МСК, mid mid.ffffbf6800678aa301a20e649e7b30fa; файл синхронизирован с фактом публикации, задача закрыта. Маркер `scheduled` не означал неопубликованный пост.",
+      "why": "",
       "link": "roles/blogger/channels/zabava/posts/2026-11-24-random-20758878095995.md",
       "source": "auto"
     },
@@ -976,7 +816,7 @@
       "when": "2026-11-24",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI» 30.11.2026: сверено с каналом — пост вышел 2026-11-24 в 12:00 МСК, mid mid.ffffba0066fb9aa301a20cc89dbe5128; файл синхронизирован с фактом публикации, задача закрыта. Маркер `scheduled` не означал неопубликованный пост.",
+      "why": "",
       "link": "roles/blogger/channels/ainow/posts/2026-11-24-stavki-pered-ipo.md",
       "source": "auto"
     },
@@ -1006,7 +846,7 @@
       "when": "2026-11-25",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI» 30.11.2026: сверено с каналом — пост вышел 2026-11-25 в 21:30 МСК, mid mid.ffffba0066fb9aa301a213f8cf271494; файл синхронизирован с фактом публикации, задача закрыта. Маркер `scheduled` не означал неопубликованный пост.",
+      "why": "",
       "link": "roles/blogger/channels/ainow/posts/2026-11-25-kak-otlichit-ii-video-6-detektorov.md",
       "source": "auto"
     },
@@ -1036,7 +876,7 @@
       "when": "2026-11-25",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное» 30.11.2026: сверено с каналом — пост вышел 2026-11-25 в 19:30 МСК, mid mid.ffffbf6800678aa301a2138afa7911a1; файл синхронизирован с фактом публикации, задача закрыта. Маркер `scheduled` не означал неопубликованный пост.",
+      "why": "",
       "link": "roles/blogger/channels/zabava/posts/2026-11-25-random-18636718475791.md",
       "source": "auto"
     },
@@ -1056,7 +896,7 @@
       "when": "2026-11-26",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI» 30.11.2026: сверено с каналом — пост вышел 2026-11-26 в 21:30 МСК, mid mid.ffffba0066fb9aa301a2191f28907c58; файл синхронизирован с фактом публикации, задача закрыта. Маркер `scheduled` не означал неопубликованный пост.",
+      "why": "",
       "link": "roles/blogger/channels/ainow/posts/2026-11-26-chat-bot-v-max-5-proverok.md",
       "source": "auto"
     },
@@ -1066,7 +906,7 @@
       "when": "2026-11-26",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Каналы в MAX: рост и автопилот» 30.11.2026: сверено с каналом — пост вышел 2026-11-26 в 12:00 МСК, mid mid.ffffba0776009aa301a2171554f608ec; файл синхронизирован с фактом публикации, задача закрыта. Маркер `scheduled` не означал неопубликованный пост.",
+      "why": "",
       "link": "roles/blogger/channels/administrator/posts/2026-11-26-chto-pochinili.md",
       "source": "auto"
     },
@@ -1086,13 +926,13 @@
       "when": "2026-11-26",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное» 30.11.2026: сверено с каналом — пост вышел 2026-11-26 в 19:30 МСК, mid mid.ffffbf6800678aa301a218b15216611a; файл синхронизирован с фактом публикации, задача закрыта. Маркер `scheduled` не означал неопубликованный пост.",
+      "why": "",
       "link": "roles/blogger/channels/zabava/posts/2026-11-26-random-AaB6aufjRI0.md",
       "source": "auto"
     },
     {
       "id": "max-2026-11-26-chto-ostalos-zdes",
-      "title": "[Нейро Мульт Студия] 🎬 Что остаётся в этом канале",
+      "title": "[Избранное | AI Практик] 🎬 Что остаётся в этом канале",
       "when": "2026-11-27",
       "time": null,
       "status": "done",
@@ -1106,7 +946,7 @@
       "when": "2026-11-27",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята» 30.11.2026: сверено с каналом — пост вышел 2026-11-27 в 20:00 МСК, mid mid.ffffb62cfe529aa301a21df324c15bd2; файл синхронизирован с фактом публикации, задача закрыта. Маркер `scheduled` не означал неопубликованный пост.",
+      "why": "",
       "link": "roles/blogger/channels/catden/posts/2026-11-27-007-bengalskiy-kot-leopard-v-vashem-dome-img1.md",
       "source": "auto"
     },
@@ -1116,7 +956,7 @@
       "when": "2026-11-27",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI» 30.11.2026: сверено с каналом — пост вышел 2026-11-27 в 21:30 МСК, mid mid.ffffba0066fb9aa301a21e4587f459fc; файл синхронизирован с фактом публикации, задача закрыта. Маркер `scheduled` не означал неопубликованный пост.",
+      "why": "",
       "link": "roles/blogger/channels/ainow/posts/2026-11-27-ii-dlya-uchitelya-5-priemov.md",
       "source": "auto"
     },
@@ -1136,7 +976,7 @@
       "when": "2026-11-27",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное» 30.11.2026: сверено с каналом — пост вышел 2026-11-27 в 19:30 МСК, mid mid.ffffbf6800678aa301a21dd7b4d17f2c; файл синхронизирован с фактом публикации, задача закрыта. Маркер `scheduled` не означал неопубликованный пост.",
+      "why": "",
       "link": "roles/blogger/channels/zabava/posts/2026-11-27-random-AaFoeGnCRXU.md",
       "source": "auto"
     },
@@ -1146,8 +986,18 @@
       "when": "2026-11-28",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята» 30.11.2026: сверено с каналом — пост вышел 2026-11-28 в 20:00 МСК, mid mid.ffffb62cfe529aa301a2231984027fd5; файл синхронизирован с фактом публикации, задача закрыта. Маркер `scheduled` не означал неопубликованный пост.",
+      "why": "",
       "link": "roles/blogger/channels/catden/posts/2026-11-28-007-bengalskiy-kot-leopard-v-vashem-dome-p1.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-11-28-llama33-model-test",
+      "title": "[Новости технологий ИИ, нейросетей и инноваций] Новости AI и технологий",
+      "when": "2026-11-28",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/na100/posts/2026-11-28-llama33-model-test.md",
       "source": "auto"
     },
     {
@@ -1166,8 +1016,18 @@
       "when": "2026-11-28",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное» 30.11.2026: сверено с каналом — пост вышел 2026-11-28 в 19:30 МСК, mid mid.ffffbf6800678aa301a222fe0ef247aa; файл синхронизирован с фактом публикации, задача закрыта. Маркер `scheduled` не означал неопубликованный пост.",
+      "why": "",
       "link": "roles/blogger/channels/zabava/posts/2026-11-28-random-AZ-4SS26T7w.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-11-28-scout-model-test",
+      "title": "[Новости технологий ИИ, нейросетей и инноваций] Новости из мира ИИ и технологий",
+      "when": "2026-11-28",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/na100/posts/2026-11-28-scout-model-test.md",
       "source": "auto"
     },
     {
@@ -1176,7 +1036,7 @@
       "when": "2026-11-28",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI» 30.11.2026: сверено с каналом — пост вышел 2026-11-28 в 21:30 МСК, mid mid.ffffba0066fb9aa301a2236be1c54986; файл синхронизирован с фактом публикации, задача закрыта. Маркер `scheduled` не означал неопубликованный пост.",
+      "why": "",
       "link": "roles/blogger/channels/ainow/posts/2026-11-28-sem-ai-agentov-dlya-pk.md",
       "source": "auto"
     },
@@ -1186,7 +1046,7 @@
       "when": "2026-11-29",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята» 30.11.2026: сверено с каналом — пост вышел 2026-11-29 в 20:00 МСК, mid mid.ffffb62cfe529aa301a2283fdd010eb5; файл синхронизирован с фактом публикации, задача закрыта. Маркер `scheduled` не означал неопубликованный пост.",
+      "why": "",
       "link": "roles/blogger/channels/catden/posts/2026-11-29-011-vlasti-ssha-vydelyat-15-milliona-dollarov-dlya-p-img1.md",
       "source": "auto"
     },
@@ -1196,7 +1056,7 @@
       "when": "2026-11-29",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное» 30.11.2026: сверено с каналом — пост вышел 2026-11-29 в 19:30 МСК, mid mid.ffffbf6800678aa301a2282465ed2638; файл синхронизирован с фактом публикации, задача закрыта. Маркер `scheduled` не означал неопубликованный пост.",
+      "why": "",
       "link": "roles/blogger/channels/zabava/posts/2026-11-29-random-AaFYPAPuU5k.md",
       "source": "auto"
     },
@@ -1206,18 +1066,8 @@
       "when": "2026-11-30",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята» 01.12.2026: сверено с каналом — выход 2026-11-30 20:00 МСК, mid mid.ffffb62cfe529aa301a22d6639f56731; фронтmatter синхронизирован.",
+      "why": "",
       "link": "roles/blogger/channels/catden/posts/2026-11-30-011-vlasti-ssha-vydelyat-15-milliona-dollarov-dlya-p-p1.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-30-ii-agregatory-odin-koshelek-vmesto-podpisok",
-      "title": "[AI] ИИ-агрегаторы: один кошелёк вместо десятка подписок",
-      "when": "2026-11-30",
-      "time": null,
-      "status": "skipped",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI» 01.12.2026: публикация перенесена на 02.12 (файл 2026-12-02-ii-agregatory-odin-koshelek-vmesto-podpisok.md), на 30.11 пост не выходил; задача закрыта как перенесённая.",
-      "link": "roles/blogger/channels/ainow/posts/2026-12-02-ii-agregatory-odin-koshelek-vmesto-podpisok.md",
       "source": "auto"
     },
     {
@@ -1226,7 +1076,7 @@
       "when": "2026-11-30",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное» 01.12.2026: сверено с каналом — выход 2026-11-30 19:30 МСК, mid mid.ffffbf6800678aa301a22d4ac4372735; фронтmatter синхронизирован.",
+      "why": "",
       "link": "roles/blogger/channels/zabava/posts/2026-11-30-random-AZ_aYrh4HL0.md",
       "source": "auto"
     },
@@ -1236,17 +1086,17 @@
       "when": "2026-12-01",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята» 02.12.2026: сверено с каналом — выход 2026-12-01 20:00 МСК, mid mid.ffffb62cfe529aa301a2328c94672d14; front matter синхронизирован.",
+      "why": "",
       "link": "roles/blogger/channels/catden/posts/2026-12-01-012-vozniknovenie-porody-sibirskih-koshek-img1.md",
       "source": "auto"
     },
     {
       "id": "max-2026-12-01-chto-ne-srabotalo-ii-redaktor-v-brauzere",
-      "title": "[AI] Что не сработало: ИИ-редактор в браузере",
+      "title": "[AI] 🎬 Что не сработало: ИИ-редактор в браузере",
       "when": "2026-12-01",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI» 02.12.2026: сверено с каналом — выход 2026-12-01 21:30 МСК, mid mid.ffffba0066fb9aa301a232defe432f10; front matter синхронизирован.",
+      "why": "",
       "link": "roles/blogger/channels/ainow/posts/2026-12-01-chto-ne-srabotalo-ii-redaktor-v-brauzere.md",
       "source": "auto"
     },
@@ -1256,28 +1106,48 @@
       "when": "2026-12-01",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное» 02.12.2026: сверено с каналом — выход 2026-12-01 19:30 МСК, mid mid.ffffbf6800678aa301a2327125bd7ae9; front matter синхронизирован.",
+      "why": "",
       "link": "roles/blogger/channels/zabava/posts/2026-12-01-random-AaDpA01fcXY.md",
       "source": "auto"
     },
     {
-      "id": "orch-habr-article-draft",
-      "title": "Статья «Автопилот каналов в MAX»: прочитать черновик и утвердить",
-      "when": "2026-12-15",
+      "id": "max-2026-12-01-rebrending-pin",
+      "title": "[Избранное | AI Практик] Избранное | AI Практик",
+      "when": "2026-12-01",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/tg_neuro/posts/2026-12-01-rebrending-pin.md",
+      "source": "auto"
+    },
+    {
+      "id": "task-2026-12-01-ainow-content-plan",
+      "title": "[ainow] Разработка контент-плана на основе метрик канала и данных Wordstat",
+      "when": "2026-12-01",
       "time": null,
       "status": "in-progress",
-      "why": "черновики готовы: docs/articles/habr-avtopilot-kanala.md и vc-korotkaya-versiya.md; нужна вычитка владельца и правка фактов от первого лица 30.11.2026: черновик отправлен в канал «календарь» тремя частями (mid.ffffb629582f9aa301a22beb17b6371b, mid.ffffb629582f9aa301a22beb1d244960, mid.ffffb629582f9aa301a22beb224145d6); ждём прочтения и «ок» владельца. 02.12.2026: публикация перенесена на 17.12, поэтому вычитка и «ок» нужны до 15.12.",
-      "link": "docs/articles/README.md",
-      "source": "orchestrator"
+      "why": "Решение владельца 01.12: подготовить контент-план ainow, опираясь на показатели канала и снятые частоты запросов Wordstat. 04.12.2026: посты на 04.12 и 05.12 подготовлены, дальше утверждённых постов нет — план закрывает дыру с 06.12. Источники: local/ainow-wordstat-2026-11-12.md (частоты за 10.09–09.10.2026), local/stats-report-ainow.txt и хостинг /0s3/blogger-data/stats/ (метрики канала), посты roles/blogger/channels/ainow/posts/ и style.md канала. Промт для нейросети: docs/prompts/ainow-content-plan-prompt.md.",
+      "link": "docs/prompts/ainow-content-plan-prompt.md",
+      "source": "owner"
     },
     {
       "id": "max-2026-12-02-012-vozniknovenie-porody-sibirskih-koshek-p1",
       "title": "[Коты, кошки и котята] Возникновение породы сибирских кошек",
       "when": "2026-12-02",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
+      "status": "done",
+      "why": "",
       "link": "roles/blogger/channels/catden/posts/2026-12-02-012-vozniknovenie-porody-sibirskih-koshek-p1.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-02-ii-agregatory-odin-koshelek-vmesto-podpisok",
+      "title": "[AI] ИИ-агрегаторы: один кошелёк вместо десятка подписок",
+      "when": "2026-12-02",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-02-ii-agregatory-odin-koshelek-vmesto-podpisok.md",
       "source": "auto"
     },
     {
@@ -1285,8 +1155,8 @@
       "title": "[Забавное] Подари перо",
       "when": "2026-12-02",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
+      "status": "done",
+      "why": "",
       "link": "roles/blogger/channels/zabava/posts/2026-12-02-random-AaEawDEQOxo.md",
       "source": "auto"
     },
@@ -1295,9 +1165,29 @@
       "title": "[Коты, кошки и котята] Ваш котенок",
       "when": "2026-12-03",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
+      "status": "done",
+      "why": "",
       "link": "roles/blogger/channels/catden/posts/2026-12-03-010-vash-kotenok-p1.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-03-ii-vremya-ili-dengi",
+      "title": "[AI] ИИ — время или деньги",
+      "when": "2026-12-03",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-03-ii-vremya-ili-dengi.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-04-tri-filtra-kotorye-lovyat-ii-tekst",
+      "title": "[AI] 🎬 Три фильтра, которые ловят ИИ-текст",
+      "when": "2026-12-04",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-04-tri-filtra-kotorye-lovyat-ii-tekst.md",
       "source": "auto"
     },
     {
@@ -1311,6 +1201,16 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-05-iz-570-zagolovkov-pyat-novostey",
+      "title": "[AI] 🎬 Из 570 заголовков — пять новостей",
+      "when": "2026-12-05",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-05-iz-570-zagolovkov-pyat-novostey.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-07-013-vse-o-persidskih-koshkah-p1",
       "title": "[Коты, кошки и котята] Все о персидских кошках!",
       "when": "2026-12-07",
@@ -1321,16 +1221,6 @@
       "source": "auto"
     },
     {
-      "id": "orch-habr-article-publish",
-      "title": "Опубликовать статью «Автопилот каналов в MAX» на Хабре/VC и анонсировать в канале AI",
-      "when": "2026-12-17",
-      "time": null,
-      "status": "backlog",
-      "why": "публикация от имени владельца; после выхода — анонс в канале AI со ссылкой и вопросом; ссылку на канал в тексте Хабра не давать (самореклама) 02.12.2026 решение владельца: публикация отложена на 15 дней — 08.12 → 17.12.",
-      "link": "docs/articles/README.md",
-      "source": "orchestrator"
-    },
-    {
       "id": "max-2026-12-09-009-v-detstve-p1",
       "title": "[Коты, кошки и котята] В детстве",
       "when": "2026-12-09",
@@ -1339,6 +1229,16 @@
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
       "link": "roles/blogger/channels/catden/posts/2026-12-09-009-v-detstve-p1.md",
       "source": "auto"
+    },
+    {
+      "id": "task-2026-12-10-ainow-content-plan",
+      "title": "[ainow] Финализация контент-плана: метрики + Wordstat, подготовка черновиков",
+      "when": "2026-12-10",
+      "time": null,
+      "status": "scheduled",
+      "why": "Сегодня (02.12.2026) обсуждали: контент-план ainow по метрикам канала и Wordstat — разработка была in-progress (решение владельца 01.12). Резервный срок: финализировать план и подготовить черновики (посты 06.12 и 13.12 — черновики). Итоги: local/ainow-wordstat-2026-11-12.md, local/stats-report-ainow.txt, docs/prompts/ainow-content-plan-prompt.md.",
+      "link": "docs/prompts/ainow-content-plan-prompt.md",
+      "source": "owner"
     },
     {
       "id": "max-2026-12-11-017-loki-p1",
@@ -1381,6 +1281,16 @@
       "source": "auto"
     },
     {
+      "id": "orch-habr-article-draft",
+      "title": "Статья «Автопилот каналов в MAX»: прочитать черновик и утвердить",
+      "when": "2026-12-15",
+      "time": null,
+      "status": "in-progress",
+      "why": "черновики готовы: docs/articles/habr-avtopilot-kanala.md и vc-korotkaya-versiya.md; нужна вычитка владельца и правка фактов от первого лица 30.11.2026: черновик отправлен в канал «календарь» тремя частями (mid.ffffb629582f9aa301a22beb17b6371b, mid.ffffb629582f9aa301a22beb1d244960, mid.ffffb629582f9aa301a22beb224145d6); ждём прочтения и «ок» владельца. 02.12.2026: публикация перенесена на 17.12, поэтому вычитка и «ок» нужны до 15.12.",
+      "link": "docs/articles/README.md",
+      "source": "orchestrator"
+    },
+    {
       "id": "max-2026-12-16-014-vy-gotovy-zavesti-koshku-p1",
       "title": "[Коты, кошки и котята] Вы готовы завести кошку?",
       "when": "2026-12-16",
@@ -1399,6 +1309,16 @@
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
       "link": "roles/blogger/channels/catden/posts/2026-12-17-015-vy-mozhete-poluchit-realnuyu-rabotu-obnimayas-s-img1.md",
       "source": "auto"
+    },
+    {
+      "id": "orch-habr-article-publish",
+      "title": "Опубликовать статью «Автопилот каналов в MAX» на Хабре/VC и анонсировать в канале AI",
+      "when": "2026-12-17",
+      "time": null,
+      "status": "backlog",
+      "why": "публикация от имени владельца; после выхода — анонс в канале AI со ссылкой и вопросом; ссылку на канал в тексте Хабра не давать (самореклама) 02.12.2026 решение владельца: публикация отложена на 15 дней — 08.12 → 17.12.",
+      "link": "docs/articles/README.md",
+      "source": "orchestrator"
     },
     {
       "id": "max-2026-12-18-015-vy-mozhete-poluchit-realnuyu-rabotu-obnimayas-s-p1",
@@ -2471,26 +2391,6 @@
       "source": "auto"
     },
     {
-      "id": "max-2026-12-06-tri-filtra-kotorye-lovyat-ii-tekst",
-      "title": "[AI] Три фильтра, которые ловят ИИ-текст",
-      "when": null,
-      "time": null,
-      "status": "backlog",
-      "why": "черновик, ждёт «ок» владельца",
-      "link": "roles/blogger/channels/ainow/posts/2026-12-06-tri-filtra-kotorye-lovyat-ii-tekst.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-12-13-iz-570-zagolovkov-pyat-novostey",
-      "title": "[AI] Из 570 заголовков — пять новостей",
-      "when": null,
-      "time": null,
-      "status": "backlog",
-      "why": "черновик, ждёт «ок» владельца",
-      "link": "roles/blogger/channels/ainow/posts/2026-12-13-iz-570-zagolovkov-pyat-novostey.md",
-      "source": "auto"
-    },
-    {
       "id": "max-2026-12-31-holiday-ny-eve-p1",
       "title": "[Коты, кошки и котята] Кот, ёлка и последняя ночь года",
       "when": null,
@@ -2549,26 +2449,6 @@
       "why": "оформили ТЗ коллеги (20.11): na100→ainow (форматы 1-2, формат 3 отвергнут), administrator→B2B, tg_neuro→миграция; +4h через cron; перенос ainow на лучшее вечернее время. Чек-лист: 1) оформить задачу; 2) коммит plan.json + push; 3) kalendar drop/sync; 4) реализация кросс-постинга (Format 1 — тест на na100 20.11). Дополнения от пользователя: Format 2 рабочий, но другая философия (сухая выжимка в ainow, глубина в na100; конфликт со служебным статусом na100 — как воронка норм); administrator: добавить в «Цифру недели» блок B2B-продажи «Как заказать такое же решение для вас»; перенос основного канала на более комфортный слот — не увидел результата. 20.11: Format 1 остаётся (crosspost + авт. адаптация ИИ-агентом); LLM-адаптация Qwen/Alice убрана; draft crosspost восстановлен; медиа пилота для republish — в работе. 20.11: задачи серии завершены — Format 1 остаётся, LLM-адаптация убрана, draft восстановлен, B2B republish пилота OK, слот ainow 21:30.",
       "link": "docs/methodology/channels-classification.md",
       "source": "orchestrator"
-    },
-    {
-      "id": "task-2026-12-01-ainow-content-plan",
-      "title": "[ainow] Разработка контент-плана на основе метрик канала и данных Wordstat",
-      "when": "2026-12-01",
-      "time": null,
-      "status": "in-progress",
-      "why": "Решение владельца 01.12: подготовить контент-план ainow, опираясь на показатели канала и снятые частоты запросов Wordstat. План должен закрыть дыру после 02.12 (утверждённых постов нет: 06.12 и 13.12 — черновики). Источники: local/ainow-wordstat-2026-11-12.md (частоты за 10.09–09.10.2026), local/stats-report-ainow.txt и хостинг /0s3/blogger-data/stats/ (метрики канала), stores roles/blogger/channels/ainow/posts/ и roles/blogger/channels/ainow/style.md. Промт для нейросети: docs/prompts/ainow-content-plan-prompt.md.",
-      "link": "docs/prompts/ainow-content-plan-prompt.md",
-      "source": "owner"
-    },
-    {
-      "id": "task-2026-12-10-ainow-content-plan",
-      "title": "[ainow] Финализация контент-плана: метрики + Wordstat, подготовка черновиков",
-      "when": "2026-12-10",
-      "time": null,
-      "status": "scheduled",
-      "why": "Сегодня (02.12.2026) обсуждали: контент-план ainow по метрикам канала и Wordstat — разработка была in-progress (решение владельца 01.12). Резервный срок: финализировать план и подготовить черновики (посты 06.12 и 13.12 — черновики). Итоги: local/ainow-wordstat-2026-11-12.md, local/stats-report-ainow.txt, docs/prompts/ainow-content-plan-prompt.md.",
-      "link": "docs/prompts/ainow-content-plan-prompt.md",
-      "source": "owner"
     }
   ]
 }
