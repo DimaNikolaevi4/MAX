@@ -1236,7 +1236,7 @@
       "when": "2026-12-10",
       "time": null,
       "status": "scheduled",
-      "why": "Сегодня (02.12.2026) обсуждали: контент-план ainow по метрикам канала и Wordstat — разработка была in-progress (решение владельца 01.12). Резервный срок: финализировать план и подготовить черновики (посты 06.12 и 13.12 — черновики). Итоги: local/ainow-wordstat-2026-11-12.md, local/stats-report-ainow.txt, docs/prompts/ainow-content-plan-prompt.md.",
+      "why": "Резервный срок: финализировать контент-план ainow и подготовить черновики на неделю после 05.12 — утверждённых постов дальше нет. Основа: local/ainow-wordstat-2026-11-12.md, local/stats-report-ainow.txt, docs/prompts/ainow-content-plan-prompt.md.",
       "link": "docs/prompts/ainow-content-plan-prompt.md",
       "source": "owner"
     },
