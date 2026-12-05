@@ -1221,6 +1221,36 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-05-random-AaDix8v8ewI",
+      "title": "[Забавное] Я не кусал",
+      "when": "2026-12-05",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
+      "link": "roles/blogger/channels/zabava/posts/2026-12-05-random-AaDix8v8ewI.md",
+      "source": "auto"
+    },
+    {
+      "id": "orch-zabava-replenish-0512",
+      "title": "Пополнить партию zabava — очередь закончилась 02.12",
+      "when": "2026-12-05",
+      "time": null,
+      "status": "done",
+      "why": "05.12: очередь исчерпана (последний пост 02.12), cron 19:30 писал «кандидатов: 0»; добавлено 11 репостов из архива на 05–15.12, видео на FTP, ready_until=2026-12-15",
+      "link": "roles/blogger/config/zabava-automation.json",
+      "source": "orchestrator"
+    },
+    {
+      "id": "max-2026-12-06-random-AaDomxdQXFM",
+      "title": "[Забавное] Царю большая игрушка",
+      "when": "2026-12-06",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
+      "link": "roles/blogger/channels/zabava/posts/2026-12-06-random-AaDomxdQXFM.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-07-013-vse-o-persidskih-koshkah-p1",
       "title": "[Коты, кошки и котята] Все о персидских кошках!",
       "when": "2026-12-07",
@@ -1231,6 +1261,26 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-07-random-AaEgcCkOLqY",
+      "title": "[Забавное] Делись с ближними",
+      "when": "2026-12-07",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
+      "link": "roles/blogger/channels/zabava/posts/2026-12-07-random-AaEgcCkOLqY.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-08-random-AaEgbxyQfzQ",
+      "title": "[Забавное] Убежала",
+      "when": "2026-12-08",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
+      "link": "roles/blogger/channels/zabava/posts/2026-12-08-random-AaEgbxyQfzQ.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-09-009-v-detstve-p1",
       "title": "[Коты, кошки и котята] В детстве",
       "when": "2026-12-09",
@@ -1238,6 +1288,36 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
       "link": "roles/blogger/channels/catden/posts/2026-12-09-009-v-detstve-p1.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-09-random-AaEqkj3kD9I",
+      "title": "[Забавное] Незаметная засада",
+      "when": "2026-12-09",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
+      "link": "roles/blogger/channels/zabava/posts/2026-12-09-random-AaEqkj3kD9I.md",
+      "source": "auto"
+    },
+    {
+      "id": "orch-zabava-replenish-0912",
+      "title": "Проверить и пополнить партию zabava (порог 7 дней)",
+      "when": "2026-12-09",
+      "time": null,
+      "status": "todo",
+      "why": "ready_until=2026-12-15; 09.12 запас станет 6 дней — ниже порога 7. Проверка запаса каждую среду (style.md), пополнение репостами из архива.",
+      "link": "roles/blogger/config/zabava-automation.json",
+      "source": "orchestrator"
+    },
+    {
+      "id": "max-2026-12-10-random-AaD7vvg3JVg",
+      "title": "[Забавное] Штурмана вызывали?",
+      "when": "2026-12-10",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
+      "link": "roles/blogger/channels/zabava/posts/2026-12-10-random-AaD7vvg3JVg.md",
       "source": "auto"
     },
     {
@@ -1261,6 +1341,26 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-11-random-AaDn_jxkLfo",
+      "title": "[Забавное] Альпинисты",
+      "when": "2026-12-11",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
+      "link": "roles/blogger/channels/zabava/posts/2026-12-11-random-AaDn_jxkLfo.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-12-random-AaEqb50WdgU",
+      "title": "[Забавное] Гроза кошек",
+      "when": "2026-12-12",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
+      "link": "roles/blogger/channels/zabava/posts/2026-12-12-random-AaEqb50WdgU.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-13-016-gimalayskie-koshki-img1",
       "title": "[Коты, кошки и котята] Герои завтрашней статьи — на фото",
       "when": "2026-12-13",
@@ -1268,6 +1368,16 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
       "link": "roles/blogger/channels/catden/posts/2026-12-13-016-gimalayskie-koshki-img1.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-13-random-AaEp91UKR44",
+      "title": "[Забавное] Дайте таблеток от жадности и побольше",
+      "when": "2026-12-13",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
+      "link": "roles/blogger/channels/zabava/posts/2026-12-13-random-AaEp91UKR44.md",
       "source": "auto"
     },
     {
@@ -1281,6 +1391,16 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-14-random-AaDipILTDzs",
+      "title": "[Забавное] Обед",
+      "when": "2026-12-14",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
+      "link": "roles/blogger/channels/zabava/posts/2026-12-14-random-AaDipILTDzs.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-15-014-vy-gotovy-zavesti-koshku-img1",
       "title": "[Коты, кошки и котята] На фото — герои завтрашней статьи",
       "when": "2026-12-15",
@@ -1288,6 +1408,16 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
       "link": "roles/blogger/channels/catden/posts/2026-12-15-014-vy-gotovy-zavesti-koshku-img1.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-15-random-AaDmvOyDWiA",
+      "title": "[Забавное] Акробатика",
+      "when": "2026-12-15",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
+      "link": "roles/blogger/channels/zabava/posts/2026-12-15-random-AaDmvOyDWiA.md",
       "source": "auto"
     },
     {
