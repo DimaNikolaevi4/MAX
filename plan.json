@@ -1215,8 +1215,8 @@
       "title": "[AI] 🎬 Из 570 заголовков — пять новостей",
       "when": "2026-12-05",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
+      "status": "done",
+      "why": "",
       "link": "roles/blogger/channels/ainow/posts/2026-12-05-iz-570-zagolovkov-pyat-novostey.md",
       "source": "auto"
     },
@@ -2589,6 +2589,18 @@
       "why": "оформили ТЗ коллеги (20.11): na100→ainow (форматы 1-2, формат 3 отвергнут), administrator→B2B, tg_neuro→миграция; +4h через cron; перенос ainow на лучшее вечернее время. Чек-лист: 1) оформить задачу; 2) коммит plan.json + push; 3) kalendar drop/sync; 4) реализация кросс-постинга (Format 1 — тест на na100 20.11). Дополнения от пользователя: Format 2 рабочий, но другая философия (сухая выжимка в ainow, глубина в na100; конфликт со служебным статусом na100 — как воронка норм); administrator: добавить в «Цифру недели» блок B2B-продажи «Как заказать такое же решение для вас»; перенос основного канала на более комфортный слот — не увидел результата. 20.11: Format 1 остаётся (crosspost + авт. адаптация ИИ-агентом); LLM-адаптация Qwen/Alice убрана; draft crosspost восстановлен; медиа пилота для republish — в работе. 20.11: задачи серии завершены — Format 1 остаётся, LLM-адаптация убрана, draft восстановлен, B2B republish пилота OK, слот ainow 21:30.",
       "link": "docs/methodology/channels-classification.md",
       "source": "orchestrator"
+    },
+    {
+      "id": "task-2026-12-06-ainow-interlink-588",
+      "title": "[ainow] Перелинковка: обновить ссылку в посте 06.12 на URL поста 05.12 (588M)",
+      "when": "2026-12-06",
+      "time": null,
+      "status": "scheduled",
+      "why": "После публикации 2026-12-05-ai-588-milionov-tokenov.md (слот 05.12 21:30) уточнить его URL и заменить временную ссылку в 2026-12-06-besplatnoe-eto-dlya-kogo.md: фраза «по 10 часов в сутки» должна вести на пост 05.12 (сейчас стоит временная ссылка на https://max.ru/channel_ainow/AaI9K7PiJu8).",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-06-besplatnoe-eto-dlya-kogo.md",
+      "channel": "ainow",
+      "notify": "max",
+      "source": "manual"
     }
   ]
 }
