@@ -1,26 +1,6 @@
 {
   "tasks": [
     {
-      "id": "max-2026-11-04-posledniy-post-gde-vas-zhdut",
-      "title": "[Каналы в MAX: рост и автопилот] 🚪 Мы переехали на AI",
-      "when": "2026-11-04",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/administrator/posts/2026-11-04-posledniy-post-gde-vas-zhdut.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-04-posledniy-post-zdes",
-      "title": "[Избранное | AI Практик] 🚪 Мы переехали на AI",
-      "when": "2026-11-04",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/tg_neuro/posts/2026-11-04-posledniy-post-zdes.md",
-      "source": "auto"
-    },
-    {
       "id": "max-2026-11-06-otchetnost-bez-rutiny-desktop-agenty",
       "title": "[AI] 📊 Отчётность без рутины: десктопные ИИ-агенты на практике",
       "when": "2026-11-06",
@@ -1185,8 +1165,8 @@
       "title": "[AI] 🎬 Три фильтра, которые ловят ИИ-текст",
       "when": "2026-12-04",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
+      "status": "done",
+      "why": "",
       "link": "roles/blogger/channels/ainow/posts/2026-12-04-tri-filtra-kotorye-lovyat-ii-tekst.md",
       "source": "auto"
     },
