@@ -1161,6 +1161,26 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-03-tehnologicheskie-ekosistemy-ot-infrastrukturnyh-soobschestv",
+      "title": "[AI] Технологические экосистемы: от инфраструктурных сообществ",
+      "when": "2026-12-03",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-03-tehnologicheskie-ekosistemy-ot-infrastrukturnyh-soobschestv.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-04-kratkie-novosti-crontab-investicii-i-nvidia",
+      "title": "[AI] Краткие новости: crontab, инвестиции и Nvidia",
+      "when": "2026-12-04",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-04-kratkie-novosti-crontab-investicii-i-nvidia.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-04-tri-filtra-kotorye-lovyat-ii-tekst",
       "title": "[AI] 🎬 Три фильтра, которые ловят ИИ-текст",
       "when": "2026-12-04",
@@ -1178,6 +1198,16 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
       "link": "roles/blogger/channels/catden/posts/2026-12-05-010-vash-kotenok-p2.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-05-ai-trendy-kogda-prosche-eto-i-est-luchshe",
+      "title": "[AI] 🧠 AI‑тренды: когда «проще» — это и есть «лучше»",
+      "when": "2026-12-05",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-05-ai-trendy-kogda-prosche-eto-i-est-luchshe.md",
       "source": "auto"
     },
     {
