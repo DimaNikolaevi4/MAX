@@ -24,7 +24,7 @@ const TGM_CHAT_ID = '@Neuro_Animation_Studio';
 const TGM_TG_URL = 'https://t.me/Neuro_Animation_Studio';
 const TGM_MAX_URL = 'https://max.ru/channel_ainow';
 const TGM_RELAY_URL = 'https://0s3.ru/tg-relay/tg-relay.php';
-const TGM_BODY_MAX = 1000;
+const TGM_BODY_MAX = 4000;
 
 /** Путь к состоянию зеркала. */
 function tgmStatePath(array $cfg): string
@@ -167,18 +167,10 @@ function tgmAdapt(string $text, array $cfg, array &$report): string
     return $out;
 }
 
-/** Ограничение длины по границе предложения + эмодзи в заголовке. */
+/** Нормализация тела поста: приведение переносов, эмодзи в заголовке. Обрезка не применяется — текст публикуется полностью. */
 function tgmNormalize(string $body): string
 {
     $body = preg_replace('/\R{2,}/u', "\n\n", trim($body)) ?? $body;
-    if (mb_strlen($body, 'UTF-8') > TGM_BODY_MAX) {
-        $cut = mb_substr($body, 0, TGM_BODY_MAX, 'UTF-8');
-        $pos = mb_strrpos($cut, '.');
-        if ($pos !== false && $pos > 200) {
-            $cut = mb_substr($cut, 0, $pos + 1, 'UTF-8');
-        }
-        $body = rtrim($cut) . '…';
-    }
     $lines = preg_split('/\R/u', $body) ?: [];
     if ($lines && !preg_match('/[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]/u', $lines[0])) {
         $lines[0] = '🎬 ' . $lines[0];
