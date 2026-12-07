@@ -1,12 +1,14 @@
 ---
 channel: catden
-status: approved
+status: published
 format: markdown
 notify: true
 image_file: nev/posting/images/013-vse-o-persidskih-koshkah-p1.jpeg
 source: nev/Все о персидских кошках.docx
 series: 013
 part: 1/1
+url: https://max.ru/channel_catden/AaJRcrztO6o
+published_at: 2026-12-07T20:00:00+03:00
 ---
 
 **Все о персидских кошках!**
