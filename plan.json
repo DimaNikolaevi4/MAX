@@ -2613,6 +2613,16 @@
       "channel": "ainow",
       "notify": "max",
       "source": "manual"
+    },
+    {
+      "id": "t20261210-c06507",
+      "title": "Разобрать MAX\\local: 919 файлов, оставить рабочие, остальное в архив",
+      "when": "2026-12-10",
+      "time": null,
+      "status": "todo",
+      "why": "Известно на 09.12.2026: в каталоге 919 файлов. Оставить рабочие: tokens.json, cf_config.json, post_cron.hosting.*.php, catden-v1-schedule.json, catden-v1-manifest.json, russian_ca_bundle.pem, tokens.example.json. Остальное — одноразовые дампы (_*, *_get*.json, *_verify.txt), ainow-polish-*, пробы FTP/LanguageTool/Cloudflare, старые скрипты-однодневки (*.py, patch*.py), логи. Порядок: показать владельцу список, перенести нерабочее в E:\\github\\archive\\max-local-2026-12\\ (не удалять), затем прогнать проверку, что публикация и календарь не сломались. Каталог gitignored (local/), на порядок в репозитории не влияет.",
+      "link": "",
+      "source": "owner"
     }
   ]
 }
