@@ -16,7 +16,7 @@ spell_ignore: "OpenCode, DeepSeek, DeepInfra, Авито, кэшем, кэша, 
 topic: "Сколько стоит DeepSeek, если платить самому"
 publish_time: "21:30"
 image_file: 2026-12-07-ai-deepseek-prices-cover.png
-media_note: "07.12.2026: обложка собрана из изображения поста https://max.ru/channel_ainow/AaJHCopfANk (mid.ffffba0066fb9aa301a23d2bb3e226ef, 2026-12-03-ii-vremya-ili-dengi.md) с затемнением и наложенным текстом: крупно «280 ₽ | 465 ₽ | 930 ₽», мелко «(официальный API) | (OpenCode) | (пиковые часы)», внизу «То же самое, но по-разному»; стиль как на утренних постах. Файл local/images/2026-12-07-ai-deepseek-prices-cover.png (1920x977)."
+media_note: "07.12.2026: обложка собрана из изображения поста https://max.ru/channel_ainow/AaI9K7PiJu8 (mid.ffffba0066fb9aa301a23d2bb3e226ef, 2026-12-03-ii-vremya-ili-dengi.md) с затемнением и наложенным текстом: крупно «280 ₽ | 465 ₽ | 930 ₽», мелко «(официальный API) | (OpenCode) | (пиковые часы)», внизу «То же самое, но по-разному»; стиль как на утренних постах. Файл local/images/2026-12-07-ai-deepseek-prices-cover.png (1920x977)."
 ---
 
 **Сколько стоит DeepSeek, если платить самому**

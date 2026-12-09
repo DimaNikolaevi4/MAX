@@ -10,7 +10,7 @@ spell_ignore: "OpenCode, DeepSeek, Tencent, Xiaomi, NVIDIA, Nemotron, MiMo, Flin
 topic: "Бесплатное — это для кого?"
 publish_time: "21:30"
 image_file: 2026-12-06-ai-free-models-ru-cover.png
-media_note: "06.12.2026: обложка собрана из изображения поста https://max.ru/channel_ainow/AaJHCopfANk (mid.ffffba0066fb9aa301a23d2bb3e226ef, 2026-12-03-ii-vremya-ili-dengi.md) с затемнением и наложенным текстом: крупно \"10 бесплатных моделей\", ниже \"Про русский знает одна. Проверил за вас.\"; стиль как на утренних постах. Файл local/images/2026-12-06-ai-free-models-ru-cover.png (1920x977)."
+media_note: "06.12.2026: обложка собрана из изображения поста https://max.ru/channel_ainow/AaI9K7PiJu8 (mid.ffffba0066fb9aa301a23d2bb3e226ef, 2026-12-03-ii-vremya-ili-dengi.md) с затемнением и наложенным текстом: крупно \"10 бесплатных моделей\", ниже \"Про русский знает одна. Проверил за вас.\"; стиль как на утренних постах. Файл local/images/2026-12-06-ai-free-models-ru-cover.png (1920x977)."
 message_id: mid.ffffba0066fb9aa301a24a94e73c1158
 url: https://max.ru/channel_ainow/AaJKlOc8EVg
 channel_id: -76964086179165
