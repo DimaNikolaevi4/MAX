@@ -6,7 +6,7 @@
       --out local\\gptoss-news\\<дата>-raw.txt
 
 Токен и account_id читаются из gitignored local/cf_config.json, а при его отсутствии
-из E:\\github\\ai.txt (строки `cfut_…` и URL dash.cloudflare.com/<account_id>/…).
+из E:\\github\\secrets\\ai.txt (строки `cfut_…` и URL dash.cloudflare.com/<account_id>/…).
 Ни токен, ни account_id не попадают в аргументы, логи и выходные файлы.
 """
 from __future__ import annotations
@@ -21,7 +21,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 PROMPT = REPO / "roles/blogger/channels/ainow/gptoss-news-prompt.md"
 CRED = REPO / "local/cf_config.json"
-AI_FILE = Path(r"E:\github\ai.txt")
+AI_FILE = Path(r"E:\github\secrets\ai.txt")
 MODEL = "@cf/openai/gpt-oss-120b"
 DECISION_MARK = "---DECISION---"
 
@@ -32,7 +32,7 @@ def credentials() -> dict:
         if cfg.get("token") and cfg.get("account_id"):
             return cfg
     if not AI_FILE.is_file():
-        raise SystemExit("нет токена: ни local/cf_config.json, ни E:\\github\\ai.txt")
+        raise SystemExit("нет токена: ни local/cf_config.json, ни E:\\github\\secrets\\ai.txt")
     lines = AI_FILE.read_text(encoding="utf-8", errors="replace").splitlines()
     token = next((l.strip() for l in lines if l.strip().startswith("cfut_")), None)
     account = None
@@ -42,7 +42,7 @@ def credentials() -> dict:
             account = m.group(1)
             break
     if not (token and account):
-        raise SystemExit("в E:\\github\\ai.txt не найдены токен и account_id")
+        raise SystemExit("в E:\\github\\secrets\\ai.txt не найдены токен и account_id")
     cfg = {"account_id": account, "token": token}
     CRED.parent.mkdir(parents=True, exist_ok=True)
     CRED.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")

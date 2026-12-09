@@ -23,7 +23,7 @@
   },
   "model": "@cf/openai/gpt-oss-120b",
   "provider": "Cloudflare Workers AI",
-  "credentials": "E:\\github\\ai.txt → local/cf_config.json (gitignored, в git не добавлять)",
+  "credentials": "E:\\github\\secrets\\ai.txt → local/cf_config.json (gitignored, в git не добавлять)",
   "prompt_template": "roles/blogger/channels/ainow/gptoss-news-prompt.md",
   "worker": "roles/blogger/tools/gptoss_news_post.py",
   "raw_post": "local/gptoss-news/<дата>-raw.txt",
