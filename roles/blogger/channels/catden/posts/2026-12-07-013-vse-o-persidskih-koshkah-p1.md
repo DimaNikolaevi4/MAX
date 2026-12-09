@@ -8,7 +8,10 @@ source: nev/Все о персидских кошках.docx
 series: 013
 part: 1/1
 url: https://max.ru/channel_catden/AaJRcrztO6o
-published_at: 2026-12-07T20:00:00+03:00
+published_at: 2026-12-07T20:00:03+03:00
+message_id: mid.ffffb62cfe529aa301a25172bced3baa
+channel_id: -81170615067997
+edit_note: 09.12.2026: сверка с каналом (kalendar)
 ---
 
 **Все о персидских кошках!**
