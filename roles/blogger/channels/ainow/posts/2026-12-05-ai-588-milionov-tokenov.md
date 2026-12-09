@@ -1,6 +1,6 @@
 ---
 channel: ainow
-status: approved
+status: published
 format: markdown
 notify: true
 format_core: 1
@@ -11,6 +11,11 @@ topic: "588 миллионов токенов, которые вы не заме
 publish_time: "21:30"
 image_file: 2026-12-05-ai-588-cover.png
 media_note: "05.12.2026: обложка собрана из изображения поста https://max.ru/channel_ainow/AaI9K7PiJu8 (mid.ffffba0066fb9aa301a23d2bb3e226ef, 2026-12-03-ii-vremya-ili-dengi.md) с затемнением и наложенным текстом: крупно \"588 000 000\", ниже \"столько токенов я не заметил за 5 дней. Это 96% всей нагрузки\"; стиль как на утренних постах. Файл local/images/2026-12-05-ai-588-cover.png (1920x977)."
+message_id: mid.ffffba0066fb9aa301a2470a8a5f00d9
+url: https://max.ru/channel_ainow/AaJHCopfANk
+channel_id: -76964086179165
+published_at: 2026-12-05T19:30:02+03:00
+edit_note: 09.12.2026: сверка с каналом (kalendar) — статус/mid/url
 ---
 
 **588 миллионов токенов, которые вы не замечаете**

@@ -13,11 +13,12 @@ approved_note: "слот 21:30 05.12; обложка — от владельца
 shift_note: ""
 alice_note: "контент-план: из 570 заголовков — пять новостей; фильтры свежесть/дубль/регион/стоп-лист + скоринг; материал из утренней сборки na100. Обложка — от владельца."
 media_note: "05.12.2026: обложку дал владелец (C:/Users/Бардаковы/Downloads/tsk_6f8c4f4453b68c9fc28d34af38a959ea.png, PNG 2752x1394, соотношение 1,974, ≥1,50; §5д/§5б — используется как есть, пиксели не меняются). Копия local/images/ainow/2026-12-05-cover.png; на хостинг кладётся covers/ainow/2026-12-05-cover.png."
-published_at: 2026-12-05T11:22:18+03:00
-message_id: mid.ffffba0066fb9aa301a2454bf8c41a85
+published_at: 2026-12-05T21:30:02+03:00
+message_id: mid.ffffba0066fb9aa301a247786526692d
 channel_id: -76964086179165
-url: https://max.ru/channel_ainow/AaJFS_jEGoU
+url: https://max.ru/channel_ainow/AaJHeGUmaS0
 image: https://i.oneme.ru/i?r=B0xHQN0Qr3SEKX3_pN2dhNBZUk7miaZl3ffLJaI8g3gEMUltSKw1eN_SgvTz1QZYoLIDgyQ5gBjbQheZI-ZzmfsuqSRTpKEVhyYANrE
+edit_note: 09.12.2026: сверка с каналом (kalendar) — статус/mid/url
 ---
 
 **🎬 Из 570 заголовков — пять новостей**
