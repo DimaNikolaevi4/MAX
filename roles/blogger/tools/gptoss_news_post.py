@@ -5,14 +5,16 @@
   py roles\\blogger\\tools\\gptoss_news_post.py --news local\\gptoss-news\\<дата>-news.json \
       --out local\\gptoss-news\\<дата>-raw.txt
 
-Токен и account_id читаются из gitignored local/cf_config.json, а при его отсутствии
-из E:\\github\\secrets\\ai.txt (строки `cfut_…` и URL dash.cloudflare.com/<account_id>/…).
+Токен и account_id берутся в таком порядке: переменные окружения
+CLOUDFLARE_API_TOKEN и CLOUDFLARE_ACCOUNT_ID, затем gitignored local/cf_config.json,
+затем E:\\github\\secrets\\ai.txt (строки `cfut_…` и URL dash.cloudflare.com/<account_id>/…).
 Ни токен, ни account_id не попадают в аргументы, логи и выходные файлы.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import urllib.error
 import urllib.request
@@ -27,12 +29,18 @@ DECISION_MARK = "---DECISION---"
 
 
 def credentials() -> dict:
+    token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip().strip('"')
+    account = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip().strip('"')
+    if token and account:
+        return {"account_id": account, "token": token}
     if CRED.is_file():
         cfg = json.loads(CRED.read_text(encoding="utf-8"))
         if cfg.get("token") and cfg.get("account_id"):
             return cfg
     if not AI_FILE.is_file():
-        raise SystemExit("нет токена: ни local/cf_config.json, ни E:\\github\\secrets\\ai.txt")
+        raise SystemExit(
+            "нет токена: ни CLOUDFLARE_API_TOKEN/CLOUDFLARE_ACCOUNT_ID в окружении, "
+            "ни local/cf_config.json, ни E:\\github\\secrets\\ai.txt")
     lines = AI_FILE.read_text(encoding="utf-8", errors="replace").splitlines()
     token = next((l.strip() for l in lines if l.strip().startswith("cfut_")), None)
     account = None
