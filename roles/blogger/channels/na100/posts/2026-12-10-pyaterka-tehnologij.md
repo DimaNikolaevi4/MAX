@@ -1,10 +1,16 @@
 ---
 channel: na100
-status: approved
+status: published
 format: markdown
 notify: true
 format_core: 1
-cta_target: ainowimage_file: local/digest/cover-2026-12-10-pyaterka-tehnologij.png
+cta_target: ainow
+image_file: local/digest/cover-2026-12-10-pyaterka-tehnologij.png
+published_at: 2026-12-10T09:31:42+03:00
+message_id: mid.ffffba08e9ee9aa301a25ea566a123fe
+channel_id: -76927529477469
+url: https://max.ru/channel_na100/AaJepWahI_4
+image: https://i.oneme.ru/i?r=B0xHQN0Qr3SEKX3_pN24gW3SUb5KI4FQ3w84bEW1mi2VCNpuw29DcyX-KCqoEiG8KWuCDYikROuGoS1v8fB2LMtQ2iJSejcgW0_8xwo
 ---
 
 **Наушники-диктофон, взвод роботов и агенты на подряде**
