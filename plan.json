@@ -1,86 +1,6 @@
 {
   "tasks": [
     {
-      "id": "max-2026-11-06-otchetnost-bez-rutiny-desktop-agenty",
-      "title": "[AI] 📊 Отчётность без рутины: десктопные ИИ-агенты на практике",
-      "when": "2026-11-06",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-11-06-otchetnost-bez-rutiny-desktop-agenty.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-07-glavnoe-za-nedelyu-v-ii-5-novostey",
-      "title": "[AI] 🗞 Главное за неделю: 5 новостей ИИ, которые изменят работу",
-      "when": "2026-11-07",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-11-07-glavnoe-za-nedelyu-v-ii-5-novostey.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-08-ii-sekretar-pochta-i-3-prompta",
-      "title": "[AI] 📩 ИИ-секретарь: почта и 3 промпта на каждый день",
-      "when": "2026-11-08",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-11-08-ii-sekretar-pochta-i-3-prompta.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-08-mama-asfaltoukladchik",
-      "title": "[Забавное] Мама меня возьму асфальтоукладчиком?",
-      "when": "2026-11-08",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/zabava/posts/2026-11-08-mama-asfaltoukladchik.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-08-test-vkusno-i-stilno",
-      "title": "[Забавное] вкусно и стильно",
-      "when": "2026-11-08",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/zabava/posts/2026-11-08-test-vkusno-i-stilno.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-09-besplatnyy-ii-dlya-bota-5-putey",
-      "title": "[AI] 🧭 Как подключить бесплатный ИИ к боту из России: 5 путей",
-      "when": "2026-11-09",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-11-09-besplatnyy-ii-dlya-bota-5-putey.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-09-dorozhnye-raboty",
-      "title": "[Забавное] Быстрее нас ждут дорожные работы",
-      "when": "2026-11-09",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/zabava/posts/2026-11-09-dorozhnye-raboty.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-09-konusy-i-medvezhonok",
-      "title": "[Забавное] Конусы и медвежонок Момота",
-      "when": "2026-11-09",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/zabava/posts/2026-11-09-konusy-i-medvezhonok.md",
-      "source": "auto"
-    },
-    {
       "id": "max-2026-11-09-momota-konusy",
       "title": "[Забавное] 🧡 Медвежонок Момота снова взрывает интернет — и на этот раз причина максимально ",
       "when": "2026-11-10",
@@ -1071,6 +991,16 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-01-ai-obzor-novinki-linux-modeli-riska-i-skrytye-smysly",
+      "title": "[AI] AI‑обзор: новинки Linux, модели риска и скрытые смыслы",
+      "when": "2026-12-01",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-01-ai-obzor-novinki-linux-modeli-riska-i-skrytye-smysly.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-01-chto-ne-srabotalo-ii-redaktor-v-brauzere",
       "title": "[AI] 🎬 Что не сработало: ИИ-редактор в браузере",
       "when": "2026-12-01",
@@ -1118,6 +1048,16 @@
       "status": "done",
       "why": "",
       "link": "roles/blogger/channels/catden/posts/2026-12-02-012-vozniknovenie-porody-sibirskih-koshek-p1.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-02-ai-instrumenty-menyayuschie-igru-ot-pamyati-k-oblaku",
+      "title": "[AI] AI‑инструменты, меняющие игру: от памяти к облаку",
+      "when": "2026-12-02",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-02-ai-instrumenty-menyayuschie-igru-ot-pamyati-k-oblaku.md",
       "source": "auto"
     },
     {
@@ -1196,8 +1136,18 @@
       "when": "2026-12-05",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
+      "why": "",
       "link": "roles/blogger/channels/catden/posts/2026-12-05-010-vash-kotenok-p2.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-05-ai-588-milionov-tokenov",
+      "title": "[AI] 588 миллионов токенов, которые вы не замечаете",
+      "when": "2026-12-05",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-05-ai-588-milionov-tokenov.md",
       "source": "auto"
     },
     {
@@ -1226,7 +1176,7 @@
       "when": "2026-12-05",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
+      "why": "",
       "link": "roles/blogger/channels/zabava/posts/2026-12-05-random-AaDix8v8ewI.md",
       "source": "auto"
     },
@@ -1241,14 +1191,46 @@
       "source": "orchestrator"
     },
     {
+      "id": "max-2026-12-06-ai-instrumenty-kotorye-uzhe-menyayut-rabotu-i-biznes-ne-fant",
+      "title": "[AI] AI‑инструменты, которые уже меняют работу и бизнес: не фантастика, а будни декаб",
+      "when": "2026-12-06",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-06-ai-instrumenty-kotorye-uzhe-menyayut-rabotu-i-biznes-ne-fant.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-06-besplatnoe-eto-dlya-kogo",
+      "title": "[AI] Бесплатное — это для кого?",
+      "when": "2026-12-06",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-06-besplatnoe-eto-dlya-kogo.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-06-random-AaDomxdQXFM",
       "title": "[Забавное] Царю большая игрушка",
       "when": "2026-12-06",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
+      "why": "",
       "link": "roles/blogger/channels/zabava/posts/2026-12-06-random-AaDomxdQXFM.md",
       "source": "auto"
+    },
+    {
+      "id": "task-2026-12-06-ainow-interlink-588",
+      "title": "[ainow] Перелинковка: обновить ссылку в посте 06.12 на URL поста 05.12 (588M)",
+      "when": "2026-12-06",
+      "time": null,
+      "status": "done",
+      "why": "После публикации 2026-12-05-ai-588-milionov-tokenov.md (слот 05.12 21:30) уточнить его URL и заменить временную ссылку в 2026-12-06-besplatnoe-eto-dlya-kogo.md: фраза «по 10 часов в сутки» должна вести на пост 05.12 (сейчас стоит временная ссылка на https://max.ru/channel_ainow/AaI9K7PiJu8).",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-06-besplatnoe-eto-dlya-kogo.md",
+      "channel": "ainow",
+      "notify": "max",
+      "source": "manual"
     },
     {
       "id": "max-2026-12-07-013-vse-o-persidskih-koshkah-p1",
@@ -1256,8 +1238,18 @@
       "when": "2026-12-07",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
+      "why": "",
       "link": "roles/blogger/channels/catden/posts/2026-12-07-013-vse-o-persidskih-koshkah-p1.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-07-obzor-svezhih-ai-novostey-instrumenty-etika-i-zakon",
+      "title": "[AI] Обзор свежих AI‑новостей: инструменты, этика и закон",
+      "when": "2026-12-07",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-07-obzor-svezhih-ai-novostey-instrumenty-etika-i-zakon.md",
       "source": "auto"
     },
     {
@@ -1266,8 +1258,40 @@
       "when": "2026-12-07",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
+      "why": "",
       "link": "roles/blogger/channels/zabava/posts/2026-12-07-random-AaEgcCkOLqY.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-07-skolko-stoit-deepseek-esli-platit-samomu",
+      "title": "[AI] Сколько стоит DeepSeek, если платить самому",
+      "when": "2026-12-07",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-07-skolko-stoit-deepseek-esli-platit-samomu.md",
+      "source": "auto"
+    },
+    {
+      "id": "task-2026-12-07-ainow-interlink-588",
+      "title": "[ainow] Перелинковка: обновить ссылку в посте 07.12 на URL поста 05.12 (588M)",
+      "when": "2026-12-07",
+      "time": null,
+      "status": "done",
+      "why": "После публикации 2026-12-05-ai-588-milionov-tokenov.md (слот 05.12 21:30) уточнить его URL и заменить временную ссылку в 2026-12-07-skolko-stoit-deepseek-esli-platit-samomu.md: фраза «истории с кэшем» должна вести на пост 05.12 (сейчас стоит временная ссылка на https://max.ru/channel_ainow/AaI9K7PiJu8).",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-07-skolko-stoit-deepseek-esli-platit-samomu.md",
+      "channel": "ainow",
+      "notify": "max",
+      "source": "manual"
+    },
+    {
+      "id": "max-2026-12-08-novye-ai-instrumenty-i-tehnologicheskie-trendy",
+      "title": "[AI] Новые AI‑инструменты и технологические тренды",
+      "when": "2026-12-08",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-08-novye-ai-instrumenty-i-tehnologicheskie-trendy.md",
       "source": "auto"
     },
     {
@@ -1276,7 +1300,7 @@
       "when": "2026-12-08",
       "time": null,
       "status": "done",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
+      "why": "",
       "link": "roles/blogger/channels/zabava/posts/2026-12-08-random-AaEgbxyQfzQ.md",
       "source": "auto"
     },
@@ -1288,6 +1312,16 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
       "link": "roles/blogger/channels/catden/posts/2026-12-09-009-v-detstve-p1.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-09-gadzhety-regulyaciya-ii-i-gravitaciya-klyuchi-dlya-biznesa",
+      "title": "[AI] Гаджеты, регуляция ИИ и гравитация: ключи для бизнеса",
+      "when": "2026-12-09",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-09-gadzhety-regulyaciya-ii-i-gravitaciya-klyuchi-dlya-biznesa.md",
       "source": "auto"
     },
     {
@@ -1311,6 +1345,26 @@
       "source": "orchestrator"
     },
     {
+      "id": "max-2026-12-10-ai-novosti-videoredaktory-medicinskie-fenomeny-i",
+      "title": "[AI] AI‑новости: видеоредакторы, медицинские феномены и",
+      "when": "2026-12-10",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-10-ai-novosti-videoredaktory-medicinskie-fenomeny-i.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-10-pyaterka-tehnologij",
+      "title": "[Новости технологий ИИ, нейросетей и инноваций] Наушники-диктофон, взвод роботов и агенты на подряде",
+      "when": "2026-12-10",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/na100/posts/2026-12-10-pyaterka-tehnologij.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-10-random-AaD7vvg3JVg",
       "title": "[Забавное] Штурмана вызывали?",
       "when": "2026-12-10",
@@ -1319,6 +1373,16 @@
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
       "link": "roles/blogger/channels/zabava/posts/2026-12-10-random-AaD7vvg3JVg.md",
       "source": "auto"
+    },
+    {
+      "id": "t20261210-c06507",
+      "title": "Разобрать MAX\\local: 919 файлов, оставить рабочие, остальное в архив",
+      "when": "2026-12-10",
+      "time": null,
+      "status": "todo",
+      "why": "Известно на 09.12.2026: в каталоге 919 файлов. Оставить рабочие: tokens.json, cf_config.json, post_cron.hosting.*.php, catden-v1-schedule.json, catden-v1-manifest.json, russian_ca_bundle.pem, tokens.example.json. Остальное — одноразовые дампы (_*, *_get*.json, *_verify.txt), ainow-polish-*, пробы FTP/LanguageTool/Cloudflare, старые скрипты-однодневки (*.py, patch*.py), логи. Порядок: показать владельцу список, перенести нерабочее в E:\\github\\archive\\max-local-2026-12\\ (не удалять), затем прогнать проверку, что публикация и календарь не сломались. Каталог gitignored (local/), на порядок в репозитории не влияет.",
+      "link": "",
+      "source": "owner"
     },
     {
       "id": "task-2026-12-10-ainow-content-plan",
@@ -2531,6 +2595,16 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-09-cloudflare-workers-ai-opencode",
+      "title": "[AI] Cloudflare в OpenCode: резервный контур, который не подведёт",
+      "when": null,
+      "time": null,
+      "status": "backlog",
+      "why": "черновик, ждёт «ок» владельца",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-09-cloudflare-workers-ai-opencode.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-31-holiday-ny-eve-p1",
       "title": "[Коты, кошки и котята] Кот, ёлка и последняя ночь года",
       "when": null,
@@ -2589,40 +2663,6 @@
       "why": "оформили ТЗ коллеги (20.11): na100→ainow (форматы 1-2, формат 3 отвергнут), administrator→B2B, tg_neuro→миграция; +4h через cron; перенос ainow на лучшее вечернее время. Чек-лист: 1) оформить задачу; 2) коммит plan.json + push; 3) kalendar drop/sync; 4) реализация кросс-постинга (Format 1 — тест на na100 20.11). Дополнения от пользователя: Format 2 рабочий, но другая философия (сухая выжимка в ainow, глубина в na100; конфликт со служебным статусом na100 — как воронка норм); administrator: добавить в «Цифру недели» блок B2B-продажи «Как заказать такое же решение для вас»; перенос основного канала на более комфортный слот — не увидел результата. 20.11: Format 1 остаётся (crosspost + авт. адаптация ИИ-агентом); LLM-адаптация Qwen/Alice убрана; draft crosspost восстановлен; медиа пилота для republish — в работе. 20.11: задачи серии завершены — Format 1 остаётся, LLM-адаптация убрана, draft восстановлен, B2B republish пилота OK, слот ainow 21:30.",
       "link": "docs/methodology/channels-classification.md",
       "source": "orchestrator"
-    },
-    {
-      "id": "task-2026-12-06-ainow-interlink-588",
-      "title": "[ainow] Перелинковка: обновить ссылку в посте 06.12 на URL поста 05.12 (588M)",
-      "when": "2026-12-06",
-      "time": null,
-      "status": "done",
-      "why": "После публикации 2026-12-05-ai-588-milionov-tokenov.md (слот 05.12 21:30) уточнить его URL и заменить временную ссылку в 2026-12-06-besplatnoe-eto-dlya-kogo.md: фраза «по 10 часов в сутки» должна вести на пост 05.12 (сейчас стоит временная ссылка на https://max.ru/channel_ainow/AaI9K7PiJu8).",
-      "link": "roles/blogger/channels/ainow/posts/2026-12-06-besplatnoe-eto-dlya-kogo.md",
-      "channel": "ainow",
-      "notify": "max",
-      "source": "manual"
-    },
-    {
-      "id": "task-2026-12-07-ainow-interlink-588",
-      "title": "[ainow] Перелинковка: обновить ссылку в посте 07.12 на URL поста 05.12 (588M)",
-      "when": "2026-12-07",
-      "time": null,
-      "status": "done",
-      "why": "После публикации 2026-12-05-ai-588-milionov-tokenov.md (слот 05.12 21:30) уточнить его URL и заменить временную ссылку в 2026-12-07-skolko-stoit-deepseek-esli-platit-samomu.md: фраза «истории с кэшем» должна вести на пост 05.12 (сейчас стоит временная ссылка на https://max.ru/channel_ainow/AaI9K7PiJu8).",
-      "link": "roles/blogger/channels/ainow/posts/2026-12-07-skolko-stoit-deepseek-esli-platit-samomu.md",
-      "channel": "ainow",
-      "notify": "max",
-      "source": "manual"
-    },
-    {
-      "id": "t20261210-c06507",
-      "title": "Разобрать MAX\\local: 919 файлов, оставить рабочие, остальное в архив",
-      "when": "2026-12-10",
-      "time": null,
-      "status": "todo",
-      "why": "Известно на 09.12.2026: в каталоге 919 файлов. Оставить рабочие: tokens.json, cf_config.json, post_cron.hosting.*.php, catden-v1-schedule.json, catden-v1-manifest.json, russian_ca_bundle.pem, tokens.example.json. Остальное — одноразовые дампы (_*, *_get*.json, *_verify.txt), ainow-polish-*, пробы FTP/LanguageTool/Cloudflare, старые скрипты-однодневки (*.py, patch*.py), логи. Порядок: показать владельцу список, перенести нерабочее в E:\\github\\archive\\max-local-2026-12\\ (не удалять), затем прогнать проверку, что публикация и календарь не сломались. Каталог gitignored (local/), на порядок в репозитории не влияет.",
-      "link": "",
-      "source": "owner"
     }
   ]
 }
