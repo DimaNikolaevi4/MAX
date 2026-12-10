@@ -3,7 +3,7 @@
  * tg_mirror_lib.php — зеркало постов ainow в Telegram-канал tg_neuro.
  *
  * Вызывается:
- *   - синхронно из deploy/post_cron.php после публикации поста ainow (12:00/21:30);
+ *   - синхронно из deploy/post_cron.php после публикации поста ainow (12:00/19:30);
  *   - синхронно из deploy/morning_publish.php после публикации утреннего выпуска;
  *   - из deploy/tg_mirror_backfill.php (одна старая запись за запуск, cron 16:00).
  *

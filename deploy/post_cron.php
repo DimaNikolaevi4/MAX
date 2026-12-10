@@ -11,7 +11,7 @@
  * Режимы:
  *   CLI (cron): php post_cron.php            — крон запускает в минуты публикаций
  *              (crontab: 09:00 вт — administrator; 12:00 — Format 1; 19:30 — zabava;
- *              20:00 — catden; 21:30 — посты плана ainow; статистика — task stats_cron, 02:00);
+ *              20:00 — catden; 19:30 — посты плана ainow; статистика — task stats_cron, 02:00);
  *              gate: gate_time (ранний слот) и publish_time поста/канала
  *   web (обёртка post_web.php, секрет):      ?s=<секрет>       — DRY: сводка без отправок
  *                                            ?s=<секрет>&go=1  — реальный запуск вне расписания
@@ -47,7 +47,7 @@ $CHANNELS = [
         'cover_dir' => '/home/m/mitiba/0s3/public_html/blogger/covers/ainow',
         'cover_url' => 'https://0s3.ru/blogger/covers/ainow',
         'state_file' => $DATA_DIR . '/state/ainow_state.json',
-        'publish_time' => '21:30', // МСК: слот постов плана (по умолчанию для постов без publish_time)
+        'publish_time' => '19:30', // МСК: слот постов плана (по умолчанию для постов без publish_time)
         'gate_time' => '12:00',    // МСК: ранний слот — кросс-пост Format 1 (publish_time в посте)
     ],
     'catden' => [
@@ -114,7 +114,7 @@ foreach ($CHANNELS as $slug => $conf) {
         // gate здесь — страховка: до gate_time ничего не публикуем).
         // gate_time — самый ранний слот канала (например, кросс-пост Format 1
         // в 12:00), publish_time — слот по умолчанию для постов плана.
-        if (date('H:i') < ($conf['gate_time'] ?? $conf['publish_time'] ?? '21:30')) {
+        if (date('H:i') < ($conf['gate_time'] ?? $conf['publish_time'] ?? '19:30')) {
             continue;
         }
     }

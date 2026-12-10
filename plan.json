@@ -1221,18 +1221,6 @@
       "source": "auto"
     },
     {
-      "id": "task-2026-12-06-ainow-interlink-588",
-      "title": "[ainow] Перелинковка: обновить ссылку в посте 06.12 на URL поста 05.12 (588M)",
-      "when": "2026-12-06",
-      "time": null,
-      "status": "done",
-      "why": "После публикации 2026-12-05-ai-588-milionov-tokenov.md (слот 05.12 21:30) уточнить его URL и заменить временную ссылку в 2026-12-06-besplatnoe-eto-dlya-kogo.md: фраза «по 10 часов в сутки» должна вести на пост 05.12 (сейчас стоит временная ссылка на https://max.ru/channel_ainow/AaI9K7PiJu8).",
-      "link": "roles/blogger/channels/ainow/posts/2026-12-06-besplatnoe-eto-dlya-kogo.md",
-      "channel": "ainow",
-      "notify": "max",
-      "source": "manual"
-    },
-    {
       "id": "max-2026-12-07-013-vse-o-persidskih-koshkah-p1",
       "title": "[Коты, кошки и котята] Все о персидских кошках!",
       "when": "2026-12-07",
@@ -1271,18 +1259,6 @@
       "why": "",
       "link": "roles/blogger/channels/ainow/posts/2026-12-07-skolko-stoit-deepseek-esli-platit-samomu.md",
       "source": "auto"
-    },
-    {
-      "id": "task-2026-12-07-ainow-interlink-588",
-      "title": "[ainow] Перелинковка: обновить ссылку в посте 07.12 на URL поста 05.12 (588M)",
-      "when": "2026-12-07",
-      "time": null,
-      "status": "done",
-      "why": "После публикации 2026-12-05-ai-588-milionov-tokenov.md (слот 05.12 21:30) уточнить его URL и заменить временную ссылку в 2026-12-07-skolko-stoit-deepseek-esli-platit-samomu.md: фраза «истории с кэшем» должна вести на пост 05.12 (сейчас стоит временная ссылка на https://max.ru/channel_ainow/AaI9K7PiJu8).",
-      "link": "roles/blogger/channels/ainow/posts/2026-12-07-skolko-stoit-deepseek-esli-platit-samomu.md",
-      "channel": "ainow",
-      "notify": "max",
-      "source": "manual"
     },
     {
       "id": "max-2026-12-08-novye-ai-instrumenty-i-tehnologicheskie-trendy",
