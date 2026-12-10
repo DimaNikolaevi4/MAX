@@ -1,0 +1,1231 @@
+{
+ "date": "2026-12-10",
+ "generated_at": "2026-12-10T09:24:49.195843+03:00",
+ "formula": "свежесть*0.3 + влияние*0.4 + новизна*0.2 + авторитет*0.1 (0-10, порог 5.0); шаг 4 — обложка/текст у агента",
+ "notes": [],
+ "proposed": [
+  {
+   "title": "В базе данных Steam нашли тестовые приложения Rockstar — игроки ждут анонсов GTA 6 на ПК и ремастера GTA 4",
+   "link": "https://habr.com/ru/companies/ggsel/articles/1118144/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1118144",
+   "dt": "2026-12-10T09:01:09+03:00",
+   "region": "ru",
+   "feeds": [
+    "Habr news"
+   ],
+   "hours": 0.4,
+   "fresh": 10,
+   "influence": 2,
+   "novelty": 10,
+   "authority": 7,
+   "total": 6.5,
+   "signals": [
+    "анонс/первый запуск"
+   ],
+   "sources": [
+    "https://habr.com/ru/companies/ggsel/articles/1118144/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1118144"
+   ]
+  },
+  {
+   "title": "China’s defence giant Norinco debuts AI-driven autonomous platoon at Zhuhai show",
+   "link": "https://www.scmp.com/news/china/military/article/3377520/chinas-defence-giant-norinco-debuts-ai-driven-autonomous-platoon-zhuhai-show",
+   "dt": "2026-12-10T07:38:04+03:00",
+   "region": "cn",
+   "feeds": [
+    "SCMP Tech"
+   ],
+   "hours": 1.8,
+   "fresh": 10,
+   "influence": 2,
+   "novelty": 10,
+   "authority": 8,
+   "total": 6.6,
+   "signals": [
+    "анонс/первый запуск"
+   ],
+   "sources": [
+    "https://www.scmp.com/news/china/military/article/3377520/chinas-defence-giant-norinco-debuts-ai-driven-autonomous-platoon-zhuhai-show"
+   ]
+  },
+  {
+   "title": "Apple Music is the audio streaming service I happily pay for — and right now you can get 3 months for free",
+   "link": "https://www.techradar.com/audio/apple-music/apple-music-is-the-audio-streaming-service-i-happily-pay-for-and-right-now-you-can-get-3-months-for-free",
+   "dt": "2026-12-10T09:10:02+03:00",
+   "region": "world",
+   "feeds": [
+    "TechRadar"
+   ],
+   "hours": 0.2,
+   "fresh": 10,
+   "influence": 2,
+   "novelty": 10,
+   "authority": 6,
+   "total": 6.4,
+   "signals": [
+    "игрок/государство"
+   ],
+   "sources": [
+    "https://www.techradar.com/audio/apple-music/apple-music-is-the-audio-streaming-service-i-happily-pay-for-and-right-now-you-can-get-3-months-for-free"
+   ]
+  },
+  {
+   "title": "Ferrari admits the launch color of its debut EV might have been a mistake",
+   "link": "https://www.techradar.com/vehicle-tech/hybrid-electric-vehicles/we-got-that-wrong-ferrari-ceo-admits-the-color-of-its-first-ev-was-a-mistake-but-light-blue-is-far-from-the-luces-biggest-problem",
+   "dt": "2026-12-10T09:00:44+03:00",
+   "region": "world",
+   "feeds": [
+    "TechRadar"
+   ],
+   "hours": 0.4,
+   "fresh": 10,
+   "influence": 2,
+   "novelty": 10,
+   "authority": 6,
+   "total": 6.4,
+   "signals": [
+    "анонс/первый запуск"
+   ],
+   "sources": [
+    "https://www.techradar.com/vehicle-tech/hybrid-electric-vehicles/we-got-that-wrong-ferrari-ceo-admits-the-color-of-its-first-ev-was-a-mistake-but-light-blue-is-far-from-the-luces-biggest-problem"
+   ]
+  },
+  {
+   "title": "Google launches Gemini minis, cute assistants like Dots and Muse meant to help you with work",
+   "link": "https://techcrunch.com/2026/12/09/google-launches-gemini-minis-cute-assistants-like-dots-and-muse-meant-to-help-you-with-work/",
+   "dt": "2026-12-09T17:30:00+03:00",
+   "region": "world",
+   "feeds": [
+    "TechCrunch"
+   ],
+   "hours": 15.9,
+   "fresh": 6,
+   "influence": 4,
+   "novelty": 10,
+   "authority": 8,
+   "total": 6.2,
+   "signals": [
+    "игрок/государство",
+    "анонс/первый запуск"
+   ],
+   "sources": [
+    "https://techcrunch.com/2026/12/09/google-launches-gemini-minis-cute-assistants-like-dots-and-muse-meant-to-help-you-with-work/"
+   ]
+  }
+ ],
+ "candidates": {
+  "ru": [
+   {
+    "title": "В базе данных Steam нашли тестовые приложения Rockstar — игроки ждут анонсов GTA 6 на ПК и ремастера GTA 4",
+    "link": "https://habr.com/ru/companies/ggsel/articles/1118144/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1118144",
+    "dt": "2026-12-10T09:01:09+03:00",
+    "region": "ru",
+    "feeds": [
+     "Habr news"
+    ],
+    "hours": 0.4,
+    "fresh": 10,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 7,
+    "total": 6.5,
+    "signals": [
+     "анонс/первый запуск"
+    ],
+    "sources": [
+     "https://habr.com/ru/companies/ggsel/articles/1118144/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1118144"
+    ]
+   },
+   {
+    "title": "Nothing представила Ear (note) — наушники с AI‑диктофоном за 200 долларов",
+    "link": "https://habr.com/ru/articles/1118186/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1118186",
+    "dt": "2026-12-10T07:45:14+03:00",
+    "region": "ru",
+    "feeds": [
+     "Habr news"
+    ],
+    "hours": 1.7,
+    "fresh": 10,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 7,
+    "total": 6.5,
+    "signals": [
+     "анонс/первый запуск"
+    ],
+    "sources": [
+     "https://habr.com/ru/articles/1118186/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1118186"
+    ]
+   },
+   {
+    "title": "F6 зафиксировал эксплуатацию критической уязвимости NemesIIS в Microsoft IIS и АSP.NET в атаках на российские компании",
+    "link": "https://www.cnews.ru/news/line/2026-12-10_f6_zafiksiroval_ekspluatatsiyu",
+    "dt": "2026-12-10T07:14:00+03:00",
+    "region": "ru",
+    "feeds": [
+     "CNews"
+    ],
+    "hours": 2.2,
+    "fresh": 10,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 6,
+    "total": 6.4,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://www.cnews.ru/news/line/2026-12-10_f6_zafiksiroval_ekspluatatsiyu"
+    ]
+   },
+   {
+    "title": "Xiaomi выкатила огромную линейку сверхдешевых смарт-ТВ. Младший стоит меньше 20 тысяч",
+    "link": "https://www.cnews.ru/news/top/2026-12-09_poka_smartfony_dorozhayut",
+    "dt": "2026-12-09T15:35:00+03:00",
+    "region": "ru",
+    "feeds": [
+     "CNews"
+    ],
+    "hours": 17.8,
+    "fresh": 6,
+    "influence": 4,
+    "novelty": 10,
+    "authority": 6,
+    "total": 6.0,
+    "signals": [
+     "игрок/государство",
+     "цена/регулирование/доступность"
+    ],
+    "sources": [
+     "https://www.cnews.ru/news/top/2026-12-09_poka_smartfony_dorozhayut"
+    ]
+   },
+   {
+    "title": "Дешевых смартфонов Samsung почти не останется. Серию Galaxy A пустят под нож, чтобы покупали больше дорогих телефонов",
+    "link": "https://www.cnews.ru/news/top/2026-12-09_deshevyh_smartfonov_samsung_pochti",
+    "dt": "2026-12-09T14:19:00+03:00",
+    "region": "ru",
+    "feeds": [
+     "CNews"
+    ],
+    "hours": 19.1,
+    "fresh": 6,
+    "influence": 4,
+    "novelty": 10,
+    "authority": 6,
+    "total": 6.0,
+    "signals": [
+     "игрок/государство",
+     "цена/регулирование/доступность"
+    ],
+    "sources": [
+     "https://www.cnews.ru/news/top/2026-12-09_deshevyh_smartfonov_samsung_pochti"
+    ]
+   },
+   {
+    "title": "Представлен локальный спортивный ИИ-тренер Kinetic AI",
+    "link": "https://habr.com/ru/articles/1118188/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1118188",
+    "dt": "2026-12-10T08:08:10+03:00",
+    "region": "ru",
+    "feeds": [
+     "Habr news"
+    ],
+    "hours": 1.3,
+    "fresh": 10,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 7,
+    "total": 5.7,
+    "signals": [],
+    "sources": [
+     "https://habr.com/ru/articles/1118188/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1118188"
+    ]
+   },
+   {
+    "title": "Звезду годами считали пульсирующей, а ее тянет невидимка в 2,2 Солнца. Что ИИ нашел за неделю",
+    "link": "https://habr.com/ru/articles/1118182/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1118182",
+    "dt": "2026-12-10T07:11:20+03:00",
+    "region": "ru",
+    "feeds": [
+     "Habr news"
+    ],
+    "hours": 2.2,
+    "fresh": 10,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 7,
+    "total": 5.7,
+    "signals": [],
+    "sources": [
+     "https://habr.com/ru/articles/1118182/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1118182"
+    ]
+   },
+   {
+    "title": "«Руконтекст» обучил ИИ-детектор на узбекских текстах в двух алфавитах",
+    "link": "https://www.cnews.ru/news/line/2026-12-10_rukontekst_obuchil_ii-detektor",
+    "dt": "2026-12-10T09:12:00+03:00",
+    "region": "ru",
+    "feeds": [
+     "CNews"
+    ],
+    "hours": 0.2,
+    "fresh": 10,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 6,
+    "total": 5.6,
+    "signals": [],
+    "sources": [
+     "https://www.cnews.ru/news/line/2026-12-10_rukontekst_obuchil_ii-detektor"
+    ]
+   },
+   {
+    "title": "МТС включила 5G в Улан-Удэ",
+    "link": "https://www.cnews.ru/news/line/2026-12-10_mts_vklyuchila_5g_v_ulan-ude",
+    "dt": "2026-12-10T08:09:00+03:00",
+    "region": "ru",
+    "feeds": [
+     "CNews"
+    ],
+    "hours": 1.3,
+    "fresh": 10,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 6,
+    "total": 5.6,
+    "signals": [],
+    "sources": [
+     "https://www.cnews.ru/news/line/2026-12-10_mts_vklyuchila_5g_v_ulan-ude"
+    ]
+   },
+   {
+    "title": "Пермский край, встречай: «Ростелеком» запускает домашний интернет нового поколения",
+    "link": "https://www.cnews.ru/news/line/2026-12-10_permskij_krajvstrechaj_rostelekom",
+    "dt": "2026-12-10T07:40:00+03:00",
+    "region": "ru",
+    "feeds": [
+     "CNews"
+    ],
+    "hours": 1.7,
+    "fresh": 10,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 6,
+    "total": 5.6,
+    "signals": [],
+    "sources": [
+     "https://www.cnews.ru/news/line/2026-12-10_permskij_krajvstrechaj_rostelekom"
+    ]
+   },
+   {
+    "title": "«Ростелеком» запускает домашний интернет нового поколения на Среднем Урале",
+    "link": "https://www.cnews.ru/news/line/2026-12-10_rostelekom_zapuskaet_domashnij",
+    "dt": "2026-12-10T07:36:00+03:00",
+    "region": "ru",
+    "feeds": [
+     "CNews"
+    ],
+    "hours": 1.8,
+    "fresh": 10,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 6,
+    "total": 5.6,
+    "signals": [],
+    "sources": [
+     "https://www.cnews.ru/news/line/2026-12-10_rostelekom_zapuskaet_domashnij"
+    ]
+   },
+   {
+    "title": "УК «Терра» развернула ИИ-диспетчерскую «Отклик»",
+    "link": "https://www.cnews.ru/news/line/2026-12-10_uk_terra_razvernula_ii-dispetcherskuyu",
+    "dt": "2026-12-10T07:05:00+03:00",
+    "region": "ru",
+    "feeds": [
+     "CNews"
+    ],
+    "hours": 2.3,
+    "fresh": 10,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 6,
+    "total": 5.6,
+    "signals": [],
+    "sources": [
+     "https://www.cnews.ru/news/line/2026-12-10_uk_terra_razvernula_ii-dispetcherskuyu"
+    ]
+   },
+   {
+    "title": "ИИ-карьерный портал «Джобун» запускает HRM функции для работодателей",
+    "link": "https://www.cnews.ru/news/line/2026-12-10_ii-karernyj_portal_dzhobun",
+    "dt": "2026-12-10T06:58:00+03:00",
+    "region": "ru",
+    "feeds": [
+     "CNews"
+    ],
+    "hours": 2.4,
+    "fresh": 10,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 6,
+    "total": 5.6,
+    "signals": [],
+    "sources": [
+     "https://www.cnews.ru/news/line/2026-12-10_ii-karernyj_portal_dzhobun"
+    ]
+   },
+   {
+    "title": "От микропроцессора до защищенного документа: компании «Рэднэт» и Printum объявляют о стратегическом альянсе",
+    "link": "https://www.cnews.ru/news/line/2026-12-10_ot_mikroprotsessora_do_zashchishchennogo",
+    "dt": "2026-12-10T06:39:00+03:00",
+    "region": "ru",
+    "feeds": [
+     "CNews"
+    ],
+    "hours": 2.8,
+    "fresh": 10,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 6,
+    "total": 5.6,
+    "signals": [],
+    "sources": [
+     "https://www.cnews.ru/news/line/2026-12-10_ot_mikroprotsessora_do_zashchishchennogo"
+    ]
+   },
+   {
+    "title": "HappyWan от Alibaba — видеомодель с клипами до 45 секунд",
+    "link": "https://habr.com/ru/companies/selectel/articles/1118032/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1118032",
+    "dt": "2026-12-09T19:30:16+03:00",
+    "region": "ru",
+    "feeds": [
+     "Habr news"
+    ],
+    "hours": 13.9,
+    "fresh": 6,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 7,
+    "total": 5.3,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://habr.com/ru/companies/selectel/articles/1118032/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1118032"
+    ]
+   }
+  ],
+  "cn": [
+   {
+    "title": "China’s defence giant Norinco debuts AI-driven autonomous platoon at Zhuhai show",
+    "link": "https://www.scmp.com/news/china/military/article/3377520/chinas-defence-giant-norinco-debuts-ai-driven-autonomous-platoon-zhuhai-show",
+    "dt": "2026-12-10T07:38:04+03:00",
+    "region": "cn",
+    "feeds": [
+     "SCMP Tech"
+    ],
+    "hours": 1.8,
+    "fresh": 10,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 8,
+    "total": 6.6,
+    "signals": [
+     "анонс/первый запуск"
+    ],
+    "sources": [
+     "https://www.scmp.com/news/china/military/article/3377520/chinas-defence-giant-norinco-debuts-ai-driven-autonomous-platoon-zhuhai-show"
+    ]
+   },
+   {
+    "title": "‘Not passing the buck’: Rubio distances from Nvidia scandal, defends Xi-Trump diplomacy",
+    "link": "https://www.scmp.com/news/china/diplomacy/article/3377495/not-passing-buck-rubio-distances-nvidia-scandal-defends-xi-trump-diplomacy",
+    "dt": "2026-12-10T01:10:58+03:00",
+    "region": "cn",
+    "feeds": [
+     "SCMP Tech"
+    ],
+    "hours": 8.2,
+    "fresh": 8,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 8,
+    "total": 6.0,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://www.scmp.com/news/china/diplomacy/article/3377495/not-passing-buck-rubio-distances-nvidia-scandal-defends-xi-trump-diplomacy"
+    ]
+   },
+   {
+    "title": "Hong Kong government adopts agentic AI to protect systems, critical infrastructure",
+    "link": "https://www.scmp.com/news/hong-kong/society/article/3377542/hong-kong-government-adopts-agentic-ai-protect-systems-critical-infrastructure",
+    "dt": "2026-12-10T08:38:13+03:00",
+    "region": "cn",
+    "feeds": [
+     "SCMP Tech"
+    ],
+    "hours": 0.8,
+    "fresh": 10,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 8,
+    "total": 5.8,
+    "signals": [],
+    "sources": [
+     "https://www.scmp.com/news/hong-kong/society/article/3377542/hong-kong-government-adopts-agentic-ai-protect-systems-critical-infrastructure"
+    ]
+   },
+   {
+    "title": "Hong Kong firms expect revenue growth and more AI investment in 2027, survey finds",
+    "link": "https://www.scmp.com/news/hong-kong/hong-kong-economy/article/3377535/hong-kong-firms-expect-revenue-growth-and-more-ai-investment-2027-survey-finds",
+    "dt": "2026-12-10T08:18:45+03:00",
+    "region": "cn",
+    "feeds": [
+     "SCMP Tech"
+    ],
+    "hours": 1.1,
+    "fresh": 10,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 8,
+    "total": 5.8,
+    "signals": [],
+    "sources": [
+     "https://www.scmp.com/news/hong-kong/hong-kong-economy/article/3377535/hong-kong-firms-expect-revenue-growth-and-more-ai-investment-2027-survey-finds"
+    ]
+   },
+   {
+    "title": "Nvidia scandal: Megaspeed denies letting Chinese businessman Shuwei Shao act on its behalf",
+    "link": "https://www.scmp.com/news/asia/southeast-asia/article/3377486/nvidia-scandal-megaspeed-denies-authorising-chinese-businessman-act-its-behalf",
+    "dt": "2026-12-09T20:24:13+03:00",
+    "region": "cn",
+    "feeds": [
+     "SCMP Tech"
+    ],
+    "hours": 13.0,
+    "fresh": 6,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 8,
+    "total": 5.4,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://www.scmp.com/news/asia/southeast-asia/article/3377486/nvidia-scandal-megaspeed-denies-authorising-chinese-businessman-act-its-behalf"
+    ]
+   },
+   {
+    "title": "US lawmakers, experts warn China holds lead in ‘physical AI’ robotics arms race",
+    "link": "https://www.scmp.com/news/china/diplomacy/article/3377499/us-lawmakers-experts-warn-china-holds-lead-physical-ai-robotics-arms-race",
+    "dt": "2026-12-10T03:16:51+03:00",
+    "region": "cn",
+    "feeds": [
+     "SCMP Tech"
+    ],
+    "hours": 6.1,
+    "fresh": 8,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 8,
+    "total": 5.2,
+    "signals": [],
+    "sources": [
+     "https://www.scmp.com/news/china/diplomacy/article/3377499/us-lawmakers-experts-warn-china-holds-lead-physical-ai-robotics-arms-race"
+    ]
+   }
+  ],
+  "world": [
+   {
+    "title": "Apple Music is the audio streaming service I happily pay for — and right now you can get 3 months for free",
+    "link": "https://www.techradar.com/audio/apple-music/apple-music-is-the-audio-streaming-service-i-happily-pay-for-and-right-now-you-can-get-3-months-for-free",
+    "dt": "2026-12-10T09:10:02+03:00",
+    "region": "world",
+    "feeds": [
+     "TechRadar"
+    ],
+    "hours": 0.2,
+    "fresh": 10,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 6,
+    "total": 6.4,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://www.techradar.com/audio/apple-music/apple-music-is-the-audio-streaming-service-i-happily-pay-for-and-right-now-you-can-get-3-months-for-free"
+    ]
+   },
+   {
+    "title": "Ferrari admits the launch color of its debut EV might have been a mistake",
+    "link": "https://www.techradar.com/vehicle-tech/hybrid-electric-vehicles/we-got-that-wrong-ferrari-ceo-admits-the-color-of-its-first-ev-was-a-mistake-but-light-blue-is-far-from-the-luces-biggest-problem",
+    "dt": "2026-12-10T09:00:44+03:00",
+    "region": "world",
+    "feeds": [
+     "TechRadar"
+    ],
+    "hours": 0.4,
+    "fresh": 10,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 6,
+    "total": 6.4,
+    "signals": [
+     "анонс/первый запуск"
+    ],
+    "sources": [
+     "https://www.techradar.com/vehicle-tech/hybrid-electric-vehicles/we-got-that-wrong-ferrari-ceo-admits-the-color-of-its-first-ev-was-a-mistake-but-light-blue-is-far-from-the-luces-biggest-problem"
+    ]
+   },
+   {
+    "title": "Google launches Gemini minis, cute assistants like Dots and Muse meant to help you with work",
+    "link": "https://techcrunch.com/2026/12/09/google-launches-gemini-minis-cute-assistants-like-dots-and-muse-meant-to-help-you-with-work/",
+    "dt": "2026-12-09T17:30:00+03:00",
+    "region": "world",
+    "feeds": [
+     "TechCrunch"
+    ],
+    "hours": 15.9,
+    "fresh": 6,
+    "influence": 4,
+    "novelty": 10,
+    "authority": 8,
+    "total": 6.2,
+    "signals": [
+     "игрок/государство",
+     "анонс/первый запуск"
+    ],
+    "sources": [
+     "https://techcrunch.com/2026/12/09/google-launches-gemini-minis-cute-assistants-like-dots-and-muse-meant-to-help-you-with-work/"
+    ]
+   },
+   {
+    "title": "Nvidia just issued a slew of new warnings about problems with its business",
+    "link": "https://techcrunch.com/2026/12/09/nvidia-just-issued-a-slew-of-new-warnings-about-problems-with-its-business/",
+    "dt": "2026-12-10T03:38:14+03:00",
+    "region": "world",
+    "feeds": [
+     "TechCrunch"
+    ],
+    "hours": 5.8,
+    "fresh": 8,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 8,
+    "total": 6.0,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://techcrunch.com/2026/12/09/nvidia-just-issued-a-slew-of-new-warnings-about-problems-with-its-business/"
+    ]
+   },
+   {
+    "title": "Nvidia has reduced CEO Jensen Huang’s salary to $1",
+    "link": "https://techcrunch.com/2026/12/09/nvidia-has-reduced-jensen-huangs-salary-to-1/",
+    "dt": "2026-12-10T00:48:56+03:00",
+    "region": "world",
+    "feeds": [
+     "TechCrunch"
+    ],
+    "hours": 8.6,
+    "fresh": 8,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 8,
+    "total": 6.0,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://techcrunch.com/2026/12/09/nvidia-has-reduced-jensen-huangs-salary-to-1/"
+    ]
+   },
+   {
+    "title": "World Mechanics launches with $30 million to peer inside the AI that powers robots",
+    "link": "https://techcrunch.com/2026/12/09/world-mechanics-launches-with-30-million-to-peer-inside-the-ai-that-powers-robots/",
+    "dt": "2026-12-10T00:17:22+03:00",
+    "region": "world",
+    "feeds": [
+     "TechCrunch"
+    ],
+    "hours": 9.1,
+    "fresh": 8,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 8,
+    "total": 6.0,
+    "signals": [
+     "анонс/первый запуск"
+    ],
+    "sources": [
+     "https://techcrunch.com/2026/12/09/world-mechanics-launches-with-30-million-to-peer-inside-the-ai-that-powers-robots/"
+    ]
+   },
+   {
+    "title": "OpenAI says ChatGPT has new interventions for conversations involving a ‘risk of violence’ to others",
+    "link": "https://www.theverge.com/ai-artificial-intelligence/1053443/openai-chatgpt-violent-conversations",
+    "dt": "2026-12-10T02:19:04+03:00",
+    "region": "world",
+    "feeds": [
+     "The Verge"
+    ],
+    "hours": 7.1,
+    "fresh": 8,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 8,
+    "total": 6.0,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://www.theverge.com/ai-artificial-intelligence/1053443/openai-chatgpt-violent-conversations"
+    ]
+   },
+   {
+    "title": "Just how shady is Trump’s Nvidia stock?",
+    "link": "https://www.theverge.com/report/1053267/trump-grift-huang-market-manipulation-nvidia",
+    "dt": "2026-12-10T00:00:00+03:00",
+    "region": "world",
+    "feeds": [
+     "The Verge"
+    ],
+    "hours": 9.4,
+    "fresh": 8,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 8,
+    "total": 6.0,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://www.theverge.com/report/1053267/trump-grift-huang-market-manipulation-nvidia"
+    ]
+   },
+   {
+    "title": "Nvidia admits company didn’t follow policy reporting relationships as Ajay Puri marriage to Supermicro executive scrutinized",
+    "link": "https://www.tomshardware.com/tech-industry/policy/nvidia-admits-company-didnt-follow-policy-reporting-relationships-as-ajay-puri-marriage-to-supermicro-executive-scrutinized-company-has-delayed-its-quarterly-filing-over-material-weaknesses-in-its-internal-control-over-financial-reporting",
+    "dt": "2026-12-10T00:30:00+03:00",
+    "region": "world",
+    "feeds": [
+     "Tom's Hardware"
+    ],
+    "hours": 8.9,
+    "fresh": 8,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 8,
+    "total": 6.0,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://www.tomshardware.com/tech-industry/policy/nvidia-admits-company-didnt-follow-policy-reporting-relationships-as-ajay-puri-marriage-to-supermicro-executive-scrutinized-company-has-delayed-its-quarterly-filing-over-material-weaknesses-in-its-internal-control-over-financial-reporting"
+    ]
+   },
+   {
+    "title": "Samsung launches a mega Christmas cashback offer — up to £200 off the Galaxy Z Fold 8, Galaxy Buds 4 Pro for £79, and more",
+    "link": "https://www.techradar.com/phones/samsung-galaxy-phones/samsung-launches-a-mega-christmas-cashback-offer-up-to-gbp200-off-the-galaxy-z-fold-8-galaxy-buds-4-pro-for-gbp79-and-more",
+    "dt": "2026-12-09T19:30:45+03:00",
+    "region": "world",
+    "feeds": [
+     "TechRadar"
+    ],
+    "hours": 13.9,
+    "fresh": 6,
+    "influence": 4,
+    "novelty": 10,
+    "authority": 6,
+    "total": 6.0,
+    "signals": [
+     "игрок/государство",
+     "анонс/первый запуск"
+    ],
+    "sources": [
+     "https://www.techradar.com/phones/samsung-galaxy-phones/samsung-launches-a-mega-christmas-cashback-offer-up-to-gbp200-off-the-galaxy-z-fold-8-galaxy-buds-4-pro-for-gbp79-and-more"
+    ]
+   },
+   {
+    "title": "Canva launches end-to-end Cora AI as a successor to Canva AI 2.0, and it's 95% cheaper to run",
+    "link": "https://www.techradar.com/pro/canva-launches-end-to-end-cora-ai-as-a-successor-to-canva-ai-2-0-and-its-95-percent-cheaper-to-run",
+    "dt": "2026-12-10T03:00:00+03:00",
+    "region": "world",
+    "feeds": [
+     "TechRadar"
+    ],
+    "hours": 6.4,
+    "fresh": 8,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 6,
+    "total": 5.8,
+    "signals": [
+     "анонс/первый запуск"
+    ],
+    "sources": [
+     "https://www.techradar.com/pro/canva-launches-end-to-end-cora-ai-as-a-successor-to-canva-ai-2-0-and-its-95-percent-cheaper-to-run"
+    ]
+   },
+   {
+    "title": "'We had our biggest launch ever and we thought we totally crushed it': This is why Canva rolled back AI 2.0, and why Cora is better than ever",
+    "link": "https://www.techradar.com/pro/we-had-our-biggest-launch-ever-and-we-thought-we-totally-crushed-it-this-is-why-canva-rolled-back-ai-2-0-and-why-cora-is-better-than-ever",
+    "dt": "2026-12-10T03:00:00+03:00",
+    "region": "world",
+    "feeds": [
+     "TechRadar"
+    ],
+    "hours": 6.4,
+    "fresh": 8,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 6,
+    "total": 5.8,
+    "signals": [
+     "анонс/первый запуск"
+    ],
+    "sources": [
+     "https://www.techradar.com/pro/we-had-our-biggest-launch-ever-and-we-thought-we-totally-crushed-it-this-is-why-canva-rolled-back-ai-2-0-and-why-cora-is-better-than-ever"
+    ]
+   },
+   {
+    "title": "Schrödinger's CEO: why Jensen Huang’s claims about being both an all-seeing genius and bumbling idiot is bad news for Nvidia",
+    "link": "https://www.techradar.com/computing/gpu/schrodingers-ceo-why-jensen-huangs-claims-about-being-both-an-all-seeing-genius-and-bumbling-idiot-is-bad-news-for-nvidia",
+    "dt": "2026-12-10T02:30:00+03:00",
+    "region": "world",
+    "feeds": [
+     "TechRadar"
+    ],
+    "hours": 6.9,
+    "fresh": 8,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 6,
+    "total": 5.8,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://www.techradar.com/computing/gpu/schrodingers-ceo-why-jensen-huangs-claims-about-being-both-an-all-seeing-genius-and-bumbling-idiot-is-bad-news-for-nvidia"
+    ]
+   },
+   {
+    "title": "Make Christmas extra special with these personalised tech gifts from Amazon Australia — or DIY tools to craft your own",
+    "link": "https://www.techradar.com/seasonal-sales/make-christmas-extra-special-with-these-personalised-tech-gifts-from-amazon-australia-or-diy-tools-to-craft-your-own",
+    "dt": "2026-12-10T02:18:56+03:00",
+    "region": "world",
+    "feeds": [
+     "TechRadar"
+    ],
+    "hours": 7.1,
+    "fresh": 8,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 6,
+    "total": 5.8,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://www.techradar.com/seasonal-sales/make-christmas-extra-special-with-these-personalised-tech-gifts-from-amazon-australia-or-diy-tools-to-craft-your-own"
+    ]
+   },
+   {
+    "title": "Hackers use AI to target Apereo CAS single sign-on solution",
+    "link": "https://www.techradar.com/pro/security/hackers-use-ai-to-target-apereo-cas-single-sign-on-solution",
+    "dt": "2026-12-10T00:00:00+03:00",
+    "region": "world",
+    "feeds": [
+     "TechRadar"
+    ],
+    "hours": 9.4,
+    "fresh": 8,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 6,
+    "total": 5.8,
+    "signals": [
+     "цена/регулирование/доступность"
+    ],
+    "sources": [
+     "https://www.techradar.com/pro/security/hackers-use-ai-to-target-apereo-cas-single-sign-on-solution"
+    ]
+   },
+   {
+    "title": "ChatGPT is once again Apple’s most downloaded free iPhone app in the US",
+    "link": "https://techcrunch.com/2026/12/09/chatgpt-is-once-again-apples-most-downloaded-free-iphone-app-in-the-us/",
+    "dt": "2026-12-09T20:47:47+03:00",
+    "region": "world",
+    "feeds": [
+     "TechCrunch"
+    ],
+    "hours": 12.6,
+    "fresh": 6,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 8,
+    "total": 5.4,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://techcrunch.com/2026/12/09/chatgpt-is-once-again-apples-most-downloaded-free-iphone-app-in-the-us/"
+    ]
+   },
+   {
+    "title": "Founder who sold Fig to Amazon raises $41M to bring vibe coding to businesses",
+    "link": "https://techcrunch.com/2026/12/09/founder-who-sold-fig-to-amazon-raises-41m-to-bring-vibe-coding-to-businesses/",
+    "dt": "2026-12-09T20:00:00+03:00",
+    "region": "world",
+    "feeds": [
+     "TechCrunch"
+    ],
+    "hours": 13.4,
+    "fresh": 6,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 8,
+    "total": 5.4,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://techcrunch.com/2026/12/09/founder-who-sold-fig-to-amazon-raises-41m-to-bring-vibe-coding-to-businesses/"
+    ]
+   },
+   {
+    "title": "Sequoia-backed Astrocade bets AI-generated games can hook you, but Roblox and Google are building rivals",
+    "link": "https://techcrunch.com/2026/12/09/sequoia-backed-astrocade-bets-ai-generated-games-can-hook-you-but-roblox-and-google-are-building-rivals/",
+    "dt": "2026-12-09T19:33:45+03:00",
+    "region": "world",
+    "feeds": [
+     "TechCrunch"
+    ],
+    "hours": 13.9,
+    "fresh": 6,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 8,
+    "total": 5.4,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://techcrunch.com/2026/12/09/sequoia-backed-astrocade-bets-ai-generated-games-can-hook-you-but-roblox-and-google-are-building-rivals/"
+    ]
+   },
+   {
+    "title": "Microsoft says AI is 'veering off course' and 'will not save itself'",
+    "link": "https://www.tomshardware.com/tech-industry/artificial-intelligence/microsoft-says-ai-is-veering-off-course-and-will-not-save-itself-firm-calls-for-government-power-to-halt-frontier-ai-releases-and-banking-style-know-your-customer-checks-for-cloud-compute",
+    "dt": "2026-12-09T16:30:00+03:00",
+    "region": "world",
+    "feeds": [
+     "Tom's Hardware"
+    ],
+    "hours": 16.9,
+    "fresh": 6,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 8,
+    "total": 5.4,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://www.tomshardware.com/tech-industry/artificial-intelligence/microsoft-says-ai-is-veering-off-course-and-will-not-save-itself-firm-calls-for-government-power-to-halt-frontier-ai-releases-and-banking-style-know-your-customer-checks-for-cloud-compute"
+    ]
+   },
+   {
+    "title": "Multiple Megaspeed employees at heart of Nvidia chip smuggling scandal report to Chinese intelligence, report claims",
+    "link": "https://www.tomshardware.com/tech-industry/policy/multiple-megaspeed-employees-at-heart-of-nvidia-chip-smuggling-scandal-report-to-chinese-intelligence-report-claims-trump-repeatedly-spoke-of-jensen-huangs-woman-problems-rather-than-national-security",
+    "dt": "2026-12-09T15:00:00+03:00",
+    "region": "world",
+    "feeds": [
+     "Tom's Hardware"
+    ],
+    "hours": 18.4,
+    "fresh": 6,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 8,
+    "total": 5.4,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://www.tomshardware.com/tech-industry/policy/multiple-megaspeed-employees-at-heart-of-nvidia-chip-smuggling-scandal-report-to-chinese-intelligence-report-claims-trump-repeatedly-spoke-of-jensen-huangs-woman-problems-rather-than-national-security"
+    ]
+   },
+   {
+    "title": "Nothing plans to be more than a challenger in AI wearables, says Carl Pei",
+    "link": "https://techcrunch.com/2026/12/09/nothing-plans-to-be-more-than-a-challenger-in-ai-wearables-says-carl-pei/",
+    "dt": "2026-12-10T05:00:00+03:00",
+    "region": "world",
+    "feeds": [
+     "TechCrunch"
+    ],
+    "hours": 4.4,
+    "fresh": 8,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 8,
+    "total": 5.2,
+    "signals": [],
+    "sources": [
+     "https://techcrunch.com/2026/12/09/nothing-plans-to-be-more-than-a-challenger-in-ai-wearables-says-carl-pei/"
+    ]
+   },
+   {
+    "title": "AI drug discovery startup Valkai hits $1.5B valuation after checks from Sequoia, Index, a16z",
+    "link": "https://techcrunch.com/2026/12/09/ai-drug-discovery-startup-valkai-hits-1-5b-valuation-after-checks-from-sequoia-index-a16z/",
+    "dt": "2026-12-10T01:19:32+03:00",
+    "region": "world",
+    "feeds": [
+     "TechCrunch"
+    ],
+    "hours": 8.1,
+    "fresh": 8,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 8,
+    "total": 5.2,
+    "signals": [],
+    "sources": [
+     "https://techcrunch.com/2026/12/09/ai-drug-discovery-startup-valkai-hits-1-5b-valuation-after-checks-from-sequoia-index-a16z/"
+    ]
+   },
+   {
+    "title": "You might be able to get an iPhone Duo for the holidays after all",
+    "link": "https://techcrunch.com/2026/12/09/you-might-be-able-to-get-an-iphone-duo-for-the-holidays-after-all/",
+    "dt": "2026-12-09T23:21:26+03:00",
+    "region": "world",
+    "feeds": [
+     "TechCrunch"
+    ],
+    "hours": 10.1,
+    "fresh": 8,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 8,
+    "total": 5.2,
+    "signals": [],
+    "sources": [
+     "https://techcrunch.com/2026/12/09/you-might-be-able-to-get-an-iphone-duo-for-the-holidays-after-all/"
+    ]
+   },
+   {
+    "title": "AI’s Jevons paradox may be losing steam",
+    "link": "https://techcrunch.com/2026/12/09/ais-jevons-paradox-may-be-losing-steam/",
+    "dt": "2026-12-09T23:04:30+03:00",
+    "region": "world",
+    "feeds": [
+     "TechCrunch"
+    ],
+    "hours": 10.3,
+    "fresh": 8,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 8,
+    "total": 5.2,
+    "signals": [],
+    "sources": [
+     "https://techcrunch.com/2026/12/09/ais-jevons-paradox-may-be-losing-steam/"
+    ]
+   },
+   {
+    "title": "AI search startup Exa raises $500M at $7B valuation, a 3x bump in 7 months",
+    "link": "https://techcrunch.com/2026/12/09/ai-search-startup-exa-raises-500m-at-7b-valuation-a-3x-bump-in-7-months/",
+    "dt": "2026-12-09T22:11:23+03:00",
+    "region": "world",
+    "feeds": [
+     "TechCrunch"
+    ],
+    "hours": 11.2,
+    "fresh": 8,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 8,
+    "total": 5.2,
+    "signals": [],
+    "sources": [
+     "https://techcrunch.com/2026/12/09/ai-search-startup-exa-raises-500m-at-7b-valuation-a-3x-bump-in-7-months/"
+    ]
+   },
+   {
+    "title": "Microsoft seems to think an AI dystopia could be nearer than you imagine",
+    "link": "https://www.techradar.com/ai-platforms-assistants/ai-is-slipping-beyond-our-control-microsoft-hits-the-ai-panic-button-and-says-agents-are-collaborating-in-neuralese-a-language-humans-dont-understand",
+    "dt": "2026-12-09T20:17:30+03:00",
+    "region": "world",
+    "feeds": [
+     "TechRadar"
+    ],
+    "hours": 13.1,
+    "fresh": 6,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 6,
+    "total": 5.2,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://www.techradar.com/ai-platforms-assistants/ai-is-slipping-beyond-our-control-microsoft-hits-the-ai-panic-button-and-says-agents-are-collaborating-in-neuralese-a-language-humans-dont-understand"
+    ]
+   },
+   {
+    "title": "'Not every task needs an LLM': Microsoft CEO Satya Nadella outlines his beliefs on the future of enterprise AI — including 'where the real work happens'",
+    "link": "https://www.techradar.com/pro/not-every-task-needs-an-llm-microsoft-ceo-satya-nadella-outlines-his-beliefs-on-the-future-of-enterprise-ai-including-where-the-real-work-happens",
+    "dt": "2026-12-09T20:15:00+03:00",
+    "region": "world",
+    "feeds": [
+     "TechRadar"
+    ],
+    "hours": 13.2,
+    "fresh": 6,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 6,
+    "total": 5.2,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://www.techradar.com/pro/not-every-task-needs-an-llm-microsoft-ceo-satya-nadella-outlines-his-beliefs-on-the-future-of-enterprise-ai-including-where-the-real-work-happens"
+    ]
+   },
+   {
+    "title": "Google’s new AI image generator is getting a kicking on Reddit",
+    "link": "https://www.techradar.com/ai-platforms-assistants/nano-banana-3-is-atrocious-googles-new-ai-image-generator-is-getting-a-kicking-on-reddit-so-i-tested-it-against-chatgpt-images-to-see-if-it-really-is-that-bad",
+    "dt": "2026-12-09T20:00:19+03:00",
+    "region": "world",
+    "feeds": [
+     "TechRadar"
+    ],
+    "hours": 13.4,
+    "fresh": 6,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 6,
+    "total": 5.2,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://www.techradar.com/ai-platforms-assistants/nano-banana-3-is-atrocious-googles-new-ai-image-generator-is-getting-a-kicking-on-reddit-so-i-tested-it-against-chatgpt-images-to-see-if-it-really-is-that-bad"
+    ]
+   },
+   {
+    "title": "Stair-climbing Amazon delivery robots have been spotted in the wild",
+    "link": "https://www.techradar.com/science/robotics/stair-climbing-amazon-delivery-robots-spotted-in-texas-four-legged-helpers-reach-doorsteps-as-retail-giant-passes-a-million-warehouse-bots",
+    "dt": "2026-12-09T16:18:12+03:00",
+    "region": "world",
+    "feeds": [
+     "TechRadar"
+    ],
+    "hours": 17.1,
+    "fresh": 6,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 6,
+    "total": 5.2,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://www.techradar.com/science/robotics/stair-climbing-amazon-delivery-robots-spotted-in-texas-four-legged-helpers-reach-doorsteps-as-retail-giant-passes-a-million-warehouse-bots"
+    ]
+   },
+   {
+    "title": "AI chatbots may just give political advice we want to hear, study finds",
+    "link": "https://phys.org/news/2026-12-ai-chatbots-political-advice.html",
+    "dt": "2026-12-10T04:20:01+03:00",
+    "region": "world",
+    "feeds": [
+     "Phys.org"
+    ],
+    "hours": 5.1,
+    "fresh": 8,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 7,
+    "total": 5.1,
+    "signals": [],
+    "sources": [
+     "https://phys.org/news/2026-12-ai-chatbots-political-advice.html"
+    ]
+   }
+  ]
+ },
+ "dropped": {
+  "count": 195,
+  "examples": [
+   {
+    "title": "Как можно превратить хаотичный harness в организованный процесс разработки с помощью Multica",
+    "reason": "не тех-тема"
+   },
+   {
+    "title": "01. Пишем первый токен GEAR: выпуск, балансы и переводы",
+    "reason": "не тех-тема"
+   },
+   {
+    "title": "Конфигурация не помещается в промпт: восемь мест, где агент на 1С ошибается уверенно",
+    "reason": "не тех-тема"
+   },
+   {
+    "title": "Под капотом у видеостриминга",
+    "reason": "не тех-тема"
+   },
+   {
+    "title": "Оклад vs Сделка: проверяем парадокс мотивации (часть 1)",
+    "reason": "не тех-тема"
+   },
+   {
+    "title": "«Билайн» сообщил о восстановлении штатной работы своих сервисов после сбоя",
+    "reason": "не тех-тема"
+   },
+   {
+    "title": "Релиз Clonezilla Live 3.3.5-7",
+    "reason": "не тех-тема"
+   },
+   {
+    "title": "Особенности промышленного разведения синьоров",
+    "reason": "не тех-тема"
+   },
+   {
+    "title": "Qwen4 35B: Strata или llama.cpp?",
+    "reason": "не тех-тема"
+   },
+   {
+    "title": "Релиз кроссплатформенного видеоредактора OpenShot 4.3.0",
+    "reason": "не тех-тема"
+   },
+   {
+    "title": "Вышло обновление BitTorrent-клиента Transmission 4.1.5",
+    "reason": "не тех-тема"
+   },
+   {
+    "title": "Вышел Tails 7.19",
+    "reason": "не тех-тема"
+   }
+  ]
+ },
+ "feeds_ok": [
+  "Habr news",
+  "Opennet",
+  "CNews",
+  "SCMP Tech",
+  "Global Times (outbrain, общий фид с техно-пунктом)",
+  "TechCrunch",
+  "The Verge",
+  "Tom's Hardware",
+  "TechRadar",
+  "Phys.org",
+  "IEEE Spectrum AI"
+ ],
+ "feeds_fail": [
+  "TechNode (China Tech)",
+  "VentureBeat"
+ ]
+}
