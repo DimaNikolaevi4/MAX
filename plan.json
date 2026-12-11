@@ -1,96 +1,6 @@
 {
   "tasks": [
     {
-      "id": "max-2026-11-09-momota-konusy",
-      "title": "[Забавное] 🧡 Медвежонок Момота снова взрывает интернет — и на этот раз причина максимально ",
-      "when": "2026-11-10",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/zabava/posts/2026-11-09-momota-konusy.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-10-dobroe-utro",
-      "title": "[Забавное] Доброе утро",
-      "when": "2026-11-10",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/zabava/posts/2026-11-10-dobroe-utro.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-10-kak-avtomatiziroval-kanal-opencode-github",
-      "title": "[AI] 🚀 Как я автоматизировал канал и рутину на OpenCode и GitHub",
-      "when": "2026-11-10",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-11-10-kak-avtomatiziroval-kanal-opencode-github.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-10-kanal-zakroetsya-smenit-temu",
-      "title": "[Ozon Находки] 🛍 Канал про Ozon закрывается — тема будет другой",
-      "when": "2026-11-10",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ozon_group/posts/2026-11-10-kanal-zakroetsya-smenit-temu.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-10-ne-spor-so-mnoy",
-      "title": "[Забавное] Не спорь со мной",
-      "when": "2026-11-10",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/zabava/posts/2026-11-10-ne-spor-so-mnoy.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-10-pauza-so-zveryami",
-      "title": "[Каналы в MAX: рост и автопилот] 🧡 Админская пауза: канал «Забавное»",
-      "when": "2026-11-10",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/administrator/posts/2026-11-10-pauza-so-zveryami.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-10-random-AaBjKoy8PGM",
-      "title": "[Забавное] Львенок учится рычать 🦁",
-      "when": "2026-11-10",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/zabava/posts/2026-11-10-random-AaBjKoy8PGM.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-10-random-AaE61N2beGI",
-      "title": "[Забавное] У вас борт съедобный?",
-      "when": "2026-11-10",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/zabava/posts/2026-11-10-random-AaE61N2beGI.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-10-zabavnoe-vmesto-skidok",
-      "title": "[Ozon Находки] 🧡 Пока канал «на паузе» — есть «Забавное»",
-      "when": "2026-11-10",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ozon_group/posts/2026-11-10-zabavnoe-vmesto-skidok.md",
-      "source": "auto"
-    },
-    {
       "id": "max-2026-11-02-vtoraya-chast-chto-dalshe",
       "title": "[Избранное | AI Практик] 🎬 Вторая часть «Полудницы»: что уже готово",
       "when": "2026-11-11",
@@ -1331,6 +1241,16 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-10-avito-ya-kupil-tri-deshevyh-ii-i-vot-chto-vyshlo",
+      "title": "[AI] Авито: я купил три «дешёвых ИИ» и вот что вышло 🧪",
+      "when": "2026-12-10",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-10-avito-ya-kupil-tri-deshevyh-ii-i-vot-chto-vyshlo.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-10-pyaterka-tehnologij",
       "title": "[Новости технологий ИИ, нейросетей и инноваций] Наушники-диктофон, взвод роботов и агенты на подряде",
       "when": "2026-12-10",
@@ -1338,6 +1258,16 @@
       "status": "done",
       "why": "",
       "link": "roles/blogger/channels/na100/posts/2026-12-10-pyaterka-tehnologij.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-10-rabota-bez-sokrascheniya",
+      "title": "[AI] Кейнс обещал 15 часов, а вышло повышение зарплат директоров, в 325 раз",
+      "when": "2026-12-10",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-10-rabota-bez-sokrascheniya.md",
       "source": "auto"
     },
     {
@@ -1381,6 +1311,16 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-11-pyaterka-tehnologij",
+      "title": "[Новости технологий ИИ, нейросетей и инноваций] ИИ-агенты, аренда чипов и суд за пиратство",
+      "when": "2026-12-11",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/na100/posts/2026-12-11-pyaterka-tehnologij.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-11-random-AaDn_jxkLfo",
       "title": "[Забавное] Альпинисты",
       "when": "2026-12-11",
@@ -1388,6 +1328,16 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
       "link": "roles/blogger/channels/zabava/posts/2026-12-11-random-AaDn_jxkLfo.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-11-redox-dobavil-podderzhku-wayland-v-orbital",
+      "title": "[AI] Redox добавил поддержку Wayland в Orbital",
+      "when": "2026-12-11",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-11-redox-dobavil-podderzhku-wayland-v-orbital.md",
       "source": "auto"
     },
     {
