@@ -73,6 +73,15 @@
     "мультиагент",
     "промпт",
     "рефакторинг",
-    "ии-агрегатор"
+    "ии-агрегатор",
+    "валидатор",
+    "max_tokens",
+    "openai-compatible",
+    "reasoning",
+    "glm-4.7-flash",
+    "gpt-oss-120b",
+    "gpt-oss-20b",
+    "gemma-4-26b",
+    "llama-3.3-70b-fast"
   ]
 }
