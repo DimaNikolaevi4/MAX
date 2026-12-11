@@ -82,6 +82,23 @@
     "gpt-oss-120b",
     "gpt-oss-20b",
     "gemma-4-26b",
-    "llama-3.3-70b-fast"
+    "llama-3.3-70b-fast",
+    "thought_signature",
+    "functionCall",
+    "baseURL",
+    "v1beta",
+    "compat",
+    "cf-aig-authorization",
+    "ai-studio",
+    "gemini-flash-lite-latest",
+    "gemini-3.5-flash-lite",
+    "google-ai-studio",
+    "opencode.json",
+    "OpenCode",
+    "gemini-native",
+    "гео-блок",
+    "геоблок",
+    "апстрим",
+    "апстрима"
   ]
 }
