@@ -17,7 +17,7 @@
 | `ainow` | core | активен | 12:00 (Format 1), 19:30 (план) | self |
 | `na100` | core | активен, агент готовит утром и публикует прямо в канал | ориентир 07:00 | чередование self ↔ ainow |
 | `catden` | core | активен | 20:00 | self |
-| `administrator` | core | активен, перезапуск 20.11 | 09:00 вт/чт | чередование self ↔ ainow |
+| `administrator` | core | активен, с 11.12.2026 — канал преподавателя | 09:00 вт/чт | self |
 | `zabava` | zabava | активен | обычно 1 пост/сутки, 19:30 | self, призыв без кавычек |
 | `tg_neuro` | telegram | активен, миграция аудитории в ainow | по команде | ainow, inline-кнопка |
 | `ozon_group` | — | удалён 12.11 | — | — |
@@ -31,7 +31,7 @@
 - `ainow` — 1–2 ссылки на прошлые посты канала.
 - `catden` — ровно 1 ссылка на прошлый пост канала.
 - `na100` — 0 внешних ссылок, кроме CTA.
-- `administrator` — 0–1 ссылка на `ainow`.
+- `administrator` — 0–1 ссылка на свой прошлый пост.
 - `tg_neuro` — минимум 1 ссылка на конкретный опубликованный пост `ainow`.
 
 ## Карта репозитория
@@ -88,7 +88,7 @@ MAX/
 | `ainow_polish.py` | Чек-лист поста ainow |
 | `media_aspect.py` | Проверка пропорций медиа |
 | `plan_rhythm.py` | Проверка ритма пар «альбом → пост» |
-| `admin_digest_build.py` | Пост «Цифра недели» для administrator |
+| `admin_digest_build.py` | Архив: пост «Цифра недели» прежнего administrator |
 | `export_plan.py` | Экспорт плана в канал-календарь |
 | `zabava_random_plan.py` | Рандом-повтор старого ролика в план |
 
@@ -103,7 +103,7 @@ format: markdown
 notify: true
 format_core: 1            # ядро §0; только для новых постов core-каналов
 tail_mode: free           # опция §0.11: свободный набор/порядок хвоста
-cta_target: self          # self | ainow — для na100/administrator
+cta_target: self          # self | ainow — для na100
 reactions: true           # факт авто-блока реакций, пишется публикатором
 publish_time: 09:00       # МСК; слот поста, если отличается от слота канала
 hold: причина             # пауза до прямой команды владельца
