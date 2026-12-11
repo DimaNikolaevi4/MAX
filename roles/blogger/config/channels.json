@@ -67,22 +67,22 @@
       "header_media_aspect": "16:9",
       "platform": "max",
       "title": "Дмитрий Бардаков | Преподаватель и наставник",
-      "description": "Преподаватель технических дисциплин высшей категории ГБПОУ РО «Сальский индустриальный техникум». Наставник студенческих проектов. Готовлюсь к конкурсу «Мастер года — 2027» и рассказываю о практике: техника, автоматизация, ИИ в образовании, подготовка к чемпионатам. https://max.ru/channel_administrator (переформатирован 11.12.2026 из «Каналы в MAX: рост и автопилот»; ник не менялся)",
+      "description": "Педагогические методики, технические дисциплины и их преподавание в системе СПО. Демо-экзамен, практика, конкурсы и наставничество. Личный канал Дмитрия Бардакова (ГБПОУ РО «Сальский индустриальный техникум»).",
       "cta_label": "Дмитрий Бардаков",
       "cta_url": "https://max.ru/channel_administrator",
       "status": "active",
       "rubrics": [
-        "iz-masterskoy",
         "metodika",
-        "na-konkurs",
-        "razbor"
+        "tehdisciplina",
+        "spo-praktika",
+        "demo-ekzamen",
+        "konkursy-nastavnichestvo"
       ],
       "format_profile": "core",
-      "cta_target_mode": "self",
       "max_images": 12,
       "interlink": {
         "min": 0,
-        "max": 1
+        "max": 0
       },
       "daily_cap": 0,
       "headline_max": 60,
