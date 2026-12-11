@@ -1,7 +1,11 @@
 ---
 channel: ainow
-status: approved
+status: published
 format: markdown
+published_at: 2026-12-10T12:00:04+03:00
+message_id: mid.ffffba0066fb9aa301a25f2e5e524835
+channel_id: -76964086179165
+url: https://max.ru/channel_ainow/AaJfLl5SSDU
 notify: true
 format_core: 1
 tail_mode: free
