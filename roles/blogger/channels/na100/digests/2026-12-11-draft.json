@@ -1,18 +1,18 @@
 {
  "date": "2026-12-11",
- "generated_at": "2026-12-11T08:31:51.930803+03:00",
+ "generated_at": "2026-12-11T08:37:03.806139+03:00",
  "formula": "свежесть*0.3 + влияние*0.4 + новизна*0.2 + авторитет*0.1 (0-10, порог 5.0); шаг 4 — обложка/текст у агента",
  "notes": [],
  "proposed": [
   {
-   "title": "В МГТУ им. Н.Э. Баумана открылся центр мониторинга кибербезопасности SOC «Баумантех» при поддержке Security Vision",
-   "link": "https://www.cnews.ru/news/line/2026-12-11_v_mgtu_imnebaumana_otkrylsya",
-   "dt": "2026-12-11T07:06:00+03:00",
+   "title": "Бизнес сокращает нагрузку на колл-центры с помощью ИИ",
+   "link": "https://www.cnews.ru/news/line/2026-12-11_biznes_sokrashchaet_nagruzku",
+   "dt": "2026-12-11T06:58:00+03:00",
    "region": "ru",
    "feeds": [
     "CNews"
    ],
-   "hours": 1.4,
+   "hours": 1.7,
    "fresh": 10,
    "influence": 2,
    "novelty": 10,
@@ -22,120 +22,96 @@
     "цена/регулирование/доступность"
    ],
    "sources": [
-    "https://www.cnews.ru/news/line/2026-12-11_v_mgtu_imnebaumana_otkrylsya"
+    "https://www.cnews.ru/news/line/2026-12-11_biznes_sokrashchaet_nagruzku"
    ]
   },
   {
-   "title": "Nvidia to lease, not sell, Vera Rubin AI systems to curb chip diversion to China",
-   "link": "https://www.scmp.com/tech/big-tech/article/3377691/nvidia-lease-not-sell-vera-rubin-ai-systems-curb-chip-diversion-china",
-   "dt": "2026-12-11T08:10:11+03:00",
+   "title": "From Nvidia to Jacky Liang, bias needn’t cloud truthful reporting",
+   "link": "https://www.scmp.com/opinion/world-opinion/article/3377454/nvidia-jacky-liang-bias-neednt-cloud-truthful-reporting",
+   "dt": "2026-12-11T04:30:07+03:00",
    "region": "cn",
    "feeds": [
     "SCMP Tech"
    ],
-   "hours": 0.4,
-   "fresh": 10,
+   "hours": 4.1,
+   "fresh": 8,
    "influence": 2,
    "novelty": 10,
    "authority": 8,
-   "total": 6.6,
+   "total": 6.0,
    "signals": [
     "игрок/государство"
    ],
    "sources": [
-    "https://www.scmp.com/tech/big-tech/article/3377691/nvidia-lease-not-sell-vera-rubin-ai-systems-curb-chip-diversion-china"
+    "https://www.scmp.com/opinion/world-opinion/article/3377454/nvidia-jacky-liang-bias-neednt-cloud-truthful-reporting"
    ]
   },
   {
-   "title": "Nvidia warns it may face export control fines over shipments to Taiwan customer",
-   "link": "https://www.tomshardware.com/tech-industry/policy/nvidia-warns-it-may-face-export-control-fines-over-shipments-to-taiwan-customer-company-vows-to-self-report-any-violations-says-penalties-reasonably-possible-and-could-be-material",
-   "dt": "2026-12-10T19:19:17+03:00",
+   "title": "Nvidia’s stock gives back its Huang bump entirely",
+   "link": "https://techcrunch.com/2026/12/10/nvidias-stock-gives-back-its-huang-bump-entirely/",
+   "dt": "2026-12-11T03:55:42+03:00",
    "region": "world",
    "feeds": [
-    "Tom's Hardware"
+    "TechCrunch"
    ],
-   "hours": 13.2,
-   "fresh": 6,
-   "influence": 4,
+   "hours": 4.7,
+   "fresh": 8,
+   "influence": 2,
    "novelty": 10,
    "authority": 8,
-   "total": 6.2,
+   "total": 6.0,
    "signals": [
-    "игрок/государство",
-    "цена/регулирование/доступность"
+    "игрок/государство"
    ],
    "sources": [
-    "https://www.tomshardware.com/tech-industry/policy/nvidia-warns-it-may-face-export-control-fines-over-shipments-to-taiwan-customer-company-vows-to-self-report-any-violations-says-penalties-reasonably-possible-and-could-be-material"
+    "https://techcrunch.com/2026/12/10/nvidias-stock-gives-back-its-huang-bump-entirely/"
    ]
   },
   {
-   "title": "$107 million lawsuit claims Anthropic CEO Dario Amodei admitted to authorizing torrented music for use training AI",
-   "link": "https://www.tomshardware.com/tech-industry/artificial-intelligence/lawsuit-claims-anthropic-ceo-dario-amodei-admitted-to-authorizing-torrented-music-for-use-training-ai-being-sued-for-usd107-million-over-700-works-identified-as-torrented-with-a-further-20-000-allegedly-illegally-used-for-ai-training",
-   "dt": "2026-12-10T17:20:44+03:00",
+   "title": "Here is Jensen Huang’s plan to stop Nvidia chip diversion",
+   "link": "https://techcrunch.com/2026/12/10/here-is-jensen-huangs-plan-to-stop-nvidia-chip-diversion/",
+   "dt": "2026-12-11T00:20:03+03:00",
    "region": "world",
    "feeds": [
-    "Tom's Hardware"
+    "TechCrunch"
    ],
-   "hours": 15.2,
-   "fresh": 6,
-   "influence": 4,
+   "hours": 8.3,
+   "fresh": 8,
+   "influence": 2,
    "novelty": 10,
    "authority": 8,
-   "total": 6.2,
+   "total": 6.0,
    "signals": [
-    "игрок/государство",
-    "цена/регулирование/доступность"
+    "игрок/государство"
    ],
    "sources": [
-    "https://www.tomshardware.com/tech-industry/artificial-intelligence/lawsuit-claims-anthropic-ceo-dario-amodei-admitted-to-authorizing-torrented-music-for-use-training-ai-being-sued-for-usd107-million-over-700-works-identified-as-torrented-with-a-further-20-000-allegedly-illegally-used-for-ai-training"
+    "https://techcrunch.com/2026/12/10/here-is-jensen-huangs-plan-to-stop-nvidia-chip-diversion/"
    ]
   },
   {
-   "title": "Nvidia's Reflex 2 with Frame Warp latency-reduction tech finally debuts in The Finals",
-   "link": "https://www.tomshardware.com/video-games/pc-gaming/nvidias-reflex-2-with-frame-warp-latency-reduction-tech-finally-debuts-in-the-finals-reprojection-powered-technique-arrives-nearly-two-years-after-its-announcement",
-   "dt": "2026-12-10T13:41:38+03:00",
+   "title": "Google engineer resigns over ‘reckless pace of AI development’",
+   "link": "https://techcrunch.com/2026/12/10/google-engineer-resigns-over-reckless-pace-of-ai-development/",
+   "dt": "2026-12-11T00:14:59+03:00",
    "region": "world",
    "feeds": [
-    "Tom's Hardware"
+    "TechCrunch"
    ],
-   "hours": 18.8,
-   "fresh": 6,
-   "influence": 4,
+   "hours": 8.4,
+   "fresh": 8,
+   "influence": 2,
    "novelty": 10,
    "authority": 8,
-   "total": 6.2,
+   "total": 6.0,
    "signals": [
-    "игрок/государство",
-    "анонс/первый запуск"
+    "игрок/государство"
    ],
    "sources": [
-    "https://www.tomshardware.com/video-games/pc-gaming/nvidias-reflex-2-with-frame-warp-latency-reduction-tech-finally-debuts-in-the-finals-reprojection-powered-technique-arrives-nearly-two-years-after-its-announcement"
+    "https://techcrunch.com/2026/12/10/google-engineer-resigns-over-reckless-pace-of-ai-development/"
    ]
   }
  ],
  "candidates": {
   "ru": [
-   {
-    "title": "В МГТУ им. Н.Э. Баумана открылся центр мониторинга кибербезопасности SOC «Баумантех» при поддержке Security Vision",
-    "link": "https://www.cnews.ru/news/line/2026-12-11_v_mgtu_imnebaumana_otkrylsya",
-    "dt": "2026-12-11T07:06:00+03:00",
-    "region": "ru",
-    "feeds": [
-     "CNews"
-    ],
-    "hours": 1.4,
-    "fresh": 10,
-    "influence": 2,
-    "novelty": 10,
-    "authority": 6,
-    "total": 6.4,
-    "signals": [
-     "цена/регулирование/доступность"
-    ],
-    "sources": [
-     "https://www.cnews.ru/news/line/2026-12-11_v_mgtu_imnebaumana_otkrylsya"
-    ]
-   },
    {
     "title": "Бизнес сокращает нагрузку на колл-центры с помощью ИИ",
     "link": "https://www.cnews.ru/news/line/2026-12-11_biznes_sokrashchaet_nagruzku",
@@ -144,7 +120,7 @@
     "feeds": [
      "CNews"
     ],
-    "hours": 1.6,
+    "hours": 1.7,
     "fresh": 10,
     "influence": 2,
     "novelty": 10,
@@ -165,7 +141,7 @@
     "feeds": [
      "CNews"
     ],
-    "hours": 19.5,
+    "hours": 19.6,
     "fresh": 6,
     "influence": 4,
     "novelty": 10,
@@ -187,7 +163,7 @@
     "feeds": [
      "Habr news"
     ],
-    "hours": 4.9,
+    "hours": 5.0,
     "fresh": 8,
     "influence": 2,
     "novelty": 10,
@@ -208,7 +184,7 @@
     "feeds": [
      "Habr news"
     ],
-    "hours": 8.6,
+    "hours": 8.7,
     "fresh": 8,
     "influence": 2,
     "novelty": 10,
@@ -229,7 +205,7 @@
     "feeds": [
      "Habr news"
     ],
-    "hours": 11.2,
+    "hours": 11.3,
     "fresh": 8,
     "influence": 2,
     "novelty": 10,
@@ -250,7 +226,7 @@
     "feeds": [
      "Habr news"
     ],
-    "hours": 11.3,
+    "hours": 11.4,
     "fresh": 8,
     "influence": 2,
     "novelty": 10,
@@ -264,6 +240,44 @@
     ]
    },
    {
+    "title": "Как появление ИИ-агентов в организациях повлияет на развитие менеджмента?",
+    "link": "https://habr.com/ru/articles/1118714/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1118714",
+    "dt": "2026-12-11T08:30:22+03:00",
+    "region": "ru",
+    "feeds": [
+     "Habr news"
+    ],
+    "hours": 0.1,
+    "fresh": 10,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 7,
+    "total": 5.7,
+    "signals": [],
+    "sources": [
+     "https://habr.com/ru/articles/1118714/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1118714"
+    ]
+   },
+   {
+    "title": "Тихая смерть Linux-сервера из-за невидимого cron: как поймать истекающий wildcard SSL за 6 дней до падения",
+    "link": "https://habr.com/ru/articles/1118314/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1118314",
+    "dt": "2026-12-11T08:30:14+03:00",
+    "region": "ru",
+    "feeds": [
+     "Habr news"
+    ],
+    "hours": 0.1,
+    "fresh": 10,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 7,
+    "total": 5.7,
+    "signals": [],
+    "sources": [
+     "https://habr.com/ru/articles/1118314/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1118314"
+    ]
+   },
+   {
     "title": "Архитектура гибридного мессенджера на React + Capacitor 8: борьба с «зомби-сокетами» и связка FCM + RuStore Push",
     "link": "https://habr.com/ru/articles/1118708/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1118708",
     "dt": "2026-12-11T08:13:36+03:00",
@@ -271,7 +285,7 @@
     "feeds": [
      "Habr news"
     ],
-    "hours": 0.3,
+    "hours": 0.4,
     "fresh": 10,
     "influence": 0,
     "novelty": 10,
@@ -290,7 +304,7 @@
     "feeds": [
      "Habr news"
     ],
-    "hours": 0.5,
+    "hours": 0.6,
     "fresh": 10,
     "influence": 0,
     "novelty": 10,
@@ -309,7 +323,7 @@
     "feeds": [
      "Habr news"
     ],
-    "hours": 2.2,
+    "hours": 2.3,
     "fresh": 10,
     "influence": 0,
     "novelty": 10,
@@ -328,7 +342,7 @@
     "feeds": [
      "Habr news"
     ],
-    "hours": 2.8,
+    "hours": 2.9,
     "fresh": 10,
     "influence": 0,
     "novelty": 10,
@@ -347,7 +361,7 @@
     "feeds": [
      "Habr news"
     ],
-    "hours": 3.2,
+    "hours": 3.3,
     "fresh": 10,
     "influence": 0,
     "novelty": 10,
@@ -366,7 +380,7 @@
     "feeds": [
      "Habr news"
     ],
-    "hours": 3.3,
+    "hours": 3.4,
     "fresh": 10,
     "influence": 0,
     "novelty": 10,
@@ -385,7 +399,7 @@
     "feeds": [
      "CNews"
     ],
-    "hours": 0.8,
+    "hours": 0.9,
     "fresh": 10,
     "influence": 0,
     "novelty": 10,
@@ -395,49 +409,9 @@
     "sources": [
      "https://www.cnews.ru/news/line/2026-12-11_v_yakutii_v_15_raz_chashche_stali"
     ]
-   },
-   {
-    "title": "Стабильный интернет и звонки: «МегаФона» обновил сеть в Тяжинском округе",
-    "link": "https://www.cnews.ru/news/line/2026-12-11_stabilnyj_internet_i_zvonki",
-    "dt": "2026-12-11T07:25:00+03:00",
-    "region": "ru",
-    "feeds": [
-     "CNews"
-    ],
-    "hours": 1.1,
-    "fresh": 10,
-    "influence": 0,
-    "novelty": 10,
-    "authority": 6,
-    "total": 5.6,
-    "signals": [],
-    "sources": [
-     "https://www.cnews.ru/news/line/2026-12-11_stabilnyj_internet_i_zvonki"
-    ]
    }
   ],
   "cn": [
-   {
-    "title": "Nvidia to lease, not sell, Vera Rubin AI systems to curb chip diversion to China",
-    "link": "https://www.scmp.com/tech/big-tech/article/3377691/nvidia-lease-not-sell-vera-rubin-ai-systems-curb-chip-diversion-china",
-    "dt": "2026-12-11T08:10:11+03:00",
-    "region": "cn",
-    "feeds": [
-     "SCMP Tech"
-    ],
-    "hours": 0.4,
-    "fresh": 10,
-    "influence": 2,
-    "novelty": 10,
-    "authority": 8,
-    "total": 6.6,
-    "signals": [
-     "игрок/государство"
-    ],
-    "sources": [
-     "https://www.scmp.com/tech/big-tech/article/3377691/nvidia-lease-not-sell-vera-rubin-ai-systems-curb-chip-diversion-china"
-    ]
-   },
    {
     "title": "From Nvidia to Jacky Liang, bias needn’t cloud truthful reporting",
     "link": "https://www.scmp.com/opinion/world-opinion/article/3377454/nvidia-jacky-liang-bias-neednt-cloud-truthful-reporting",
@@ -446,7 +420,7 @@
     "feeds": [
      "SCMP Tech"
     ],
-    "hours": 4.0,
+    "hours": 4.1,
     "fresh": 8,
     "influence": 2,
     "novelty": 10,
@@ -467,7 +441,7 @@
     "feeds": [
      "SCMP Tech"
     ],
-    "hours": 1.5,
+    "hours": 1.6,
     "fresh": 10,
     "influence": 0,
     "novelty": 10,
@@ -486,7 +460,7 @@
     "feeds": [
      "SCMP Tech"
     ],
-    "hours": 3.4,
+    "hours": 3.5,
     "fresh": 10,
     "influence": 0,
     "novelty": 10,
@@ -505,7 +479,7 @@
     "feeds": [
      "SCMP Tech"
     ],
-    "hours": 12.8,
+    "hours": 12.9,
     "fresh": 6,
     "influence": 2,
     "novelty": 10,
@@ -526,7 +500,7 @@
     "feeds": [
      "SCMP Tech"
     ],
-    "hours": 6.5,
+    "hours": 6.6,
     "fresh": 8,
     "influence": 0,
     "novelty": 10,
@@ -536,75 +510,30 @@
     "sources": [
      "https://www.scmp.com/news/us/article/3377658/ai-accelerates-encryption-deadlines-us-lawmakers-warn-chinese-cyber-threats"
     ]
+   },
+   {
+    "title": "Nvidia to lease, not sell, Vera Rubin AI systems to curb chip diversion to China",
+    "link": "https://www.scmp.com/tech/big-tech/article/3377691/nvidia-lease-not-sell-vera-rubin-ai-systems-curb-chip-diversion-china",
+    "dt": "2026-12-11T08:10:11+03:00",
+    "region": "cn",
+    "feeds": [
+     "SCMP Tech"
+    ],
+    "hours": 0.4,
+    "fresh": 10,
+    "influence": 2,
+    "novelty": 2,
+    "authority": 8,
+    "total": 5.0,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://www.scmp.com/tech/big-tech/article/3377691/nvidia-lease-not-sell-vera-rubin-ai-systems-curb-chip-diversion-china"
+    ]
    }
   ],
   "world": [
-   {
-    "title": "Nvidia warns it may face export control fines over shipments to Taiwan customer",
-    "link": "https://www.tomshardware.com/tech-industry/policy/nvidia-warns-it-may-face-export-control-fines-over-shipments-to-taiwan-customer-company-vows-to-self-report-any-violations-says-penalties-reasonably-possible-and-could-be-material",
-    "dt": "2026-12-10T19:19:17+03:00",
-    "region": "world",
-    "feeds": [
-     "Tom's Hardware"
-    ],
-    "hours": 13.2,
-    "fresh": 6,
-    "influence": 4,
-    "novelty": 10,
-    "authority": 8,
-    "total": 6.2,
-    "signals": [
-     "игрок/государство",
-     "цена/регулирование/доступность"
-    ],
-    "sources": [
-     "https://www.tomshardware.com/tech-industry/policy/nvidia-warns-it-may-face-export-control-fines-over-shipments-to-taiwan-customer-company-vows-to-self-report-any-violations-says-penalties-reasonably-possible-and-could-be-material"
-    ]
-   },
-   {
-    "title": "$107 million lawsuit claims Anthropic CEO Dario Amodei admitted to authorizing torrented music for use training AI",
-    "link": "https://www.tomshardware.com/tech-industry/artificial-intelligence/lawsuit-claims-anthropic-ceo-dario-amodei-admitted-to-authorizing-torrented-music-for-use-training-ai-being-sued-for-usd107-million-over-700-works-identified-as-torrented-with-a-further-20-000-allegedly-illegally-used-for-ai-training",
-    "dt": "2026-12-10T17:20:44+03:00",
-    "region": "world",
-    "feeds": [
-     "Tom's Hardware"
-    ],
-    "hours": 15.2,
-    "fresh": 6,
-    "influence": 4,
-    "novelty": 10,
-    "authority": 8,
-    "total": 6.2,
-    "signals": [
-     "игрок/государство",
-     "цена/регулирование/доступность"
-    ],
-    "sources": [
-     "https://www.tomshardware.com/tech-industry/artificial-intelligence/lawsuit-claims-anthropic-ceo-dario-amodei-admitted-to-authorizing-torrented-music-for-use-training-ai-being-sued-for-usd107-million-over-700-works-identified-as-torrented-with-a-further-20-000-allegedly-illegally-used-for-ai-training"
-    ]
-   },
-   {
-    "title": "Nvidia's Reflex 2 with Frame Warp latency-reduction tech finally debuts in The Finals",
-    "link": "https://www.tomshardware.com/video-games/pc-gaming/nvidias-reflex-2-with-frame-warp-latency-reduction-tech-finally-debuts-in-the-finals-reprojection-powered-technique-arrives-nearly-two-years-after-its-announcement",
-    "dt": "2026-12-10T13:41:38+03:00",
-    "region": "world",
-    "feeds": [
-     "Tom's Hardware"
-    ],
-    "hours": 18.8,
-    "fresh": 6,
-    "influence": 4,
-    "novelty": 10,
-    "authority": 8,
-    "total": 6.2,
-    "signals": [
-     "игрок/государство",
-     "анонс/первый запуск"
-    ],
-    "sources": [
-     "https://www.tomshardware.com/video-games/pc-gaming/nvidias-reflex-2-with-frame-warp-latency-reduction-tech-finally-debuts-in-the-finals-reprojection-powered-technique-arrives-nearly-two-years-after-its-announcement"
-    ]
-   },
    {
     "title": "Nvidia’s stock gives back its Huang bump entirely",
     "link": "https://techcrunch.com/2026/12/10/nvidias-stock-gives-back-its-huang-bump-entirely/",
@@ -613,7 +542,7 @@
     "feeds": [
      "TechCrunch"
     ],
-    "hours": 4.6,
+    "hours": 4.7,
     "fresh": 8,
     "influence": 2,
     "novelty": 10,
@@ -634,7 +563,7 @@
     "feeds": [
      "TechCrunch"
     ],
-    "hours": 8.2,
+    "hours": 8.3,
     "fresh": 8,
     "influence": 2,
     "novelty": 10,
@@ -655,7 +584,7 @@
     "feeds": [
      "TechCrunch"
     ],
-    "hours": 8.3,
+    "hours": 8.4,
     "fresh": 8,
     "influence": 2,
     "novelty": 10,
@@ -697,7 +626,7 @@
     "feeds": [
      "The Verge"
     ],
-    "hours": 10.0,
+    "hours": 10.1,
     "fresh": 8,
     "influence": 2,
     "novelty": 10,
@@ -718,7 +647,7 @@
     "feeds": [
      "TechRadar"
     ],
-    "hours": 16.4,
+    "hours": 16.5,
     "fresh": 6,
     "influence": 4,
     "novelty": 10,
@@ -740,7 +669,7 @@
     "feeds": [
      "TechRadar"
     ],
-    "hours": 6.0,
+    "hours": 6.1,
     "fresh": 8,
     "influence": 2,
     "novelty": 10,
@@ -761,7 +690,7 @@
     "feeds": [
      "TechRadar"
     ],
-    "hours": 7.3,
+    "hours": 7.4,
     "fresh": 8,
     "influence": 2,
     "novelty": 10,
@@ -782,7 +711,7 @@
     "feeds": [
      "TechRadar"
     ],
-    "hours": 11.5,
+    "hours": 11.6,
     "fresh": 8,
     "influence": 2,
     "novelty": 10,
@@ -803,7 +732,7 @@
     "feeds": [
      "TechRadar"
     ],
-    "hours": 8.6,
+    "hours": 8.7,
     "fresh": 8,
     "influence": 2,
     "novelty": 10,
@@ -824,7 +753,7 @@
     "feeds": [
      "Phys.org"
     ],
-    "hours": 3.9,
+    "hours": 4.0,
     "fresh": 10,
     "influence": 0,
     "novelty": 10,
@@ -843,7 +772,7 @@
     "feeds": [
      "TechCrunch"
     ],
-    "hours": 12.9,
+    "hours": 13.0,
     "fresh": 6,
     "influence": 2,
     "novelty": 10,
@@ -864,7 +793,7 @@
     "feeds": [
      "TechCrunch"
     ],
-    "hours": 14.6,
+    "hours": 14.7,
     "fresh": 6,
     "influence": 2,
     "novelty": 10,
@@ -885,7 +814,7 @@
     "feeds": [
      "Tom's Hardware"
     ],
-    "hours": 13.5,
+    "hours": 13.6,
     "fresh": 6,
     "influence": 2,
     "novelty": 10,
@@ -906,7 +835,7 @@
     "feeds": [
      "Tom's Hardware"
     ],
-    "hours": 14.5,
+    "hours": 14.6,
     "fresh": 6,
     "influence": 2,
     "novelty": 10,
@@ -927,7 +856,7 @@
     "feeds": [
      "Tom's Hardware"
     ],
-    "hours": 16.1,
+    "hours": 16.2,
     "fresh": 6,
     "influence": 2,
     "novelty": 10,
@@ -948,7 +877,7 @@
     "feeds": [
      "Tom's Hardware"
     ],
-    "hours": 18.5,
+    "hours": 18.6,
     "fresh": 6,
     "influence": 2,
     "novelty": 10,
@@ -969,7 +898,7 @@
     "feeds": [
      "Tom's Hardware"
     ],
-    "hours": 19.5,
+    "hours": 19.6,
     "fresh": 6,
     "influence": 2,
     "novelty": 10,
@@ -990,7 +919,7 @@
     "feeds": [
      "TechCrunch"
     ],
-    "hours": 8.4,
+    "hours": 8.5,
     "fresh": 8,
     "influence": 0,
     "novelty": 10,
@@ -1009,7 +938,7 @@
     "feeds": [
      "TechCrunch"
     ],
-    "hours": 10.7,
+    "hours": 10.8,
     "fresh": 8,
     "influence": 0,
     "novelty": 10,
@@ -1028,7 +957,7 @@
     "feeds": [
      "The Verge"
     ],
-    "hours": 7.5,
+    "hours": 7.6,
     "fresh": 8,
     "influence": 0,
     "novelty": 10,
@@ -1047,7 +976,7 @@
     "feeds": [
      "TechRadar"
     ],
-    "hours": 13.1,
+    "hours": 13.2,
     "fresh": 6,
     "influence": 2,
     "novelty": 10,
@@ -1068,7 +997,7 @@
     "feeds": [
      "TechRadar"
     ],
-    "hours": 13.5,
+    "hours": 13.6,
     "fresh": 6,
     "influence": 2,
     "novelty": 10,
@@ -1089,7 +1018,7 @@
     "feeds": [
      "TechRadar"
     ],
-    "hours": 16.6,
+    "hours": 16.7,
     "fresh": 6,
     "influence": 2,
     "novelty": 10,
@@ -1110,7 +1039,7 @@
     "feeds": [
      "TechRadar"
     ],
-    "hours": 17.0,
+    "hours": 17.1,
     "fresh": 6,
     "influence": 2,
     "novelty": 10,
@@ -1131,7 +1060,7 @@
     "feeds": [
      "Phys.org"
     ],
-    "hours": 5.5,
+    "hours": 5.6,
     "fresh": 8,
     "influence": 0,
     "novelty": 10,
@@ -1150,7 +1079,7 @@
     "feeds": [
      "TechRadar"
     ],
-    "hours": 11.8,
+    "hours": 11.9,
     "fresh": 8,
     "influence": 0,
     "novelty": 10,
@@ -1166,6 +1095,10 @@
  "dropped": {
   "count": 203,
   "examples": [
+   {
+    "title": "Flutter жив или мертв? Мы смотрим не на заголовки, а на четыре группы метрик",
+    "reason": "не тех-тема"
+   },
    {
     "title": "Проект Cloudflare Error Page Generator позволяет генерировать фейковые веб-страницы с ошибками якобы от Cloudflare",
     "reason": "не тех-тема"
@@ -1208,10 +1141,6 @@
    },
    {
     "title": "Агент с правом записи в 1С: контрольные точки, журнал правок и откат",
-    "reason": "не тех-тема"
-   },
-   {
-    "title": "Пентестим MCP",
     "reason": "не тех-тема"
    }
   ]
