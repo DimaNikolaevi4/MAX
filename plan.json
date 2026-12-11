@@ -371,13 +371,13 @@
       "source": "auto"
     },
     {
-      "id": "max-2026-11-20-cifra-nedeli",
-      "title": "[Каналы в MAX: рост и автопилот] 📊 Цифра недели: что показали наши каналы",
+      "id": "max-2026-11-20-cifrovye-instrumenty-na-tehdiscipline",
+      "title": "[Дмитрий Бардаков | Преподаватель и наставник] Цифровые инструменты на техдисциплине: где помогают, а где мешают",
       "when": "2026-11-20",
       "time": null,
       "status": "done",
       "why": "",
-      "link": "roles/blogger/channels/administrator/posts/2026-11-20-cifra-nedeli.md",
+      "link": "roles/blogger/channels/administrator/posts/2026-11-20-cifrovye-instrumenty-na-tehdiscipline.md",
       "source": "auto"
     },
     {
@@ -388,6 +388,16 @@
       "status": "done",
       "why": "",
       "link": "roles/blogger/channels/ainow/posts/2026-11-20-crosspost-na100.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-11-20-konkursy-profmasterstva-dlya-prepodavatelya",
+      "title": "[Дмитрий Бардаков | Преподаватель и наставник] Конкурсы профессионального мастерства: что они дают преподавателю",
+      "when": "2026-11-20",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/administrator/posts/2026-11-20-konkursy-profmasterstva-dlya-prepodavatelya.md",
       "source": "auto"
     },
     {
@@ -418,6 +428,16 @@
       "status": "done",
       "why": "",
       "link": "roles/blogger/channels/zabava/posts/2026-11-20-random-19763690080989.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-11-20-razbor-oshibki-bez-styda",
+      "title": "[Дмитрий Бардаков | Преподаватель и наставник] Методика «разбор ошибки без стыда»",
+      "when": "2026-11-20",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/administrator/posts/2026-11-20-razbor-oshibki-bez-styda.md",
       "source": "auto"
     },
     {
@@ -581,13 +601,13 @@
       "source": "auto"
     },
     {
-      "id": "max-2026-11-24-cifra-nedeli",
-      "title": "[Каналы в MAX: рост и автопилот] 📊 Цифра недели: что показали наши каналы",
+      "id": "max-2026-11-24-demo-ekzamen-glazami-mastera",
+      "title": "[Дмитрий Бардаков | Преподаватель и наставник] Демонстрационный экзамен глазами мастера: что проверяют на самом деле",
       "when": "2026-11-24",
       "time": null,
       "status": "done",
       "why": "",
-      "link": "roles/blogger/channels/administrator/posts/2026-11-24-cifra-nedeli.md",
+      "link": "roles/blogger/channels/administrator/posts/2026-11-24-demo-ekzamen-glazami-mastera.md",
       "source": "auto"
     },
     {
@@ -711,13 +731,13 @@
       "source": "auto"
     },
     {
-      "id": "max-2026-11-26-chto-pochinili",
-      "title": "[Каналы в MAX: рост и автопилот] 🛠 Что мы починили: формат постов и гейты публикации",
+      "id": "max-2026-11-26-kak-obyasnyat-slozhnuyu-shemu",
+      "title": "[Дмитрий Бардаков | Преподаватель и наставник] Как объяснять сложную схему: методика для технической дисциплины",
       "when": "2026-11-26",
       "time": null,
       "status": "done",
       "why": "",
-      "link": "roles/blogger/channels/administrator/posts/2026-11-26-chto-pochinili.md",
+      "link": "roles/blogger/channels/administrator/posts/2026-11-26-kak-obyasnyat-slozhnuyu-shemu.md",
       "source": "auto"
     },
     {
@@ -1195,9 +1215,19 @@
       "title": "[Коты, кошки и котята] В детстве",
       "when": "2026-12-09",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
+      "status": "done",
+      "why": "",
       "link": "roles/blogger/channels/catden/posts/2026-12-09-009-v-detstve-p1.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-09-cloudflare-workers-ai-opencode",
+      "title": "[AI] Cloudflare: искали бесплатные ИИ — нашли шлюз ☁️",
+      "when": "2026-12-09",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-09-cloudflare-workers-ai-opencode.md",
       "source": "auto"
     },
     {
@@ -1215,8 +1245,8 @@
       "title": "[Забавное] Незаметная засада",
       "when": "2026-12-09",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
+      "status": "done",
+      "why": "",
       "link": "roles/blogger/channels/zabava/posts/2026-12-09-random-AaEqkj3kD9I.md",
       "source": "auto"
     },
@@ -1275,8 +1305,8 @@
       "title": "[Забавное] Штурмана вызывали?",
       "when": "2026-12-10",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
+      "status": "done",
+      "why": "",
       "link": "roles/blogger/channels/zabava/posts/2026-12-10-random-AaD7vvg3JVg.md",
       "source": "auto"
     },
@@ -1311,6 +1341,16 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-11-agenty-pishut-kod-ide-stala-pultom",
+      "title": "[AI] Агенты пишут код, а IDE не умерла — она стала пультом",
+      "when": "2026-12-11",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-11-agenty-pishut-kod-ide-stala-pultom.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-11-pyaterka-tehnologij",
       "title": "[Новости технологий ИИ, нейросетей и инноваций] ИИ-агенты, аренда чипов и суд за пиратство",
       "when": "2026-12-11",
@@ -1325,8 +1365,8 @@
       "title": "[Забавное] Альпинисты",
       "when": "2026-12-11",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
+      "status": "done",
+      "why": "",
       "link": "roles/blogger/channels/zabava/posts/2026-12-11-random-AaDn_jxkLfo.md",
       "source": "auto"
     },
@@ -1338,6 +1378,16 @@
       "status": "done",
       "why": "",
       "link": "roles/blogger/channels/ainow/posts/2026-12-11-redox-dobavil-podderzhku-wayland-v-orbital.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-12-gemini-cherez-cloudflare-ai-gateway",
+      "title": "[AI] Подключаем Gemini: шлюз, который обошёл гео-блок 🌉",
+      "when": "2026-12-12",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-12-gemini-cherez-cloudflare-ai-gateway.md",
       "source": "auto"
     },
     {
@@ -2518,16 +2568,6 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
       "link": "roles/blogger/channels/catden/posts/2027-06-19-078-eto-pushistoe-chudo-p1.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-12-09-cloudflare-workers-ai-opencode",
-      "title": "[AI] Cloudflare в OpenCode: резервный контур, который не подведёт",
-      "when": null,
-      "time": null,
-      "status": "backlog",
-      "why": "черновик, ждёт «ок» владельца",
-      "link": "roles/blogger/channels/ainow/posts/2026-12-09-cloudflare-workers-ai-opencode.md",
       "source": "auto"
     },
     {

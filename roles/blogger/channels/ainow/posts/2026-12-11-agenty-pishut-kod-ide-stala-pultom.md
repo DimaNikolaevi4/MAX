@@ -1,6 +1,6 @@
 ---
 channel: ainow
-status: approved
+status: published
 format: markdown
 notify: true
 format_core: 1
@@ -10,6 +10,10 @@ model: cloudflare/@cf/openai/gpt-oss-120b
 topic: Зачем IDE, если код пишут агенты
 image_file: 2026-12-11-cover.png
 media_note: "11.12.2026: обложка из архива local/images/ainow/08-newelle-cover.jpg (1280x702, соотношение 1,823 ≥1,50), пересохранена в PNG без изменения пикселей; на хостинге covers/ainow/2026-12-11-cover.png."
+message_id: mid.ffffba0066fb9aa301a26454b92b510a
+url: https://max.ru/channel_ainow/AaJkVLkrUQo
+published_at: 2026-12-11T12:00:03+03:00
+channel_id: -76964086179165
 ---
 
 **Агенты пишут код, а IDE не умерла — она стала пультом**
