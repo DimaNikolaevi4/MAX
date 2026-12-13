@@ -17,7 +17,7 @@
 | 13.12 (вс) | 19:30 | OpenCode Go — платный канал без квот | `posts/2026-12-13-opencode-go-platnyy-kanal-bez-kvot.md`, 3700 зн. | `covers/ainow/2026-12-13-1930-cover.png`, 1980×1012, HTTP 200 | **approved**, не опубликован | слот 19:30 сегодня |
 | 14.12 (пн) | 19:30 | OpenCode Go: где экономия, а где вы платите данными | `posts/2026-12-14-opencode-go-ekonomiya-i-dannye.md`, 2501 зн. | `covers/ainow/2026-12-14-1930-cover.png`, 1980×868, HTTP 200 | **approved** | слот 19:30 + замена `PLACEHOLDER1312` |
 | 15.12 (вт) | 19:30 | GigaChat Сбера — русский без теста на русский | `posts/2026-12-15-gigachat-russkiy-bez-testa.md`, 3236 зн. | `covers/ainow/2026-12-15-1930-cover.png`, 1980×799, HTTP 200 | **approved** | слот 19:30 + замена `PLACEHOLDER1312` |
-| 16.12 (ср) | 19:30 | Технический разбор: шлюз GigaChat по шагам | `posts/2026-12-16-gigachat-shlyuz-razbor.md`, 3400 зн. | `covers/ainow/2026-12-16-1930-cover.png`, 1980×1012, HTTP 200 | **draft** | approve, замена `PLACEHOLDER1512` |
+| 16.12 (ср) | 19:30 | Технический разбор: шлюз GigaChat по шагам | `posts/2026-12-16-gigachat-shlyuz-razbor.md`, 3361 зн. | `covers/ainow/2026-12-16-1930-cover.png`, 1980×1012, HTTP 200 | **approved** | слот 19:30 + замена `PLACEHOLDER1512` |
 | 17.12 (чт) | 19:30 | Российские ИИ-агрегаторы — витрина в рублях | нет | нет | **текста нет** | текст + внешние факты по российским витринам |
 | 18.12 (пт) | 19:30 | Локальный ИИ — 0 ₽ в месяц, 0 запросов в облако | нет | нет | **текста нет**, материалы есть | свести черновики в пост |
 
