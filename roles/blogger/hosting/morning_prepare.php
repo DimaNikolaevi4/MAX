@@ -990,7 +990,8 @@ while ($text !== '') {
     $text = mp_fix_headline($text);
     $text = mp_fix_air_headline($text);
     $text = mp_insert_credit($text, $creditLine);
-    [$errors, $warnings] = na100_validate($text, $cfg, ['free_tail' => true, 'digest' => true, 'min_len' => $minLen, 'max_len' => 3500]);
+    [$errors, $warnings] = na100_validate($text, $cfg, ['free_tail' => true, 'digest' => true, 'channel' => 'ainow',
+        'min_len' => $minLen, 'max_len' => 3500]);
     $validationWarnings = $warnings;
     if (!$errors) {
         break;

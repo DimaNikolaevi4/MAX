@@ -48,6 +48,8 @@ function na100_config(): array
         'rate_limit_per_minute' => 300,
         'token_verify_endpoint' => '/user/tokens/verify',
         'forbidden_file' => $data . '/forbidden_orgs.json',
+        // Единый конфиг стилевых запретов (источник — roles/blogger/config/style-guard.json).
+        'style_guard_file' => $data . '/style-guard.json',
         'feeds_file' => $data . '/techdigest_feeds.json',
         'stop_file' => $data . '/stop_list.json',
         'publish_time' => '07:30',

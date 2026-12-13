@@ -48,6 +48,7 @@ except ImportError:  # прямой запуск: py shared/format_core.py
 
 MSK = timezone(timedelta(hours=3))
 REACTIONS_REGISTRY = CONFIG / "reactions-registry.json"
+STYLE_GUARD = CONFIG / "style-guard.json"
 CTA_MISSING_WARNING = (
     "cta_target не указан, установлено 'self'. Проверьте чередование.")
 
@@ -1099,6 +1100,82 @@ def check_no_tail(text: str, fm: FrontMatter, result: CheckResult) -> None:
                          f"канал без хвоста: поле {key} не используется")
 
 
+STYLE_LONG_DASH = re.compile(r"—")
+STYLE_NOT_JUST_X = re.compile(r"это\s+не\s+просто[^.!?\n]{1,140}?,\s*это", re.I)
+STYLE_TRIAD = re.compile(
+    r"\b([А-Яа-яЁёA-Za-z]+(?:ый|ий|ой|ая|яя|ое|ее|ые|ие)),\s+"
+    r"([А-Яа-яЁёA-Za-z]+(?:ый|ий|ой|ая|яя|ое|ее|ые|ие))\s+и\s+"
+    r"([А-Яа-яЁёA-Za-z]+(?:ый|ий|ой|ая|яя|ое|ее|ые|ие))\b",
+    re.U)
+
+
+def style_guard_config() -> dict:
+    """Единый конфиг стилевых запретов (роль blogger/config)."""
+    try:
+        import json
+        return json.loads(STYLE_GUARD.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def style_guard_level(cfg: dict, rule: str, channel: str) -> str:
+    rec = (cfg.get("rules") or {}).get(rule) or {}
+    return str(rec.get(channel) or rec.get("default") or "off").strip().lower()
+
+
+def _style_strip_quoted(text: str) -> str:
+    """Убрать цитаты и кавычки: там тире и штампы допустимы."""
+    t = re.sub(r"^>.*$", "", text, flags=re.M)
+    t = re.sub(r"«[^»]{0,300}»", "", t)
+    t = re.sub(r"\"[^\"]{0,300}\"", "", t)
+    return t
+
+
+def _style_hit(level: str, result: CheckResult, code: str, message: str) -> None:
+    if level == "error":
+        result.error(code, message)
+    elif level == "warning":
+        result.warning(code, message)
+
+
+def check_style_guard(text: str, channel: str, profile: str,
+                      result: CheckResult) -> None:
+    cfg = style_guard_config()
+    if not cfg:
+        return
+    profiles = [str(x).lower() for x in (cfg.get("applies_profiles") or ["core"])]
+    if profile.lower() not in profiles:
+        return
+    plain = _style_strip_quoted(text)
+
+    level = style_guard_level(cfg, "long_dash", channel)
+    if level != "off" and STYLE_LONG_DASH.search(plain):
+        _style_hit(level, result, "LONG_DASH",
+                   "длинное тире (—): замените дефисом, двоеточием или точкой")
+
+    level = style_guard_level(cfg, "not_just_x", channel)
+    if level != "off" and STYLE_NOT_JUST_X.search(plain):
+        _style_hit(level, result, "NOT_JUST_X",
+                   "конструкция «это не просто X, это Y»")
+
+    level = style_guard_level(cfg, "triad", channel)
+    match = STYLE_TRIAD.search(plain)
+    if level != "off" and match:
+        _style_hit(level, result, "TRIAD",
+                   "три прилагательных подряд: " + match.group(0)[:80])
+
+    for rule, code in (("bureaucratic", "BUREAUCRATIC"), ("boosters", "BOOSTER")):
+        level = style_guard_level(cfg, rule, channel)
+        if level == "off":
+            continue
+        for word in ((cfg.get("words") or {}).get(rule) or []):
+            rx = re.compile(r"(?<!\w)" + re.escape(str(word)) + r"(?!\w)",
+                            re.I | re.U)
+            if rx.search(plain):
+                _style_hit(level, result, code, f"«{word}»")
+                break
+
+
 def check_core(text: str, fm: FrontMatter, ch: dict, result: CheckResult) -> dict:
     tail_on = tail_enabled(ch)
     expect = resolve_cta(ch.get("slug", ""), fm, ch)
@@ -1122,6 +1199,7 @@ def check_core(text: str, fm: FrontMatter, ch: dict, result: CheckResult) -> dic
         extra = [u for u in LINK_RE.findall(text) if u != expect["url"]]
         if extra:
             result.error("NA100_LINKS", f"внешние ссылки запрещены, кроме CTA: {extra[:2]}")
+    check_style_guard(text, ch.get("slug") or result.channel, result.profile, result)
     return info
 
 

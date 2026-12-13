@@ -16,6 +16,9 @@
    `morning_cover.php` (`mc_make_cover`). Эти файлы тоже должны быть
    в зеркале, если мы их меняем.
 5. `noon_prepare.php` — дневной Deep Dive; вызывается из `post_cron.php` в 12:00.
+6. `style-guard.json` — источник в `roles/blogger/config/style-guard.json`,
+   копия на хостинге `/0s3/blogger-data/style-guard.json`. После правки —
+   залить по FTP и проверить `sync_check.py`.
 
 ## Инцидент 13.12.2026
 

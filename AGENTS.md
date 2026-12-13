@@ -157,6 +157,7 @@ README — обзор, не нормативный документ. Язык о
 | `docs/layout-verification.md` | Что проверяет `shared/verify_layout.py`, когда запускать и какие ограничения. |
 | Бот «Кросс Автопостинг» | Отдельный репозиторий `DimaNikolaevi4/cross-autoposting` (локально `E:\github\cross-autoposting`): сервисный бот для пользовательских каналов MAX, этапы в его собственном файле roadmap.md (папка docs того репо). Сюда можно заглядывать за наработками, менять — по согласованию. |
 | `roles/blogger/config/channels.json` | Реестр каналов: `slug`, название, описание, `cta_label`/`cta_url` для призыва. Сначала посмотрите сюда. |
+| `roles/blogger/config/style-guard.json` | Единые стилевые запреты (длинное тире, «это не просто X», триады, канцелярит, усилители) с уровнями `error`/`warning` по каналам. Читают `shared/format_core.py` и `roles/blogger/hosting/na100_validator.php`. Списки слов и уровни меняются только здесь. |
 | `roles/blogger/channels/<slug>/style.md` | Стиль канала: тон, темы, оформление, что запрещено. Обязательно прочитайте перед написанием поста. |
 | `roles/blogger/channels/<slug>/cta-phrases.json` | Реестр использованных фраз призыва (CTA) — фразы не должны повторяться. |
 | `roles/blogger/channels/<slug>/posts/` | Все посты канала (черновики и опубликованные). Файл поста = архив поста. |
@@ -355,6 +356,12 @@ draft ──(чек-лист 5а)──> показан человеку в ра
 версия — генерировать её из кода, а не писать руками.
 Промпты ручных браузерных проходов (`qwen-prompt.md`, `alice-prompt.md`,
 `gptoss-news-prompt.md`) — отдельный жанр, кроном не используются.
+
+**Стилевые запреты — только в `roles/blogger/config/style-guard.json`.**
+Не хардкодить списки тире/канцелярита/усилителей в валидаторах: Python
+(`shared/format_core.py`) и PHP (`roles/blogger/hosting/na100_validator.php`)
+читают один конфиг. На хостинге копия лежит в `/0s3/blogger-data/style-guard.json`,
+деплой и сверка — `roles/blogger/hosting/sync_check.py`.
 4. **Вычитка — постфактум:** владелец читает выпуск в канале, правки агент
    синхронизирует в md по разделу 9 (с `edited_at`); фактические ошибки —
    публичным уточнением, не тихой правкой (style.md na100).

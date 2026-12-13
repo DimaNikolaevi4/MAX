@@ -1,0 +1,43 @@
+{
+  "_": "Единые стилевые запреты для текстов постов. Читают shared/format_core.py (Python, посты плана) и roles/blogger/hosting/na100_validator.php (хостинг, автовыпуски). Уровни: error — блокирует/ретрай, warning — только отчёт, off — выключено. Значение канала важнее default.",
+  "version": 1,
+  "applies_profiles": [
+    "core"
+  ],
+  "rules": {
+    "long_dash": {
+      "default": "warning",
+      "ainow": "error",
+      "na100": "error"
+    },
+    "not_just_x": {
+      "default": "warning",
+      "ainow": "error",
+      "na100": "error"
+    },
+    "triad": {
+      "default": "warning"
+    },
+    "bureaucratic": {
+      "default": "warning",
+      "ainow": "error",
+      "na100": "error"
+    },
+    "boosters": {
+      "default": "warning"
+    }
+  },
+  "words": {
+    "bureaucratic": [
+      "является",
+      "осуществляет",
+      "в рамках",
+      "играет роль"
+    ],
+    "boosters": [
+      "ключевой",
+      "важно отметить",
+      "беспрецедентный"
+    ]
+  }
+}

@@ -142,6 +142,53 @@ function na100_lead_subject(string $text, string $title): string
          . implode(', ', array_slice($keys, 0, 3)) . ')';
 }
 
+/** Единый конфиг стилевых запретов (fallback — прежнее поведение). */
+function na100_style_guard(array $cfg): array
+{
+    static $cache = null;
+    if (is_array($cache)) {
+        return $cache;
+    }
+    $path = (string) ($cfg['style_guard_file'] ?? '');
+    $raw = ($path !== '' && is_file($path)) ? @file_get_contents($path) : false;
+    $data = $raw === false ? null : json_decode($raw, true);
+    if (!is_array($data)) {
+        $data = [
+            'version' => 0,
+            'applies_profiles' => ['core'],
+            'rules' => [
+                'long_dash' => ['default' => 'error'],
+                'not_just_x' => ['default' => 'warning'],
+                'triad' => ['default' => 'warning'],
+                'bureaucratic' => ['default' => 'error'],
+                'boosters' => ['default' => 'warning'],
+            ],
+            'words' => [
+                'bureaucratic' => ['является', 'осуществляет', 'в рамках', 'играет роль'],
+                'boosters' => ['ключевой', 'важно отметить', 'беспрецедентный'],
+            ],
+        ];
+    }
+    $cache = $data;
+    return $cache;
+}
+
+function na100_style_level(array $sg, string $rule, string $channel): string
+{
+    $rec = (array) (($sg['rules'] ?? [])[$rule] ?? []);
+    $level = $rec[$channel] ?? ($rec['default'] ?? 'off');
+    return strtolower(trim((string) $level));
+}
+
+function na100_style_hit(string $level, array &$errors, array &$warnings, string $msg): void
+{
+    if ($level === 'error') {
+        $errors[] = $msg;
+    } elseif ($level === 'warning') {
+        $warnings[] = $msg;
+    }
+}
+
 function na100_validate(string $text, array $cfg, array $opts = []): array
 {
     $freeTail = !empty($opts['free_tail']);
@@ -251,21 +298,47 @@ function na100_validate(string $text, array $cfg, array $opts = []): array
             }
         }
 
-        // Длинное тире: только в строке подписки.
-        $withoutSub = preg_replace('/^>.*Подпис.*$/mu', '', $text) ?? $text;
-        if (preg_match('/—/u', $withoutSub)) {
-            $errors[] = 'LONG_DASH: длинное тире в тексте (разрешено только в подписке)';
+        // Стилевые запреты — из единого конфига style-guard.json.
+        $sg = na100_style_guard($cfg);
+        $sgChannel = (string) ($opts['channel'] ?? 'ainow');
+        $sgText = preg_replace('/^>.*$/mu', '', $text) ?? $text;
+        $sgText = preg_replace('/«[^»]{0,300}»/u', '', $sgText) ?? $sgText;
+        $sgText = preg_replace('/"[^"]{0,300}"/u', '', $sgText) ?? $sgText;
+
+        $level = na100_style_level($sg, 'long_dash', $sgChannel);
+        if ($level !== 'off' && preg_match('/—/u', $sgText)) {
+            na100_style_hit($level, $errors, $warnings,
+                'LONG_DASH: длинное тире (—), замените дефисом, двоеточием или точкой');
         }
 
-        // Жёсткий канцелярит — ошибка; усилители — предупреждение (наблюдаем неделю).
-        $hardCliches = ['является', 'осуществляет', 'в рамках', 'играет роль'];
-        foreach ($hardCliches as $w) {
-            $rx = '/(?<![\p{L}])' . preg_quote($w, '/') . '(?![\p{L}])/ui';
-            if (preg_match($rx, $text)) {
-                $errors[] = 'CLICHE: «' . $w . '» — перепиши живым языком';
-                break;
+        $level = na100_style_level($sg, 'not_just_x', $sgChannel);
+        if ($level !== 'off'
+            && preg_match('/это\s+не\s+просто[^.!?\n]{1,140}?,\s*это/ui', $sgText)) {
+            na100_style_hit($level, $errors, $warnings,
+                'NOT_JUST_X: конструкция «это не просто X, это Y»');
+        }
+
+        $level = na100_style_level($sg, 'triad', $sgChannel);
+        if ($level !== 'off'
+            && preg_match('/([\p{L}]+(?:ый|ий|ой|ая|яя|ое|ее|ые|ие)),\s+'
+                . '([\p{L}]+(?:ый|ий|ой|ая|яя|ое|ее|ые|ие))\s+и\s+'
+                . '([\p{L}]+(?:ый|ий|ой|ая|яя|ое|ее|ые|ие))/ui', $sgText)) {
+            na100_style_hit($level, $errors, $warnings,
+                'TRIAD: три прилагательных подряд');
+        }
+
+        $level = na100_style_level($sg, 'bureaucratic', $sgChannel);
+        if ($level !== 'off') {
+            foreach ((array) (($sg['words'] ?? [])['bureaucratic'] ?? []) as $w) {
+                $rx = '/(?<![\p{L}])' . preg_quote((string) $w, '/') . '(?![\p{L}])/ui';
+                if (preg_match($rx, $sgText)) {
+                    na100_style_hit($level, $errors, $warnings,
+                        'BUREAUCRATIC: «' . $w . '» — перепиши живым языком');
+                    break;
+                }
             }
         }
+
         // Дневной разбор: субъект новости должен быть в лиде (только warning).
         $titleIn = trim((string) ($opts['title'] ?? ''));
         if ($titleIn !== '') {
@@ -275,12 +348,15 @@ function na100_validate(string $text, array $cfg, array $opts = []): array
             }
         }
 
-        $softCliches = ['ключевой', 'важно отметить', 'беспрецедентный'];
-        foreach ($softCliches as $w) {
-            $rx = '/(?<![\p{L}])' . preg_quote($w, '/') . '(?![\p{L}])/ui';
-            if (preg_match($rx, $text)) {
-                $warnings[] = 'CLICHE_SOFT: «' . $w . '»';
-                break;
+        $level = na100_style_level($sg, 'boosters', $sgChannel);
+        if ($level !== 'off') {
+            foreach ((array) (($sg['words'] ?? [])['boosters'] ?? []) as $w) {
+                $rx = '/(?<![\p{L}])' . preg_quote((string) $w, '/') . '(?![\p{L}])/ui';
+                if (preg_match($rx, $sgText)) {
+                    na100_style_hit($level, $errors, $warnings,
+                        'BOOSTER: «' . $w . '»');
+                    break;
+                }
             }
         }
         return [$errors, $warnings];

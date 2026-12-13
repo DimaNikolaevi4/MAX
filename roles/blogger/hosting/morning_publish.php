@@ -102,7 +102,7 @@ try {
         throw new RuntimeException('post старше 36 часов, skipped_stale');
     }
     [$errors, $warnings] = na100_validate((string) ($q['text'] ?? ''), $cfg,
-        ['free_tail' => true, 'digest' => ($label === '')]);
+        ['free_tail' => true, 'digest' => ($label === ''), 'channel' => $channel]);
     if ($errors) {
         throw new RuntimeException('валидатор: ' . implode('; ', $errors));
     }

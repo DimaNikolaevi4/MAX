@@ -245,7 +245,8 @@ while ($text !== '') {
     $text = np_fix_headline($text);
     $text = np_fix_air_headline($text);
     [$errors, $warnings] = na100_validate($text, $cfg, [
-        'free_tail' => true, 'min_len' => $minLen, 'max_len' => 3900, 'title' => $title,
+        'free_tail' => true, 'channel' => 'ainow', 'min_len' => $minLen,
+        'max_len' => 3900, 'title' => $title,
     ]);
     if (!$errors) {
         break;

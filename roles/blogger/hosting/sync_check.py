@@ -60,6 +60,24 @@ def main() -> int:
                 problems += 1
         print(f"{state:12s} {name:32s} local={sha(l)} remote={sha(r)}")
 
+    # Стилевой конфиг: источник — roles/blogger/config, копия — blogger-data.
+    guard_local = LOCAL_DIR.parent / "config" / "style-guard.json"
+    if guard_local.exists():
+        buf = io.BytesIO()
+        try:
+            ftp.cwd("/0s3/blogger-data")
+            ftp.retrbinary("RETR style-guard.json", buf.write)
+            remote_guard = buf.getvalue()
+            state = "SAME" if guard_local.read_bytes() == remote_guard else "DIFF"
+            print(f"{state:12s} {'style-guard.json':32s} "
+                  f"local={sha(guard_local.read_bytes())} remote={sha(remote_guard)}")
+            if state == "DIFF":
+                problems += 1
+        except Exception as exc:
+            print(f"GUARD-ERROR  style-guard.json: {exc}")
+            problems += 1
+    local = sorted(p.name for p in LOCAL_DIR.glob("*.php"))
+
     for name in local:
         if name not in remote:
             if name in LOCAL_ONLY:
