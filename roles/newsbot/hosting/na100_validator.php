@@ -102,6 +102,46 @@ function na100_check_links_and_forbidden(string $text, array $cfg, array &$error
     }
 }
 
+/**
+ * Мягкая проверка лида: в первых 200 знаках должен появиться субъект
+ * из заголовка источника. Возвращает текст предупреждения или ''.
+ */
+function na100_lead_subject(string $text, string $title): string
+{
+    $lead = mb_strtolower(mb_substr($text, 0, 200, 'UTF-8'), 'UTF-8');
+    $keys = [];
+    preg_match_all('/([\p{Lu}][\p{L}\-]{2,})/u', $title, $caps);
+    foreach (($caps[1] ?? []) as $w) {
+        $lw = mb_strtolower($w, 'UTF-8');
+        if (mb_strlen($lw, 'UTF-8') < 4) {
+            continue;
+        }
+        $keys[] = $lw;
+        if (count($keys) >= 5) {
+            break;
+        }
+    }
+    if (!$keys) {
+        preg_match_all('/[\p{L}\p{N}][\p{L}\p{N}\-\.]{4,}/u', $title, $m);
+        foreach (($m[0] ?? []) as $w) {
+            $keys[] = mb_strtolower($w, 'UTF-8');
+            if (count($keys) >= 5) {
+                break;
+            }
+        }
+    }
+    foreach ($keys as $k) {
+        if (mb_strpos($lead, $k, 0, 'UTF-8') !== false) {
+            return '';
+        }
+    }
+    if (!$keys) {
+        return '';
+    }
+    return 'LEAD_SUBJECT: в первых 200 знаках нет субъекта из заголовка ('
+         . implode(', ', array_slice($keys, 0, 3)) . ')';
+}
+
 function na100_validate(string $text, array $cfg, array $opts = []): array
 {
     $freeTail = !empty($opts['free_tail']);
@@ -185,7 +225,64 @@ function na100_validate(string $text, array $cfg, array $opts = []): array
     na100_check_links_and_forbidden($text, $cfg, $errors);
 
     if ($freeTail) {
-        // Исключение AGENTS §0.11: CTA и вопрос не проверяются вообще.
+        // Структурные проверки — только для дайджеста (утренний выпуск).
+        // Дневной Deep Dive имеет другую структуру и их не проходит.
+        if (!empty($opts['digest'])) {
+            preg_match_all('/\*\*(.+?)\*\*/u', $text, $bm);
+            $bolds = $bm[1] ?? [];
+            $blocks = array_slice($bolds, 1);          // без заголовка
+            if ($blocks && strpos((string) end($blocks), 'Подпис') !== false) {
+                array_pop($blocks);                     // без строки подписки
+            }
+            if (count($blocks) !== 5) {
+                $errors[] = 'BLOCK_COUNT: подзаголовков ' . count($blocks)
+                          . ', нужно 5 (по одному на сюжет, без объединения)';
+            }
+
+            // Пустая строка под подзаголовком запрещена. После заголовка — обязательна.
+            foreach ($lines as $i => $ln) {
+                if ($i === $firstIdx) {
+                    continue;
+                }
+                if (na100_is_subhead($ln) && isset($lines[$i + 1]) && trim($lines[$i + 1]) === '') {
+                    $errors[] = 'AIR_SUBHEAD: пустая строка под подзаголовком';
+                    break;
+                }
+            }
+        }
+
+        // Длинное тире: только в строке подписки.
+        $withoutSub = preg_replace('/^>.*Подпис.*$/mu', '', $text) ?? $text;
+        if (preg_match('/—/u', $withoutSub)) {
+            $errors[] = 'LONG_DASH: длинное тире в тексте (разрешено только в подписке)';
+        }
+
+        // Жёсткий канцелярит — ошибка; усилители — предупреждение (наблюдаем неделю).
+        $hardCliches = ['является', 'осуществляет', 'в рамках', 'играет роль'];
+        foreach ($hardCliches as $w) {
+            $rx = '/(?<![\p{L}])' . preg_quote($w, '/') . '(?![\p{L}])/ui';
+            if (preg_match($rx, $text)) {
+                $errors[] = 'CLICHE: «' . $w . '» — перепиши живым языком';
+                break;
+            }
+        }
+        // Дневной разбор: субъект новости должен быть в лиде (только warning).
+        $titleIn = trim((string) ($opts['title'] ?? ''));
+        if ($titleIn !== '') {
+            $leadWarn = na100_lead_subject($text, $titleIn);
+            if ($leadWarn !== '') {
+                $warnings[] = $leadWarn;
+            }
+        }
+
+        $softCliches = ['ключевой', 'важно отметить', 'беспрецедентный'];
+        foreach ($softCliches as $w) {
+            $rx = '/(?<![\p{L}])' . preg_quote($w, '/') . '(?![\p{L}])/ui';
+            if (preg_match($rx, $text)) {
+                $warnings[] = 'CLICHE_SOFT: «' . $w . '»';
+                break;
+            }
+        }
         return [$errors, $warnings];
     }
 
@@ -280,7 +377,10 @@ if (PHP_SAPI === 'cli' && isset($argv[1])
     if (preg_match('/\A---\R.*?\R---\R?/us', $raw, $m)) {
         $raw = substr($raw, strlen($m[0]));
     }
-    [$errors, $warnings] = na100_validate($raw, na100_config(), ['free_tail' => $free]);
+    [$errors, $warnings] = na100_validate($raw, na100_config(), [
+        'free_tail' => $free,
+        'digest' => in_array('--digest', $argv, true),
+    ]);
     echo json_encode(['errors' => $errors, 'warnings' => $warnings,
                       'mode' => $free ? 'free' : 'strict',
                       'ok' => count($errors) === 0], JSON_UNESCAPED_UNICODE) . "\n";

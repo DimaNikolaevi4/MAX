@@ -327,7 +327,7 @@ function runChannel(string $slug, array $conf, bool $isDry, string $dataDir): vo
                 if ($slug === 'ainow') {
                     try {
                         require_once __DIR__ . '/tg_mirror_lib.php';
-                        $mirrorReport = tgmPublish((string) $result['mid'], $dataDir, 'fresh');
+                        $mirrorReport = tgmPublish((string) $result['mid'], $dataDir, 'plan', $media[0] ?? null);
                         logLine("$tag tg-mirror: " . implode(' | ', $mirrorReport));
                     } catch (Throwable $e) {
                         logLine("$tag WARN tg-mirror: " . $e->getMessage());

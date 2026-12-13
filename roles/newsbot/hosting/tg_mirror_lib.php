@@ -24,7 +24,8 @@ const TGM_CHAT_ID = '@Neuro_Animation_Studio';
 const TGM_TG_URL = 'https://t.me/Neuro_Animation_Studio';
 const TGM_MAX_URL = 'https://max.ru/channel_ainow';
 const TGM_RELAY_URL = 'https://0s3.ru/tg-relay/tg-relay.php';
-const TGM_BODY_MAX = 1000;
+const TGM_BODY_MAX = 4000;      // лимит sendMessage в Telegram — 4096
+const TGM_MEDIA_ENABLED = false; // caption к фото режет текст до 1024: зеркало — только текст
 
 /** Путь к состоянию зеркала. */
 function tgmStatePath(array $cfg): string
@@ -261,7 +262,8 @@ function tgmSend(string $html, ?string $imagePath, string $dataDir, array &$repo
  * Основная точка входа: опубликовать одно сообщение ainow как зеркало.
  * \$kind = fresh (событие) | backfill (старый пост по одному в день).
  */
-function tgmPublish(string $sourceMid, string $dataDir, string $kind = 'fresh'): array
+function tgmPublish(string $sourceMid, string $dataDir, string $kind = 'fresh',
+                    ?string $localImage = null): array
 {
     $cfg = na100_config();
     $lockPath = $cfg['queue_dir'] . '/telegram-mirror.lock';
@@ -294,7 +296,7 @@ function tgmPublish(string $sourceMid, string $dataDir, string $kind = 'fresh'):
             return $report;
         }
 
-        // Механическая обработка (без ИИ-агента): текст как есть; медиа не включаем.
+        // Механическая обработка (без ИИ-агента): текст как есть.
         $body = tgmNormalize($src['text']);
         $report[] = 'ADAPT=SKIPPED-MODE';
         // В тексте не должно быть посторонних ссылок (они уходят в кнопки).
@@ -309,9 +311,42 @@ function tgmPublish(string $sourceMid, string $dataDir, string $kind = 'fresh'):
         $html = tgmHtml($body);
         $report[] = 'BODY_LEN=' . mb_strlen($body, 'UTF-8');
 
-        // Медиа не включаем: текстовый пост без обложки (лимит по длине).
+        // Медиа: сначала локальная обложка (надёжно), затем CDN MAX, иначе текст.
+        // По умолчанию выключено: caption к фото ограничен 1024 символами.
         $imagePath = null;
-        $tgMid = tgmSend($html, $imagePath, $dataDir, $report);
+        $isTemp = false;
+        if (!TGM_MEDIA_ENABLED) {
+            $localImage = null;
+        }
+        if ($localImage !== null && is_file($localImage)) {
+            $ext = strtolower(pathinfo($localImage, PATHINFO_EXTENSION));
+            if (in_array($ext, ['png', 'jpg', 'jpeg', 'webp'], true)) {
+                $imagePath = $localImage;
+                $report[] = 'IMAGE_LOCAL=' . basename($localImage)
+                          . ' BYTES=' . filesize($localImage);
+            }
+        }
+        if (TGM_MEDIA_ENABLED && $imagePath === null && $src['image'] !== '') {
+            $tmp = $cfg['queue_dir'] . '/tg-mirror-' . getmypid() . '.img';
+            if (tgmDownloadImage($src['image'], $tmp, $report)) {
+                $imagePath = $tmp;
+                $isTemp = true;
+                $report[] = 'IMAGE_SRC=cdn';
+            }
+        }
+        try {
+            $tgMid = tgmSend($html, $imagePath, $dataDir, $report);
+        } catch (Throwable $e) {
+            if ($imagePath === null) {
+                throw $e;
+            }
+            // Фото не ушло (размер/лимит релея/Telegram) — отправляем текст.
+            $report[] = 'PHOTO_FAIL=' . mb_substr($e->getMessage(), 0, 160) . ' RETRY_TEXT';
+            $tgMid = tgmSend($html, null, $dataDir, $report);
+        }
+        if ($isTemp && is_file($imagePath)) {
+            @unlink($imagePath);
+        }
         $state['mirrors'][$sourceMid] = [
             'tg_mid' => $tgMid,
             'at' => date('c'),

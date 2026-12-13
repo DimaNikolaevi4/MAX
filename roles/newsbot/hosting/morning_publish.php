@@ -101,13 +101,17 @@ try {
         mp_atomic($queueFile, json_encode($q, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
         throw new RuntimeException('post старше 36 часов, skipped_stale');
     }
-    [$errors, $warnings] = na100_validate((string) ($q['text'] ?? ''), $cfg, ['free_tail' => true]);
+    [$errors, $warnings] = na100_validate((string) ($q['text'] ?? ''), $cfg,
+        ['free_tail' => true, 'digest' => ($label === '')]);
     if ($errors) {
         throw new RuntimeException('валидатор: ' . implode('; ', $errors));
     }
     $cover = $cfg['media_dir'] . '/' . $today . '/' . (string) ($q['cover_file'] ?? '');
     if (!is_file($cover)) {
         throw new RuntimeException('нет обложки ' . $cover);
+    }
+    if ($warnings) {
+        $report[] = 'WARN=' . implode('; ', $warnings);
     }
     $hash = (string) ($q['content_hash'] ?? '');
     $report[] = 'POST_ID=' . $postId;
@@ -179,11 +183,13 @@ try {
         $report[] = 'MID=' . $mid;
         $report[] = 'PUBLISHED=YES';
         mp_publish_log('OK: ' . implode(' | ', $report));
-        // Зеркало утреннего выпуска в Telegram (fresh), только для канала ainow.
+        // Зеркало выпуска в Telegram, только для ainow.
+        // kind: fresh для утреннего слота, имя метки (noon) для дневного Deep Dive.
         if ($channel === 'ainow') {
             try {
                 require_once __DIR__ . '/tg_mirror_lib.php';
-                $mirrorReport = tgmPublish($mid, $cfg['data_dir'], 'fresh');
+                $mirrorKind = $label === '' ? 'fresh' : $label;
+                $mirrorReport = tgmPublish($mid, $cfg['data_dir'], $mirrorKind, $cover);
                 mp_publish_log('TG_MIRROR: ' . implode(' | ', $mirrorReport));
             } catch (Throwable $e) {
                 mp_publish_log('WARN tg-mirror: ' . $e->getMessage());
