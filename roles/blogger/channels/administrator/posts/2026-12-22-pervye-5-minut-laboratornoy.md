@@ -5,7 +5,7 @@ format: markdown
 notify: true
 format_core: 1
 video: https://maxvd236.okcdn.ru/?expires=1797164980809&srcIp=10.131.192.223&pr=95&srcAg=UNKNOWN&ms=130.49.229.66&type=3&sig=FA0mdCFtlcg&ct=0&urls=130.49.232.41&clientType=51&id=20332953799307&scl=1
-video_file: local/images/administrator/2026-12-23-pervye-5-minut-laboratornoy.mp4
+video_file: local/images/administrator/2026-12-22-pervye-5-minut-laboratornoy.mp4
 ---
 
 **Что проверяю в первые 5 минут лабораторной**

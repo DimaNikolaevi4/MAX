@@ -5,7 +5,7 @@ format: markdown
 notify: true
 format_core: 1
 video: https://maxvd632.okcdn.ru/?expires=1797165026320&srcIp=10.202.246.60&pr=95&srcAg=UNKNOWN&ms=130.49.232.18&type=3&sig=x9n0o4O3Bpk&ct=0&urls=130.49.230.69&clientType=51&id=21580834146939&scl=1
-video_file: local/images/administrator/2027-01-24-nastavnichestvo-pedagog-pedagog.mp4
+video_file: local/images/administrator/2027-01-26-nastavnichestvo-pedagog-pedagog.mp4
 ---
 
 **Что коллеги забирают с мастер-класса «педагог — педагог»**
