@@ -9,6 +9,7 @@
     --core    принудительно проверить по правилам CORE (даже без format_core: 1);
     --check   только проверка (режим по умолчанию, флаг совместимости);
     --no-spellcheck  пропустить обращение к LanguageTool;
+    --allow-published  не считать status: published ошибкой (аудит архива);
     --report  путь отчёта (по умолчанию local/format-core-check-<slug>.txt).
 
 Новый пост ядра создаётся с полем ``format_core: 1`` во front matter.
@@ -32,6 +33,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--core", action="store_true", help="проверить как CORE принудительно")
     ap.add_argument("--check", action="store_true", help="только проверка (по умолчанию)")
     ap.add_argument("--no-spellcheck", action="store_true")
+    ap.add_argument("--allow-published", action="store_true",
+                    help="не считать status: published ошибкой (аудит архива)")
     ap.add_argument("--report", type=Path, default=None)
     args = ap.parse_args(argv)
 
@@ -40,6 +43,7 @@ def main(argv: list[str] | None = None) -> int:
         channel=args.channel or None,
         force_core=args.core,
         check_spellcheck=not args.no_spellcheck,
+        allow_published=args.allow_published,
     )
     report = args.report or REPO / "local" / f"format-core-check-{result.channel}.txt"
     report = report if report.is_absolute() else REPO / report

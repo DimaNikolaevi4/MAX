@@ -1,4 +1,17 @@
-Промышленная автоматизация: от схемы к рабочему решению
+---
+channel: administrator
+status: published
+format: markdown
+notify: true
+format_core: 1
+published_at: 2026-07-31T14:49:44+03:00
+message_id: mid.ffffba0776009aa3019fb802453f0bf7
+channel_id: -76933769422173
+url: https://max.ru/channel_administrator/AZ-4AkU_C_c
+image: https://i.oneme.ru/i?r=B0xHQN0Qr3SEKX3_pN2gOk2Dzgg2iFQpzwpg6mKnBGnrghxnaoBEGujdfkCAhFszdr5R-dY5aRmWRyBpleXCZ9c6-YJUOuQ7d34PQt8
+---
+
+**Промышленная автоматизация: от схемы к рабочему решению**
 
 В преподавании промышленной автоматизации типичная ошибка состоит в том, что студент запоминает отдельные элементы схемы, но не видит систему целиком. Датчик, контроллер, исполнительный механизм и интерфейс оператора изучаются раздельно, хотя на практике они работают как единая цепь.
 

@@ -1,0 +1,44 @@
+{
+ "habr_ai": {
+  "ok": 1,
+  "fail": 0,
+  "last_ok": 1797061608.043166,
+  "last_items": 40
+ },
+ "habr_news": {
+  "ok": 1,
+  "fail": 0,
+  "last_ok": 1797061608.761825,
+  "last_items": 40
+ },
+ "habr_best": {
+  "ok": 1,
+  "fail": 0,
+  "last_ok": 1797061609.8256996,
+  "last_items": 40
+ },
+ "vc_all": {
+  "ok": 1,
+  "fail": 0,
+  "last_ok": 1797061611.3786721,
+  "last_items": 12
+ },
+ "opennet": {
+  "ok": 1,
+  "fail": 0,
+  "last_ok": 1797061611.8580825,
+  "last_items": 40
+ },
+ "opennet_sw": {
+  "ok": 1,
+  "fail": 0,
+  "last_ok": 1797061612.3232794,
+  "last_items": 15
+ },
+ "lenta": {
+  "ok": 1,
+  "fail": 0,
+  "last_ok": 1797061612.7968292,
+  "last_items": 200
+ }
+}

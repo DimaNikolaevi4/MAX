@@ -1,73 +1,23 @@
 {
   "tasks": [
     {
-      "id": "max-2026-11-02-vtoraya-chast-chto-dalshe",
-      "title": "[Избранное | AI Практик] 🎬 Вторая часть «Полудницы»: что уже готово",
-      "when": "2026-11-11",
+      "id": "max-2027-01-05-razbor-neispravnosti-algoritm",
+      "title": "[Дмитрий Бардаков | Преподаватель и наставник] Разбор неисправности: алгоритм студента у стенда",
+      "when": "2027-01-05",
       "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/tg_neuro/posts/2026-11-02-vtoraya-chast-chto-dalshe.md",
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Дмитрий Бардаков | Преподаватель и наставник»",
+      "link": "roles/blogger/channels/administrator/posts/2027-01-05-razbor-neispravnosti-algoritm.md",
       "source": "auto"
     },
     {
-      "id": "max-2026-11-03-otvety-na-voprosy",
-      "title": "[Избранное | AI Практик] 💬 Отвечаю на вопросы из комментариев",
-      "when": "2026-11-11",
+      "id": "max-2027-01-24-nastavnichestvo-pedagog-pedagog",
+      "title": "[Дмитрий Бардаков | Преподаватель и наставник] Что коллеги забирают с мастер-класса «педагог — педагог»",
+      "when": "2027-01-24",
       "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/tg_neuro/posts/2026-11-03-otvety-na-voprosy.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-10-zveri-i-ulybki",
-      "title": "[Избранное | AI Практик] 🧡 Пока здесь тишина — есть «Забавное»",
-      "when": "2026-11-11",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/tg_neuro/posts/2026-11-10-zveri-i-ulybki.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-11-bot-publikuet-peredyshka",
-      "title": "[AI] Бот публикует — вы выдыхаете: где здесь передышка",
-      "when": "2026-11-11",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-11-11-bot-publikuet-peredyshka.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-11-pyaterka-tehnologij",
-      "title": "[Новости технологий ИИ, нейросетей и инноваций] Видеокарты подорожают, ИИ — в ядерной повестке: итоги дня",
-      "when": "2026-11-11",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/na100/posts/2026-11-11-pyaterka-tehnologij.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-11-random-AaDuHkKvTRk",
-      "title": "[Забавное] Тревожный сон",
-      "when": "2026-11-11",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/zabava/posts/2026-11-11-random-AaDuHkKvTRk.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-11-test-zastavka-2-paper-video",
-      "title": "[Новости технологий ИИ, нейросетей и инноваций] Скандал в Nvidia, IPO за $1,4 трлн и санкции: итоги дня",
-      "when": "2026-11-11",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/na100/posts/2026-11-11-test-zastavka-2-paper-video.md",
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Дмитрий Бардаков | Преподаватель и наставник»",
+      "link": "roles/blogger/channels/administrator/posts/2027-01-24-nastavnichestvo-pedagog-pedagog.md",
       "source": "auto"
     },
     {
@@ -1385,8 +1335,8 @@
       "title": "[AI] Подключаем Gemini: шлюз, который обошёл гео-блок 🌉",
       "when": "2026-12-12",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
+      "status": "done",
+      "why": "",
       "link": "roles/blogger/channels/ainow/posts/2026-12-12-gemini-cherez-cloudflare-ai-gateway.md",
       "source": "auto"
     },
@@ -1398,6 +1348,16 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
       "link": "roles/blogger/channels/zabava/posts/2026-12-12-random-AaEqb50WdgU.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-12-samoprezentaciya",
+      "title": "[Дмитрий Бардаков | Преподаватель и наставник] Знание — это сила. Но меняет мир его применение",
+      "when": "2026-12-12",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/administrator/posts/2026-12-12-samoprezentaciya.md",
       "source": "auto"
     },
     {
@@ -1548,6 +1508,16 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
       "link": "roles/blogger/channels/catden/posts/2026-12-23-021-dohod-na-burmancah-img1.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-23-pervye-5-minut-laboratornoy",
+      "title": "[Дмитрий Бардаков | Преподаватель и наставник] Что проверяю в первые 5 минут лабораторной",
+      "when": "2026-12-23",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Дмитрий Бардаков | Преподаватель и наставник»",
+      "link": "roles/blogger/channels/administrator/posts/2026-12-23-pervye-5-minut-laboratornoy.md",
       "source": "auto"
     },
     {

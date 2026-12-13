@@ -79,6 +79,7 @@
         "konkursy-nastavnichestvo"
       ],
       "format_profile": "core",
+      "tail_enabled": false,
       "max_images": 12,
       "interlink": {
         "min": 0,
@@ -93,7 +94,13 @@
       "reactions_min_gap": 0,
       "publish_window": null,
       "buffer_days": 0,
-      "buffer_check_weekday": null
+      "buffer_check_weekday": null,
+      "forbidden_words": [
+        {
+          "pattern": "колледж",
+          "hint": "учреждение называется техникумом — используйте «техникум» (правило владельца 12.12.2026)"
+        }
+      ]
     },
     {
       "slug": "tg_neuro",

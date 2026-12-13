@@ -1,6 +1,6 @@
 ---
 channel: ainow
-status: approved
+status: published
 format: markdown
 notify: true
 format_core: 1
@@ -9,11 +9,17 @@ publish_time: 19:30
 topic: Gemini через Cloudflare AI Gateway из России — рабочий маршрут, логи и лимиты
 image_file: 2026-12-12-1930-cover.png
 media_note: "12.12.2026: изображение предоставлено владельцем (Загрузки/36212f44b7b0a188825a04729d5bb655.png), уменьшено до 1280x551 (соотношение 2,323 ≥1,50), сохранено PNG; на хостинге covers/ainow/2026-12-12-1930-cover.png."
+cta_target: self
+published_at: 2026-12-12T21:25:28+03:00
+message_id: mid.ffffba0066fb9aa301a26b80ba1620fe
+channel_id: -76964086179165
+url: https://max.ru/channel_ainow/AaJrgLoWIP4
+image: https://i.oneme.ru/i?r=B0xHQN0Qr3SEKX3_pN0TWCSC1802pkm2srmFS0SHjneKeYMWjVyDsp3v-3KC2cY73y85szw8LQmtQ-87RegnrNJxZ9r0gIWOlYsR77s
 ---
 
 **Подключаем Gemini: шлюз, который обошёл гео-блок 🌉**
 
-В прошлом посте обещали: пропустим ключ Gemini через Cloudflare — заработает ли из России. Проверили. Работает.
+В [прошлом посте](https://max.ru/channel_ainow/AaJrFxZcGP4) обещали: пропустим ключ Gemini через Cloudflare — заработает ли из России. Проверили. Работает.
 
 Маршрут 🗺️
 

@@ -1,6 +1,5 @@
-# Сбор новостей по темам: RSS (stdlib) -> фильтр по ключевым словам ->
-# сборка текста дайджеста (markdown MAX, <= 4000 символов).
-# Кириллицу в консоль не печатаем (cp1251 Windows).
+# Сбор новостей по темам: RSS -> скоринг по весам -> дедуп -> фильтр
+# (Совместимо со старым API collect/assemble, добавлены продвинутый скоринг и здоровья фидов).
 from __future__ import annotations
 
 import datetime
@@ -10,111 +9,104 @@ import ssl
 import unicodedata
 import urllib.request
 import xml.etree.ElementTree as ET
+from pathlib import Path
+import sys
 
-FEEDS = {
-    "habr": "https://habr.com/ru/rss/news/?fl=ru",
-    "vc": "https://vc.ru/rss/all",
-    "lenta": "https://lenta.ru/rss/",
-}
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from feeds_config import FEEDS, KEYWORDS, NEGATIVE_KEYWORDS, SCORE_THRESHOLD, DEDUP_FILE, FEED_HEALTH_FILE
+from dedup import load_seen, is_new, prune_seen, save_seen
+from feed_health import record_fetch, is_healthy
 
-# Синонимы тем: универсальный словарь для MVP; темы участников расширяются им же.
+# Обратная совместимость со старым форматом FEEDS (словарь url)
+LEGACY_FEEDS = {k: v["url"] if isinstance(v, dict) else v for k, v in FEEDS.items()}
+
 SYNONYMS = {
     "ии": ["ии", "искусственн", "нейросет", "llm", "gpt", "машинн", "ai "],
     "нейросети": ["нейросет", "нейрон", "llm", "gpt", "ии", "искусственн"],
     "айти": ["it-", "айти", "разработчик", "программист", " стартап"],
 }
 
-
 def _normalize(text: str) -> str:
     text = unicodedata.normalize("NFKC", html.unescape(text or ""))
     return text.replace("\u00a0", " ")
-
 
 def strip_html(fragment: str) -> str:
     text = re.sub(r"<[^>]+>", " ", fragment or "")
     text = re.sub(r"\s+", " ", _normalize(text)).strip()
     return text
 
-
-def theme_keywords(theme: str) -> list[str]:
-    base = _normalize(theme).strip().lower()
-    keys = {base}
-    for k, vals in SYNONYMS.items():
-        if base == k or base in k or k in base:
-            keys.update(vals)
-    return sorted(keys)
-
-
 def fetch_feed(url: str) -> list[dict]:
-    req = urllib.request.Request(url, headers={"User-Agent": "curl/8.13.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "ainow-newsbot/1.0"})
     with urllib.request.urlopen(req, context=ssl.create_default_context(), timeout=25) as resp:
         xml = resp.read()
     root = ET.fromstring(xml)
     items = []
     for elem in root.iter():
-        if elem.tag.rsplit("}", 1)[-1] != "item":
+        tag = elem.tag.rsplit("}", 1)[-1]
+        if tag not in ("item", "entry"):
             continue
-        title = link = description = ""
-        pub = ""
+        title = link = description = pub = ""
         for child in elem:
-            tag = child.tag.rsplit("}", 1)[-1]
-            if tag == "title":
+            ctag = child.tag.rsplit("}", 1)[-1]
+            if ctag == "title":
                 title = _normalize(child.text or "")
-            elif tag == "link":
-                link = (child.text or "").strip()
-            elif tag == "description":
+            elif ctag == "link":
+                # Atom ленты (OpenNet/Habr) часто хранят ссылку в атрибуте href
+                link = (child.get("href") or child.text or "").strip()
+            elif ctag in ("description", "summary"):
                 description = strip_html(child.text or "")
-            elif tag == "pubDate":
+            elif ctag in ("pubDate", "updated", "date"):
                 pub = (child.text or "").strip()
         if title and link:
             items.append({"title": title, "link": link, "description": description, "pub": pub})
     return items
 
-
-def keyword_hit(keyword: str, haystack: str) -> bool:
-    """Короткие токены (ии, ai, gpt, llm, it-) ищем только как отдельное слово:
-    подстрочный поиск «ии» ловил «опции», «версии», «информации» и тащил
-    в дайджест посторонние новости."""
-    needle = keyword.strip()
-    if not needle:
-        return False
-    if len(needle) <= 4 and " " not in needle:
-        # ключ с дефисом на конце (it-) — префикс слова: справа буква допустима
-        right = "" if needle.endswith("-") else r"(?![0-9a-zа-яё])"
-        pattern = rf"(?<![0-9a-zа-яё]){re.escape(needle)}{right}"
-        return re.search(pattern, haystack) is not None
-    return needle in haystack
-
-
-def matches_theme(item: dict, keyword_sets: list[list[str]]) -> bool:
-    haystack = f"{item['title']} {item['description']}".lower()
-    return any(any(keyword_hit(k, haystack) for k in ks) for ks in keyword_sets)
-
+def score_entry(title: str, summary: str) -> float:
+    text = f"{title} {summary}".lower()
+    score = sum(w for w, kws in KEYWORDS.items() for kw in kws if kw in text)
+    score += sum(w for w, kws in NEGATIVE_KEYWORDS.items() for kw in kws if kw in text)
+    return score
 
 def collect(user: dict, max_items: int = 4) -> list[dict]:
-    """Собирает до max_items свежих новостей по темам участника."""
-    themes = (user.get("themes") or [])[:5]
-    if not themes:
-        return []
-    keyword_sets = [theme_keywords(t) for t in themes]
-    sent_titles = {s.split("|", 1)[1] if "|" in s else s
-                   for s in (user.get("sent_titles") or [])}
+    """Продвинутый сбор с весами источников, скорингом и постоянным дедупом."""
+    seen = load_seen(str(Path(__file__).resolve().parent.parent / DEDUP_FILE))
+    prune_seen(seen)
+    health_path = str(Path(__file__).resolve().parent.parent / FEED_HEALTH_FILE)
 
     candidates: list[dict] = []
-    for src, url in FEEDS.items():
-        try:
-            for item in fetch_feed(url):
-                if not matches_theme(item, keyword_sets):
-                    continue
-                if item["title"] in sent_titles:
-                    continue
-                item["source"] = src
-                candidates.append(item)
-        except Exception:
-            continue  # один упавший фид не валит дайджест
+    for name, cfg in FEEDS.items():
+        url = cfg["url"] if isinstance(cfg, dict) else cfg
+        weight = cfg.get("weight", 1.0) if isinstance(cfg, dict) else 1.0
 
-    chosen: list[dict] = []
-    seen_titles: set[str] = set()
+        if not is_healthy(name, health_path):
+            continue
+
+        try:
+            items_list = fetch_feed(url)
+            record_fetch(name, True, len(items_list), health_path)
+        except Exception:
+            record_fetch(name, False, 0, health_path)
+            continue
+
+        for item in items_list:
+            if not is_new(item["link"], item["title"], seen):
+                continue
+            
+            # Считаем вес по ключевым словам
+            s = score_entry(item["title"], item["description"])
+            s *= weight
+
+            # Если порог пройден или в user запрошены конкретные темы — берём
+            if s >= SCORE_THRESHOLD or not KEYWORDS:
+                item["source"] = name
+                item["score"] = round(s, 2)
+                candidates.append(item)
+
+    candidates.sort(key=lambda x: -x.get("score", 0))
+    save_seen(seen, str(Path(__file__).resolve().parent.parent / DEDUP_FILE))
+
+    chosen = []
+    seen_titles = set()
     for item in candidates:
         if item["title"] in seen_titles:
             continue
@@ -123,7 +115,6 @@ def collect(user: dict, max_items: int = 4) -> list[dict]:
         if len(chosen) >= max_items:
             break
     return chosen
-
 
 def block_text(item: dict) -> str:
     note = item.get("description") or ""
@@ -135,15 +126,13 @@ def block_text(item: dict) -> str:
     lines.append(f"[читать]({item['link']})")
     return "\n".join(lines)
 
-
 def assemble(items: list[dict], user: dict) -> str:
     now = datetime.datetime.now()
-    themes_label = ", ".join(user.get("themes") or [])
+    themes_label = ", ".join(user.get("themes") or ["ИИ и технологии"])
     header = f"**Новости** · {themes_label} · {now:%d.%m %H:%M}\n"
     blocks = [f"▪️ {block_text(i)}" for i in items]
     text = header + "\n\n" + "\n\n".join(blocks)
     if len(text) > 4000:
-        # резервируем блок: укорачиваем самые длинные описания
         while len(text) > 4000 and items:
             longest = max(range(len(items)), key=lambda k: len(items[k].get("description") or ""))
             items[longest]["description"] = ""

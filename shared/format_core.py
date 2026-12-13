@@ -15,6 +15,10 @@
              наличие CTA, пропорции одиночного медиа, запрещённые организации,
              орфография). Старые посты без финального вопроса проходят.
 
+Каналы с ``tail_enabled: false`` в channels.json живут без хвоста
+(CTA, реакция, финальный вопрос): эти проверки пропускаются, ``cta_target``
+не пишется. Сейчас так настроен ``administrator``.
+
 Профили:
     core     — ainow, na100, catden, administrator;
     zabava   — канонический короткий формат style.md;
@@ -346,6 +350,15 @@ def cta_for_target(channel: str, target: str, fm: FrontMatter | None = None,
     return label, url
 
 
+def tail_enabled(ch: dict) -> bool:
+    """Включён ли хвост поста (CTA, реакция, финальный вопрос).
+
+    Каналы с ``tail_enabled: false`` в channels.json живут без хвоста:
+    проверки CTA/реакции/вопроса и запись ``cta_target`` для них отключены.
+    """
+    return bool(ch.get("tail_enabled", True))
+
+
 def resolve_cta(channel: str, fm: FrontMatter | dict | None = None,
                 ch: dict | None = None, history: dict | None = None) -> dict:
     """Полное решение по CTA: адресат, метка, URL, предупреждение."""
@@ -664,6 +677,20 @@ def measure_media(path: str | Path) -> tuple[int, int, float] | None:
                 return w, h, w / h
     except Exception:  # noqa: BLE001
         pass
+    # На Windows системного ffprobe может не быть: берём ffmpeg из imageio-ffmpeg
+    # (он есть в зависимостях проекта) и читаем размеры из его вывода.
+    try:
+        import imageio_ffmpeg  # noqa: WPS433
+        exe = imageio_ffmpeg.get_ffmpeg_exe()
+        proc = subprocess.run([exe, "-i", str(p)], capture_output=True, text=True,
+                              timeout=20, errors="replace")
+        match = re.search(r"Video:.*?(\d{2,5})x(\d{2,5})", proc.stderr or "")
+        if match:
+            w, h = int(match.group(1)), int(match.group(2))
+            if w and h:
+                return w, h, w / h
+    except Exception:  # noqa: BLE001
+        pass
     return None
 
 
@@ -680,6 +707,25 @@ def check_forbidden(text: str, result: CheckResult) -> None:
         assert_no_forbidden_orgs(text)
     except SystemExit as exc:
         result.error("FORBIDDEN_ORG", str(exc))
+    # Запрещённые слова канала: channels.json -> forbidden_words.
+    # Правило владельца 12.12.2026: в administrator не употреблять «колледж».
+    try:
+        ch = channel_config(result.channel)
+    except KeyError:
+        ch = {}
+    for rec in ch.get("forbidden_words") or []:
+        pattern = (rec.get("pattern") if isinstance(rec, dict) else str(rec)).strip()
+        if not pattern:
+            continue
+        rx = re.compile(rf"\b{re.escape(pattern)}\w*", re.I)
+        m = rx.search(text)
+        if not m:
+            continue
+        hint = (rec.get("hint") or "").strip() if isinstance(rec, dict) else ""
+        message = f"запрещённое слово {m.group(0)!r}"
+        if hint:
+            message += f" — {hint}"
+        result.error("FORBIDDEN_WORD", message)
 
 
 def check_spelling(text: str, fm: FrontMatter, channel: str, result: CheckResult) -> None:
@@ -706,11 +752,13 @@ def check_spelling(text: str, fm: FrontMatter, channel: str, result: CheckResult
 
 
 def check_status(fm: FrontMatter, result: CheckResult, *, for_publish: bool,
-                 mode: str) -> None:
+                 mode: str, allow_published: bool = False) -> None:
     status = (fm.get("status") or "").strip().lower()
     if status in ("deleted", "to_delete"):
         result.error("STATUS", f"канал/пост со статусом {status!r} не публикуется")
     elif status == "published":
+        if allow_published and not for_publish:
+            return
         result.error("STATUS", "пост уже опубликован (status: published)")
     elif status == "hold":
         result.error("STATUS", "пост на паузе (hold) — снятие только по команде владельца")
@@ -1039,18 +1087,35 @@ def check_cta_target_field(fm: FrontMatter, ch: dict, result: CheckResult,
                      f"для канала {ch.get('slug')} допустим только cta_target: self")
 
 
+def check_no_tail(text: str, fm: FrontMatter, result: CheckResult) -> None:
+    """Канал без хвоста: CTA-цитата и CTA-поля front matter запрещены."""
+    for line in text.splitlines():
+        if CTA_CORE_RE.match(line.strip()):
+            result.error("CTA_FORBIDDEN", "в этом канале CTA не используется")
+            break
+    for key in ("cta_target", "cta_label", "cta_url"):
+        if fm.get(key):
+            result.error("CTA_TARGET_FIELD",
+                         f"канал без хвоста: поле {key} не используется")
+
+
 def check_core(text: str, fm: FrontMatter, ch: dict, result: CheckResult) -> dict:
+    tail_on = tail_enabled(ch)
     expect = resolve_cta(ch.get("slug", ""), fm, ch)
-    result.cta_target = expect["target"]
+    result.cta_target = expect["target"] if tail_on else None
     check_headline(text, ch, result)
     check_air(text, result)
     check_markup(text, result)
     check_bold(text, ch, result)
-    check_cta_target_field(fm, ch, result, expect)
-    if str(fm.get("tail_mode") or "").strip().lower() in ("free", "creative"):
-        info = check_creative_tail(text, fm, ch, result, expect=expect)
+    if tail_on:
+        check_cta_target_field(fm, ch, result, expect)
+        if str(fm.get("tail_mode") or "").strip().lower() in ("free", "creative"):
+            info = check_creative_tail(text, fm, ch, result, expect=expect)
+        else:
+            info = check_cta_position(text, fm, ch, result, expect=expect)
     else:
-        info = check_cta_position(text, fm, ch, result, expect=expect)
+        info = {}
+        check_no_tail(text, fm, result)
     check_interlinks(text, ch, result, target_url=expect["url"],
                      cta_url=fm.get("cta_url") or "")
     if ch.get("slug") == "na100":
@@ -1405,7 +1470,8 @@ def check_post(path: str | Path | None = None, *, channel: str | None = None,
                force_core: bool = False, for_publish: bool = False,
                check_media: bool = True, check_spellcheck: bool = True,
                resolve_media_path_fn: Callable | None = None,
-               extras: bool = True, post_name: str | None = None) -> CheckResult:
+               extras: bool = True, post_name: str | None = None,
+               allow_published: bool = False) -> CheckResult:
     """Проверяет пост и возвращает CheckResult (никогда не меняет файл)."""
     if text is not None:
         if isinstance(fm, FrontMatter):
@@ -1436,7 +1502,8 @@ def check_post(path: str | Path | None = None, *, channel: str | None = None,
     if post_name:
         result.post = post_name
 
-    check_status(fm_read, result, for_publish=for_publish, mode=mode)
+    check_status(fm_read, result, for_publish=for_publish, mode=mode,
+                 allow_published=allow_published)
     check_length(body, ch, result)
     check_forbidden(body, result)
     if check_spellcheck:
@@ -1447,7 +1514,8 @@ def check_post(path: str | Path | None = None, *, channel: str | None = None,
 
     if mode == "LEGACY" and profile == "core":
         # Старые посты ядра: только критический минимум, без структурных правил.
-        check_legacy_cta(body, ch, result)
+        if tail_enabled(ch):
+            check_legacy_cta(body, ch, result)
         return result
     # zabava и tg_neuro живут по своему канону независимо от поля format_core.
 

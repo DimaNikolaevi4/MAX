@@ -22,7 +22,8 @@
   status: approved           — черновики, hold, published и удалённые не идут
   format_core: 1             — НОВЫЕ посты ядра создаются с этим полем;
                                старые посты без поля живут в legacy-режиме
-  cta_target: self|ainow     — адресат CTA (чередование в cta-history.json)
+  cta_target: self|ainow     — адресат CTA (чередование в cta-history.json);
+                               для каналов с tail_enabled: false не пишется
 Поля, дописываемые после публикации: status: published, published_at,
 message_id, channel_id, url, image.
 
@@ -206,7 +207,8 @@ def main() -> None:
     if not ch:
         raise SystemExit(f"канал {channel!r} не найден в roles/blogger/config/channels.json")
     ensure_publish_allowed(channel, tool="publish_post")
-    if not (ch.get("cta_label") and ch.get("cta_url")):
+    tail_on = format_core.tail_enabled(ch)
+    if tail_on and not (ch.get("cta_label") and ch.get("cta_url")):
         raise SystemExit(f"для {channel!r} нет cta_label/cta_url")
 
     tokens = json.loads((REPO / "local" / "tokens.json").read_text(encoding="utf-8"))
@@ -228,20 +230,25 @@ def main() -> None:
         fail(f"статус {status or 'не задан'!r}: публикация возможна только из approved", channel)
 
     # CTA-адресат: self/ainow, чередование пишется в cta-history.json.
-    if fm.get("cta_target") and fm.get("cta_target") not in ("self", "ainow"):
-        fail(f"cta_target={fm.get('cta_target')!r}, допустимо self или ainow", channel)
-    target, cta_warning = format_core.choose_cta_target(channel, fm, ch)
-    expected_label, cta_url = format_core.cta_for_target(channel, target, fm=None, ch=ch)
-    if fm.get("cta_url") and fm.get("cta_url") != cta_url:
-        fail(f"cta_url во front matter ({fm.get('cta_url')!r}) не соответствует "
-             f"адресату {target!r} ({cta_url!r})", channel)
-    if fm.get("cta_label") and fm.get("cta_label") != expected_label:
-        fail(f"cta_label во front matter ({fm.get('cta_label')!r}) не соответствует "
-             f"адресату {target!r} ({expected_label!r})", channel)
-    cta_label = expected_label
-    if cta_warning:
-        REPORT.append("WARN: " + format_core.CTA_MISSING_WARNING)
-    fm.set("cta_target", target)
+    if tail_on:
+        if fm.get("cta_target") and fm.get("cta_target") not in ("self", "ainow"):
+            fail(f"cta_target={fm.get('cta_target')!r}, допустимо self или ainow", channel)
+        target, cta_warning = format_core.choose_cta_target(channel, fm, ch)
+        expected_label, cta_url = format_core.cta_for_target(channel, target, fm=None, ch=ch)
+        if fm.get("cta_url") and fm.get("cta_url") != cta_url:
+            fail(f"cta_url во front matter ({fm.get('cta_url')!r}) не соответствует "
+                 f"адресату {target!r} ({cta_url!r})", channel)
+        if fm.get("cta_label") and fm.get("cta_label") != expected_label:
+            fail(f"cta_label во front matter ({fm.get('cta_label')!r}) не соответствует "
+                 f"адресату {target!r} ({expected_label!r})", channel)
+        cta_label = expected_label
+        if cta_warning:
+            REPORT.append("WARN: " + format_core.CTA_MISSING_WARNING)
+        fm.set("cta_target", target)
+    else:
+        if fm.get("cta_target") or fm.get("cta_label") or fm.get("cta_url"):
+            fail("канал без хвоста: поля cta_target/cta_label/cta_url не используются", channel)
+        target, cta_label, cta_url = None, "", ""
 
     # --- единый движок формата перед POST ---
     spellcheck = "--no-spellcheck" not in args
@@ -457,14 +464,15 @@ def main() -> None:
         "вложения": len(body.get("attachments") or []) == (
             len(image_files) if image_files else (1 if media_kind else 0)),
         "длина в лимите": len(t2) <= int(ch.get("length_hard", 4000)),
-        "CTA в конце": (f"Подписывайтесь на {cta_label}" in tail
-                        and (cta_url in tail or cta_url in
-                             [x.get("url") for x in markup])),
-        "вопрос последним": (core_mode != "CORE") or "?" in last_line,
         "все ссылки на месте": all(
             u in [x.get("url") for x in markup]
             for u in re.findall(r"\]\((https?://[^)]+)\)", text)),
     }
+    if tail_on:
+        checks["CTA в конце"] = (f"Подписывайтесь на {cta_label}" in tail
+                                 and (cta_url in tail or cta_url in
+                                      [x.get("url") for x in markup]))
+        checks["вопрос последним"] = (core_mode != "CORE") or "?" in last_line
     for k, v in checks.items():
         REPORT.append(f"{'PASS' if v else 'FAIL'}: {k}")
     if not all(checks.values()):
@@ -487,8 +495,9 @@ def main() -> None:
     # media_aspect_exempt, publish_time и любые другие) и их порядок.
     fm_out = {"channel": channel, "status": "published", "format": "markdown",
               "notify": fm.get("notify", "true"), "published_at": now,
-              "message_id": mid, "channel_id": str(chat_id),
-              "cta_target": target}
+              "message_id": mid, "channel_id": str(chat_id)}
+    if tail_on:
+        fm_out["cta_target"] = target
     if url:
         fm_out["url"] = url
     if video_file:
@@ -503,7 +512,8 @@ def main() -> None:
     fm.update(fm_out)
     post_path.write_text(fm.render() + ("\n" if not text.startswith("\n") else "") + text,
                          encoding="utf-8", newline="\n")
-    format_core.record_cta_target(channel, post_path.name, target, cta_url, now)
+    if tail_on:
+        format_core.record_cta_target(channel, post_path.name, target, cta_url, now)
 
     REPORT.append(f"OK: {post_path.name} -> {url or mid}")
     REPORT.append(f"текст {len(t2)} симв., разметка {len(markup)}")
