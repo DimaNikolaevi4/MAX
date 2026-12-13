@@ -6,7 +6,7 @@
 
 `format_profile: telegram`. Режим миграции: аудитория переливается в `ainow`
 (https://max.ru/channel_ainow). Публикация — через релей
-`deploy/tg-relay.php` инструментом `roles/blogger/tools/publish_telegram.py`.
+`roles/blogger/hosting/tg-relay.php` инструментом `roles/blogger/tools/publish_telegram.py`.
 
 ## Медиа и заголовок
 

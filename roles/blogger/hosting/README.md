@@ -30,13 +30,11 @@ ENRICHED/VOLUMES/THIN_DROPPED/BACKFILLED. Вызов несуществующе�
 ## Сверка зеркала
 
 ```bash
-python roles/newsbot/hosting/sync_check.py
+python roles/blogger/hosting/sync_check.py
 ```
 
 Скрипт сверяет sha256 локальных файлов с `/0s3/blogger-cron/`,
 показывает `SAME / DIFF / ONLY-LOCAL / ONLY-HOSTING`.
-`noon_prepare.php` помечен как `DRAFT` и в сверке не считается расхождением.
-
 ## Ручной дозапуск (без SSH)
 
 Штатный путь — кнопка «Запустить скрипт» в планировщике BeGet.
@@ -61,3 +59,43 @@ python roles/newsbot/hosting/sync_check.py
 
 Fallback: если файла нет или генерация не удалась, статус остаётся `draft`
 и в 12:00 выходит обычный пост плана (если он есть).
+
+## Состав
+
+| Файл | Назначение |
+| --- | --- |
+| `morning_prepare.php` | сбор, фильтры, скоринг, перевод, генерация, обложка, очередь `<дата>.json` и `<дата>-noon.json` |
+| `morning_publish.php` | публикация утреннего слота (07:00) и дневного (`--label noon`) |
+| `morning_translate.php` | перевод сюжетов, LLM-цепочка, проверки качества, `mt_image_titles` |
+| `morning_cover.php` | обложка PHP/GD, авто-кегль по `imagettfbbox` |
+| `morning_image.php` | подбор фонового изображения |
+| `morning_telegram_mirror.php` | ручной/служебный проход зеркала |
+| `noon_prepare.php` | дневной Deep Dive (12:00) из `main_story.full_text` |
+| `post_cron.php` | автопилот плана (12:00 / 19:30 / 20:00, administrator), хук noon |
+| `stats_cron.php` | снимки статистики 4 каналов (02:00) |
+| `tg_mirror_lib.php` / `tg_mirror_backfill.php` | зеркало ainow → Telegram (текст, до 4000) |
+| `tg-relay.php` | релей Telegram, живёт на `0s3.ru/tg-relay/` |
+| `na100_config.php` / `na100_validator.php` | конфиг и валидатор (digest/free-режимы) |
+| `bot1_webhook_template.php` | шаблон webhook бота `@se14808890_bot` (эксперимент newsbot) |
+| `sync_check.py` | сверка sha256 с `/0s3/blogger-cron/` |
+
+## Расписание (МСК)
+
+| Время | Задача |
+| --- | --- |
+| 02:00 | `stats_cron.php` |
+| 06:30 | `morning_prepare.php` |
+| 07:00 | `morning_publish.php --channel ainow` |
+| 12:00 | `post_cron.php` (Format 1 + хук дневного Deep Dive) |
+| 19:30 | `post_cron.php` (посты плана ainow, zabava) |
+| 20:00 | `post_cron.php` (catden) |
+| вт/чт 09:00 | `post_cron.php` (administrator) |
+
+Таблица времён — `docs/scheduled-tasks.md`.
+
+## История
+
+До 13.12.2026 копии боевых скриптов лежали в каталоге deploy. Каталог удалён:
+он был заморожен на 04.12 и содержал устаревшую логику (включая
+`mp_noon_prompt()`), что создавало риск откатить боевой конвейер.
+Актуальное и единственное зеркало — этот каталог.

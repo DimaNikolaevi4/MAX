@@ -51,9 +51,9 @@ MAX/
 ├── roles/blogger/
 │   ├── channels/<slug>/       # style.md, cta-phrases.json, posts/, digests/
 │   ├── config/channels.json   # реестр каналов и параметры формата
+│   ├── hosting/               # боевые PHP-скрипты хостинга (зеркало, sync_check.py)
 │   └── tools/                 # 31 инструмент — см. ниже
 ├── shared/                    # format_core.py, paths.py, post_guard.py, verify_layout.py
-├── deploy/                    # рабочие копии post_cron.php / stats_cron.php / tg-relay.php
 ├── tests/                     # test_format_core.py (29 тестов единого движка)
 ├── local/                     # токены, CA, логи, медиа, временные отчёты (gitignored)
 └── archive/                   # устаревшие скрипты
@@ -130,9 +130,12 @@ API MAX не умеет отложенную отправку — расписа
 хостинг-автопост, личные правки владельца и действия агента по его прямой
 просьбе. Старые и уже подготовленные посты под новый канон не переделываются.
 
-Рабочие копии хостинг-скриптов лежат в `deploy/` (подробности — `deploy/README.md`):
-`post_cron.php`, `stats_cron.php`, `tg-relay.php`. Правила формата в PHP-кроне —
-подмножество `shared/format_core.py`; при расхождении главнее `AGENTS.md §0`.
+Рабочие копии хостинг-скриптов лежат в `roles/blogger/hosting/`
+(подробности — `roles/blogger/hosting/README.md`): `post_cron.php`,
+`stats_cron.php`, `morning_prepare.php`, `morning_publish.php`, `tg-relay.php`
+и остальные. Сверка с хостингом — `python roles/blogger/hosting/sync_check.py`.
+Правила формата в PHP-кроне — подмножество `shared/format_core.py`;
+при расхождении главнее `AGENTS.md §0`.
 
 ## Статистика и проверки
 

@@ -55,8 +55,8 @@
 
 ## Хостинг-скрипты
 
-Рабочие копии лежат в `deploy/`: `post_cron.php`, `stats_cron.php`,
-`tg-relay.php` (подробности — `deploy/README.md`). Скрипты читают посты из
+Рабочие копии лежат в `roles/blogger/hosting/`: `post_cron.php`, `stats_cron.php`,
+`tg-relay.php` (подробности — `roles/blogger/hosting/README.md`). Скрипты читают посты из
 `main`, состояние — из `/0s3/blogger-data/state/`, токены — с хостинга вне
 webroot. Web-обёртка `post_web.php?s=<secret>` работает в DRY без `go=1`;
 реальный запуск — `go=1` либо вызов из cron.

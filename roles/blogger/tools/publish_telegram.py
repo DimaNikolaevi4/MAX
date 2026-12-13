@@ -5,7 +5,7 @@
   python roles/blogger/tools/publish_telegram.py [--channel <slug>] <post.md>
 
 Отличия от MAX (roles/blogger/tools/publish_post.py):
-- транспорт: POST на релей (deploy/tg-relay.php) на хостинге пользователя,
+- транспорт: POST на релей (roles/blogger/hosting/tg-relay.php) на хостинге пользователя,
   т.к. api.telegram.org из локальной среды недоступен (блокировка провайдера);
 - разметка: markdown конвертируется в HTML (**жирный**, [текст](ссылка));
 - под каждым постом — inline-кнопка (button_url из front matter или

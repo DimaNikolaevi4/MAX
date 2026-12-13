@@ -10,7 +10,7 @@
 > (GitHub Actions как бесплатный cron; хостинг с Webhook). Все ключевые
 > утверждения сверены с официальной документацией dev.max.ru (ссылки внизу).
 > Решение владельца: реализовывать **Webhook на 0s3.ru** — через тот же
-> хостинг, где уже работает релей `deploy/tg-relay.php` (Telegram).
+> хостинг, где уже работает релей `roles/blogger/hosting/tg-relay.php` (Telegram).
 
 ## Главное: вебхуки в MAX есть (исправление наших записей)
 
@@ -115,7 +115,7 @@
 
 ## Заметки о 0s3.ru
 
-- Хостинг уже в работе (релей Telegram `deploy/tg-relay.php`); живость:
+- Хостинг уже в работе (релей Telegram `roles/blogger/hosting/tg-relay.php`); живость:
   `curl.exe -s -o NUL -w "%{http_code}" https://0s3.ru/tg-relay/tg-relay.php`.
 - История простоев: 05.11.2026 релей отдавал код 000 (см.
   `docs/archive/closure-2026-11-05.md`, раздел 5в) — для вебхука это риск

@@ -26,7 +26,7 @@ CREDS = pathlib.Path("E:/github/cross-autoposting/local/ftp-creds.json")
 DRAFTS = set()
 
 # Локальные файлы, которых нет и не должно быть на хостинге.
-LOCAL_ONLY = {"bot1_webhook_template.php"}
+LOCAL_ONLY = {"bot1_webhook_template.php", "tg-relay.php"}
 
 
 def sha(data: bytes) -> str:

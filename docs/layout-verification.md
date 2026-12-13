@@ -32,7 +32,7 @@ py shared/verify_layout.py
    `bin/post.php`, `config/channels.json`, `experiments/personal-news` и
    `channels/<slug>` без префикса `roles/blogger/`.
 7. **Ссылки в документации.** Пути в backticks вида `roles/…`, `shared/…`,
-   `docs/…`, `archive/…`, `deploy/…` должны существовать; шаблоны `<slug>`,
+   `docs/…`, `archive/…`, `roles/blogger/hosting/…` должны существовать; шаблоны `<slug>`,
    `*` и `{…}` пропускаются.
 
 ## Когда запускать

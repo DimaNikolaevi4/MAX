@@ -133,7 +133,7 @@ POST — ничто рядом с 30 rps); порог — продуктовая
   `bot1_webhook.log`. Из HTTP недоступны.
 - Автоответы включены (бывший `AUTO_REPLY = True`): приветствие на «Старт»,
   квитанция + копия владельцу на обращения, «отв <id>» работает.
-- Шаблон в git: `roles/newsbot/hosting/bot1_webhook_template.php`
+- Шаблон в git: `roles/blogger/hosting/bot1_webhook_template.php`
   (без секретов); инструменты: `tools/gen_bot1_webhook.py` (генерация),
   `tools/simulate_bot1_webhook.py` (тест цепочки без платформы),
   `tools/subscribe_bot1_webhook.py` (подписка),
@@ -316,7 +316,7 @@ long polling `@se14808890_bot` свободен и с этого дня прин
 - Скрипт восстановлен из копии (sha256 сверен), сломанная версия сохранена
   как `morning_prepare.broken-2026-12-13.php`.
 - Правило: боевые скрипты хостинга меняем только патчем; полная перезапись
-  запрещена. Копии в `roles/newsbot/hosting/` — зеркало, см. `hosting/README.md`.
+  запрещена. Копии в `roles/blogger/hosting/` — зеркало, см. `roles/blogger/hosting/README.md`.
 
 
 ## Инфраструктура
