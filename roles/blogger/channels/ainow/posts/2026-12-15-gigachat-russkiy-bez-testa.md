@@ -8,6 +8,7 @@ tail_mode: free
 publish_time: 19:30
 topic: GigaChat Сбера - русский без теста на русский: шлюз gpt2giga, честные минусы
 image_file: 2026-12-15-1930-cover.png
+media_note: "15.12.2026: изображение предоставлено владельцем (Загрузки Яндекс/c147c53fb34890765fae5e3bc2f8c990.png), уменьшено до 1980x799 (соотношение 2,478 ≥1,50), сохранено PNG; на хостинге covers/ainow/2026-12-15-1930-cover.png."
 cta_target: self
 spell_ignore: "GigaChat, gpt2giga, passthrough, Lightning, Ultra, бандл, пересобирается, перевыпускает, пересборки, физлиц, самописный, самоподписанную, спроси-ответь, супервизор, Минцифры"
 ---
