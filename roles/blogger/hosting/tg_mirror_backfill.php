@@ -5,6 +5,7 @@
  * DRY: php tg_mirror_backfill.php --dry — выбор кандидата без публикации.
  * Ручной выбор: php tg_mirror_backfill.php --mid=mid.xxx — опубликовать конкретный пост.
  * Приоритет: /0s3/blogger-data/na100/backfill-priority.txt — по одному mid в строке.
+ * Пропуски: /0s3/blogger-data/na100/backfill-skip.txt — детерминированные отказы (FORBIDDEN/пусто).
  */
 declare(strict_types=1);
 
@@ -106,33 +107,71 @@ if (is_file($priorityFile)) {
     }
 }
 
-$pick = null;
-$origin = 'PICK';
-if ($forcedMid !== '') {
-    $pick = $byMid[$forcedMid] ?? ['mid' => $forcedMid, 'ts' => 0, 'date' => '?'];
-    $origin = 'FORCED';
-} else {
-    foreach ($priority as $pmid) {
-        if (isset($byMid[$pmid])) {
-            $pick = $byMid[$pmid];
-            $origin = 'PRIORITY';
-            break;
+// Пропущенные посты (детерминированный отказ: запрещённые паттерны, пустой текст).
+// Чтобы очередь не вставала навсегда, такие mid дописываются сюда автоматически.
+$skipFile = $cfg['queue_dir'] . '/backfill-skip.txt';
+$skips = [];
+if (is_file($skipFile)) {
+    foreach (file($skipFile, FILE_IGNORE_NEW_LINES) ?: [] as $line) {
+        $line = trim($line);
+        if ($line !== '' && !str_starts_with($line, '#')) {
+            $skips[$line] = true;
         }
-    }
-    if ($pick === null) {
-        $pick = $candidates[0] ?? null;
     }
 }
 
-if ($pick === null) {
-    echo "SKIP: нет кандидатов для бэкфилла\n";
-    exit(0);
+$pick = null;
+$origin = 'PICK';
+for ($attempt = 1; $attempt <= 5; $attempt++) {
+    $pick = null;
+    $origin = 'PICK';
+    if ($forcedMid !== '') {
+        $pick = $byMid[$forcedMid] ?? ['mid' => $forcedMid, 'ts' => 0, 'date' => '?'];
+        $origin = 'FORCED';
+    } else {
+        foreach ($priority as $pmid) {
+            if (isset($byMid[$pmid]) && !isset($skips[$pmid])) {
+                $pick = $byMid[$pmid];
+                $origin = 'PRIORITY';
+                break;
+            }
+        }
+        if ($pick === null) {
+            foreach ($candidates as $c) {
+                if (!isset($skips[$c['mid']])) {
+                    $pick = $c;
+                    break;
+                }
+            }
+        }
+    }
+
+    if ($pick === null) {
+        echo "SKIP: нет кандидатов для бэкфилла\n";
+        exit(0);
+    }
+    echo $origin . ': ' . $pick['date'] . ' ' . $pick['mid']
+       . ' (всего кандидатов ' . count($candidates) . ', в приоритете ' . count($priority) . ")\n";
+    if ($dry) {
+        echo "DRY OK\n";
+        exit(0);
+    }
+
+    $report = tgmPublish($pick['mid'], $cfg['data_dir'], 'backfill');
+    echo implode("\n", $report) . "\n";
+
+    $retry = false;
+    foreach ($report as $line) {
+        if (str_starts_with($line, 'FAIL FORBIDDEN=') || $line === 'SKIP: пустой текст') {
+            file_put_contents($skipFile, $pick['mid'] . ' # auto ' . date('c') . ' ' . $line . PHP_EOL,
+                              FILE_APPEND | LOCK_EX);
+            $skips[$pick['mid']] = true;
+            $candidates = array_values(array_filter($candidates, static fn($c) => $c['mid'] !== $pick['mid']));
+            unset($byMid[$pick['mid']]);
+            $retry = true;
+        }
+    }
+    if (!$retry || $forcedMid !== '') {
+        break;
+    }
 }
-echo $origin . ': ' . $pick['date'] . ' ' . $pick['mid']
-   . ' (всего кандидатов ' . count($candidates) . ', в приоритете ' . count($priority) . ")\n";
-if ($dry) {
-    echo "DRY OK\n";
-    exit(0);
-}
-$report = tgmPublish($pick['mid'], $cfg['data_dir'], 'backfill');
-echo implode("\n", $report) . "\n";
