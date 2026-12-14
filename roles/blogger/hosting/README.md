@@ -76,7 +76,7 @@ Fallback: если файла нет или генерация не удалас
 | `noon_prepare.php` | дневной Deep Dive (12:00) из `main_story.full_text` |
 | `post_cron.php` | автопилот плана (12:00 / 19:30 / 20:00, administrator), хук noon |
 | `stats_cron.php` | снимки статистики 4 каналов (02:00) |
-| `tg_mirror_lib.php` / `tg_mirror_backfill.php` | зеркало ainow → Telegram (текст, до 4000) |
+| `tg_mirror_lib.php` / `tg_mirror_backfill.php` | зеркало ainow → Telegram (текст, до 4000); fresh — по событию, backfill — 16:00, 1 пост/день |
 | `tg-relay.php` | релей Telegram, живёт на `0s3.ru/tg-relay/` |
 | `na100_config.php` / `na100_validator.php` | конфиг и валидатор (digest/free-режимы) |
 | `bot1_webhook_template.php` | шаблон webhook бота `@se14808890_bot` (эксперимент newsbot) |

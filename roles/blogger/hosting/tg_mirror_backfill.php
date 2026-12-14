@@ -3,6 +3,8 @@
  * tg_mirror_backfill.php — публикация одного старого поста ainow в Telegram.
  * Запуск: cron 16:00 ежедневно (1 пост за запуск).
  * DRY: php tg_mirror_backfill.php --dry — выбор кандидата без публикации.
+ * Ручной выбор: php tg_mirror_backfill.php --mid=mid.xxx — опубликовать конкретный пост.
+ * Приоритет: /0s3/blogger-data/na100/backfill-priority.txt — по одному mid в строке.
  */
 declare(strict_types=1);
 
@@ -12,35 +14,66 @@ require_once __DIR__ . '/tg_mirror_lib.php';
 date_default_timezone_set('Europe/Moscow');
 
 $dry = in_array('--dry', $argv ?? [], true);
+$forcedMid = '';
+foreach (($argv ?? []) as $arg) {
+    if (str_starts_with((string) $arg, '--mid=')) {
+        $forcedMid = trim(substr((string) $arg, 6));
+    }
+}
 $cfg = na100_config();
 $today = date('Y-m-d');
 $token = na100_secret($cfg['token_file']);
-
-// Список сообщений ainow (сначала новые) — берём как источник бэкфилла.
-$req = curl_init('https://platform-api2.max.ru/messages?chat_id=' . $cfg['chat_id'] . '&count=100');
-curl_setopt_array($req, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60,
-                         CURLOPT_HTTPHEADER => ['Authorization: ' . $token, 'User-Agent: curl/8.13.0']]);
 $ca = $cfg['data_dir'] . '/russian_ca_bundle.pem';
-if (is_file($ca)) {
-    curl_setopt($req, CURLOPT_CAINFO, $ca);
+
+// История ainow: листаем страницами по 100 (from = «не новее метки»), иначе
+// при росте канала старейшие посты выпадают из выборки и бэкфилл их теряет.
+$messages = [];
+$from = null;
+for ($page = 0; $page < 20; $page++) {
+    $url = 'https://platform-api2.max.ru/messages?chat_id=' . $cfg['chat_id'] . '&count=100'
+         . ($from === null ? '' : '&from=' . $from);
+    $req = curl_init($url);
+    curl_setopt_array($req, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60,
+                             CURLOPT_HTTPHEADER => ['Authorization: ' . $token, 'User-Agent: curl/8.13.0']]);
+    if (is_file($ca)) {
+        curl_setopt($req, CURLOPT_CAINFO, $ca);
+    }
+    $raw = curl_exec($req);
+    $code = (int) curl_getinfo($req, CURLINFO_HTTP_CODE);
+    $err = curl_error($req);
+    curl_close($req);
+    if ($raw === false || $code < 200 || $code >= 300) {
+        echo 'FAIL: MAX API HTTP ' . $code . ' ' . $err . "\n";
+        exit(1);
+    }
+    $data = json_decode((string) $raw, true);
+    $chunk = is_array($data) ? ($data['messages'] ?? []) : [];
+    if (!$chunk) {
+        break;
+    }
+    $messages = array_merge($messages, $chunk);
+    $oldest = min(array_map(static fn($m) => (int) ($m['timestamp'] ?? 0), $chunk));
+    if (count($chunk) < 100 || $oldest <= 0) {
+        break;
+    }
+    $from = $oldest - 1;
 }
-$raw = curl_exec($req);
-$code = (int) curl_getinfo($req, CURLINFO_HTTP_CODE);
-$err = curl_error($req);
-curl_close($req);
-if ($raw === false || $code < 200 || $code >= 300) {
-    echo 'FAIL: MAX API HTTP ' . $code . ' ' . $err . "\n";
-    exit(1);
+$uniq = [];
+foreach ($messages as $m) {
+    $mid = (string) ($m['body']['mid'] ?? '');
+    if ($mid !== '') {
+        $uniq[$mid] = $m;
+    }
 }
-$data = json_decode((string) $raw, true);
-$messages = is_array($data) ? ($data['messages'] ?? []) : [];
+$messages = array_values($uniq);
 
 $state = tgmLoadState($cfg);
 $mirrors = $state['mirrors'] ?? [];
 
 // Кандидаты: все посты, кроме сегодняшнего (уже уходит как fresh) и уже зеркалированных.
-// Берём самый старый из неотзеркаленных — бэкфилл хронологически.
+// По умолчанию берём самый старый из неотзеркаленных — бэкфилл хронологически.
 $candidates = [];
+$byMid = [];
 foreach ($messages as $m) {
     $body = $m['body'] ?? [];
     $mid = (string) ($body['mid'] ?? '');
@@ -49,22 +82,54 @@ foreach ($messages as $m) {
         continue;
     }
     $date = date('Y-m-d', (int) ($ts / 1000));
-    if ($date === $today) {
+    if ($date === $today && $mid !== $forcedMid) {
         continue;
     }
     if (isset($mirrors[$mid])) {
         continue;
     }
-    $candidates[] = ['mid' => $mid, 'ts' => $ts, 'date' => $date];
+    $item = ['mid' => $mid, 'ts' => $ts, 'date' => $date];
+    $candidates[] = $item;
+    $byMid[$mid] = $item;
 }
 usort($candidates, static fn($a, $b) => $a['ts'] <=> $b['ts']);
 
-if (!$candidates) {
+// Приоритетная очередь (например, свежие промахи) — публикуем раньше старых.
+$priority = [];
+$priorityFile = $cfg['queue_dir'] . '/backfill-priority.txt';
+if (is_file($priorityFile)) {
+    foreach (file($priorityFile, FILE_IGNORE_NEW_LINES) ?: [] as $line) {
+        $line = trim($line);
+        if ($line !== '' && !str_starts_with($line, '#')) {
+            $priority[] = $line;
+        }
+    }
+}
+
+$pick = null;
+$origin = 'PICK';
+if ($forcedMid !== '') {
+    $pick = $byMid[$forcedMid] ?? ['mid' => $forcedMid, 'ts' => 0, 'date' => '?'];
+    $origin = 'FORCED';
+} else {
+    foreach ($priority as $pmid) {
+        if (isset($byMid[$pmid])) {
+            $pick = $byMid[$pmid];
+            $origin = 'PRIORITY';
+            break;
+        }
+    }
+    if ($pick === null) {
+        $pick = $candidates[0] ?? null;
+    }
+}
+
+if ($pick === null) {
     echo "SKIP: нет кандидатов для бэкфилла\n";
     exit(0);
 }
-$pick = $candidates[0];
-echo 'PICK: ' . $pick['date'] . ' ' . $pick['mid'] . ' (всего кандидатов ' . count($candidates) . ")\n";
+echo $origin . ': ' . $pick['date'] . ' ' . $pick['mid']
+   . ' (всего кандидатов ' . count($candidates) . ', в приоритете ' . count($priority) . ")\n";
 if ($dry) {
     echo "DRY OK\n";
     exit(0);

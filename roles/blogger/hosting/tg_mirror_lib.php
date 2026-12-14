@@ -300,13 +300,17 @@ function tgmPublish(string $sourceMid, string $dataDir, string $kind = 'fresh',
         $body = tgmNormalize($src['text']);
         $report[] = 'ADAPT=SKIPPED-MODE';
         // В тексте не должно быть посторонних ссылок (они уходят в кнопки).
-        if (preg_match_all('/https?:\/\/[^\s<]+/u', $body, $links)) {
+        // Исключение — бэкфилл: публикуем старый исходник как есть, ссылки в нём часть текста.
+        if ($kind !== 'backfill' && preg_match_all('/https?:\/\/[^\s<]+/u', $body, $links)) {
             foreach (($links[0] ?? []) as $url) {
                 if (!in_array($url, [TGM_MAX_URL, TGM_TG_URL, $cfg['ainow_url'], $cfg['cta_url']], true)) {
                     $report[] = 'FAIL LINK=' . $url;
                     return $report;
                 }
             }
+        }
+        if ($kind === 'backfill') {
+            $report[] = 'LINKS_ALLOWED=backfill';
         }
         $html = tgmHtml($body);
         $report[] = 'BODY_LEN=' . mb_strlen($body, 'UTF-8');
