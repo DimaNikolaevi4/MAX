@@ -1,0 +1,844 @@
+{
+ "date": "2026-12-14",
+ "generated_at": "2026-12-14T09:45:36.092350+03:00",
+ "formula": "свежесть*0.3 + влияние*0.4 + новизна*0.2 + авторитет*0.1 (0-10, порог 5.0); шаг 4 — обложка/текст у агента",
+ "notes": [],
+ "proposed": [
+  {
+   "title": "Microsoft представила WSL 3.1 с поддержкой настройки Keep WSL VM alive",
+   "link": "https://habr.com/ru/articles/1119572/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1119572",
+   "dt": "2026-12-14T06:27:20+03:00",
+   "region": "ru",
+   "feeds": [
+    "Habr news"
+   ],
+   "hours": 3.3,
+   "fresh": 10,
+   "influence": 4,
+   "novelty": 10,
+   "authority": 7,
+   "total": 7.3,
+   "signals": [
+    "игрок/государство",
+    "анонс/первый запуск"
+   ],
+   "sources": [
+    "https://habr.com/ru/articles/1119572/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1119572"
+   ]
+  },
+  {
+   "title": "Australia’s Albanese calls for human control of AI amid major cyberattacks",
+   "link": "https://www.scmp.com/news/asia/australasia/article/3377925/australias-albanese-calls-human-control-ai-amid-major-cyberattacks",
+   "dt": "2026-12-14T03:59:35+03:00",
+   "region": "cn",
+   "feeds": [
+    "SCMP Tech"
+   ],
+   "hours": 5.8,
+   "fresh": 8,
+   "influence": 2,
+   "novelty": 10,
+   "authority": 8,
+   "total": 6.0,
+   "signals": [
+    "цена/регулирование/доступность"
+   ],
+   "sources": [
+    "https://www.scmp.com/news/asia/australasia/article/3377925/australias-albanese-calls-human-control-ai-amid-major-cyberattacks"
+   ]
+  },
+  {
+   "title": "In 2027, Apple could launch smart glasses and so many iPhones",
+   "link": "https://techcrunch.com/2026/12/13/next-year-apple-could-launch-smart-glasses-and-so-many-iphones/",
+   "dt": "2026-12-14T00:51:05+03:00",
+   "region": "world",
+   "feeds": [
+    "TechCrunch"
+   ],
+   "hours": 8.9,
+   "fresh": 8,
+   "influence": 4,
+   "novelty": 10,
+   "authority": 8,
+   "total": 6.8,
+   "signals": [
+    "игрок/государство",
+    "анонс/первый запуск"
+   ],
+   "sources": [
+    "https://techcrunch.com/2026/12/13/next-year-apple-could-launch-smart-glasses-and-so-many-iphones/"
+   ]
+  },
+  {
+   "title": "Tesla Cybercab rider ‘held hostage by a cat’ during $5-per-ride Miami launch",
+   "link": "https://www.tomshardware.com/tech-industry/robotics/tesla-cybercab-rider-held-hostage-by-a-cat-during-usd5-per-ride-miami-launch-elon-musk-promises-improvements-are-coming-after-two-minute-standoff",
+   "dt": "2026-12-13T18:53:09+03:00",
+   "region": "world",
+   "feeds": [
+    "Tom's Hardware"
+   ],
+   "hours": 14.9,
+   "fresh": 6,
+   "influence": 4,
+   "novelty": 10,
+   "authority": 8,
+   "total": 6.2,
+   "signals": [
+    "игрок/государство",
+    "анонс/первый запуск"
+   ],
+   "sources": [
+    "https://www.tomshardware.com/tech-industry/robotics/tesla-cybercab-rider-held-hostage-by-a-cat-during-usd5-per-ride-miami-launch-elon-musk-promises-improvements-are-coming-after-two-minute-standoff"
+   ]
+  },
+  {
+   "title": "Deleted GitHub bug report posts suggest Baidu trained AI models on 6,144 banned Nvidia B300 GPUs",
+   "link": "https://www.tomshardware.com/tech-industry/artificial-intelligence/deleted-github-bug-report-posts-suggest-baidu-trained-ai-models-on-6-144-banned-nvidia-b300-gpus-disguised-b30z-cluster-packs-3x-the-chips-deepseek-used-for-v3",
+   "dt": "2026-12-13T15:05:00+03:00",
+   "region": "world",
+   "feeds": [
+    "Tom's Hardware"
+   ],
+   "hours": 18.7,
+   "fresh": 6,
+   "influence": 4,
+   "novelty": 10,
+   "authority": 8,
+   "total": 6.2,
+   "signals": [
+    "игрок/государство",
+    "цена/регулирование/доступность"
+   ],
+   "sources": [
+    "https://www.tomshardware.com/tech-industry/artificial-intelligence/deleted-github-bug-report-posts-suggest-baidu-trained-ai-models-on-6-144-banned-nvidia-b300-gpus-disguised-b30z-cluster-packs-3x-the-chips-deepseek-used-for-v3"
+   ]
+  }
+ ],
+ "candidates": {
+  "ru": [
+   {
+    "title": "Microsoft представила WSL 3.1 с поддержкой настройки Keep WSL VM alive",
+    "link": "https://habr.com/ru/articles/1119572/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1119572",
+    "dt": "2026-12-14T06:27:20+03:00",
+    "region": "ru",
+    "feeds": [
+     "Habr news"
+    ],
+    "hours": 3.3,
+    "fresh": 10,
+    "influence": 4,
+    "novelty": 10,
+    "authority": 7,
+    "total": 7.3,
+    "signals": [
+     "игрок/государство",
+     "анонс/первый запуск"
+    ],
+    "sources": [
+     "https://habr.com/ru/articles/1119572/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1119572"
+    ]
+   },
+   {
+    "title": "Luxonis представила камеру машинного зрения OAK-4 Lite с Linux и встроенными нейросетями",
+    "link": "https://habr.com/ru/articles/1119658/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1119658",
+    "dt": "2026-12-14T07:49:37+03:00",
+    "region": "ru",
+    "feeds": [
+     "Habr news"
+    ],
+    "hours": 1.9,
+    "fresh": 10,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 7,
+    "total": 6.5,
+    "signals": [
+     "анонс/первый запуск"
+    ],
+    "sources": [
+     "https://habr.com/ru/articles/1119658/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1119658"
+    ]
+   },
+   {
+    "title": "ИТ-компания KTS запустила платформу Agent Builder для внедрения ИИ-агентов в бизнес-процессы",
+    "link": "https://www.cnews.ru/news/line/2026-12-14_it-kompaniya_kts_zapustila",
+    "dt": "2026-12-14T07:17:00+03:00",
+    "region": "ru",
+    "feeds": [
+     "CNews"
+    ],
+    "hours": 2.5,
+    "fresh": 10,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 6,
+    "total": 6.4,
+    "signals": [
+     "анонс/первый запуск"
+    ],
+    "sources": [
+     "https://www.cnews.ru/news/line/2026-12-14_it-kompaniya_kts_zapustila"
+    ]
+   },
+   {
+    "title": "Студенты совместной образовательной программы «Яндекса» и Сбербанка выиграли серебряные медали на международной олимпиаде по ИИ",
+    "link": "https://www.cnews.ru/news/line/2026-12-14_studenty_sovmestnoj_obrazovatelnoj",
+    "dt": "2026-12-14T07:11:00+03:00",
+    "region": "ru",
+    "feeds": [
+     "CNews"
+    ],
+    "hours": 2.6,
+    "fresh": 10,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 6,
+    "total": 6.4,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://www.cnews.ru/news/line/2026-12-14_studenty_sovmestnoj_obrazovatelnoj"
+    ]
+   },
+   {
+    "title": "Unitree представила библиотеку навыков для роботов",
+    "link": "https://habr.com/ru/articles/1119648/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1119648",
+    "dt": "2026-12-14T05:12:12+03:00",
+    "region": "ru",
+    "feeds": [
+     "Habr news"
+    ],
+    "hours": 4.6,
+    "fresh": 8,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 7,
+    "total": 5.9,
+    "signals": [
+     "анонс/первый запуск"
+    ],
+    "sources": [
+     "https://habr.com/ru/articles/1119648/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1119648"
+    ]
+   },
+   {
+    "title": "На что способна расцензуренная AI ОПГ?",
+    "link": "https://habr.com/ru/articles/1119590/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1119590",
+    "dt": "2026-12-13T21:49:24+03:00",
+    "region": "ru",
+    "feeds": [
+     "Habr news"
+    ],
+    "hours": 11.9,
+    "fresh": 8,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 7,
+    "total": 5.9,
+    "signals": [
+     "цена/регулирование/доступность"
+    ],
+    "sources": [
+     "https://habr.com/ru/articles/1119590/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1119590"
+    ]
+   },
+   {
+    "title": "Zephyr RTOS: библиотека компьютерного зрения LIBMPIX и графические интерфейсы LVGL &amp; HTML",
+    "link": "https://habr.com/ru/articles/1119676/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1119676",
+    "dt": "2026-12-14T09:17:08+03:00",
+    "region": "ru",
+    "feeds": [
+     "Habr news"
+    ],
+    "hours": 0.5,
+    "fresh": 10,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 7,
+    "total": 5.7,
+    "signals": [],
+    "sources": [
+     "https://habr.com/ru/articles/1119676/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1119676"
+    ]
+   },
+   {
+    "title": "«Макс» появился в AppStore в виде замаскированного мессенджера для геймеров под названием Teens",
+    "link": "https://habr.com/ru/articles/1119664/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1119664",
+    "dt": "2026-12-14T08:22:38+03:00",
+    "region": "ru",
+    "feeds": [
+     "Habr news"
+    ],
+    "hours": 1.4,
+    "fresh": 10,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 7,
+    "total": 5.7,
+    "signals": [],
+    "sources": [
+     "https://habr.com/ru/articles/1119664/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1119664"
+    ]
+   },
+   {
+    "title": "От экспериментов с ИИ до реальных решений: открытые уроки недели",
+    "link": "https://habr.com/ru/companies/otus/articles/1118970/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1118970",
+    "dt": "2026-12-14T08:15:29+03:00",
+    "region": "ru",
+    "feeds": [
+     "Habr news"
+    ],
+    "hours": 1.5,
+    "fresh": 10,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 7,
+    "total": 5.7,
+    "signals": [],
+    "sources": [
+     "https://habr.com/ru/companies/otus/articles/1118970/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1118970"
+    ]
+   },
+   {
+    "title": "Агенты ИИ не заменили разработчиков. Они создали новую роль уборщиков кода",
+    "link": "https://habr.com/ru/companies/codesrc_it/articles/1117924/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1117924",
+    "dt": "2026-12-14T08:00:27+03:00",
+    "region": "ru",
+    "feeds": [
+     "Habr news"
+    ],
+    "hours": 1.8,
+    "fresh": 10,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 7,
+    "total": 5.7,
+    "signals": [],
+    "sources": [
+     "https://habr.com/ru/companies/codesrc_it/articles/1117924/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1117924"
+    ]
+   },
+   {
+    "title": "Сознание, мозг, свобода воли, искусственный интеллект — как всё связано?",
+    "link": "https://habr.com/ru/articles/1116432/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1116432",
+    "dt": "2026-12-14T06:43:36+03:00",
+    "region": "ru",
+    "feeds": [
+     "Habr news"
+    ],
+    "hours": 3.0,
+    "fresh": 10,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 7,
+    "total": 5.7,
+    "signals": [],
+    "sources": [
+     "https://habr.com/ru/articles/1116432/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1116432"
+    ]
+   },
+   {
+    "title": "Навайбкодил: android-записывалка подкастов",
+    "link": "https://habr.com/ru/articles/1119654/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1119654",
+    "dt": "2026-12-14T06:34:56+03:00",
+    "region": "ru",
+    "feeds": [
+     "Habr news"
+    ],
+    "hours": 3.2,
+    "fresh": 10,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 7,
+    "total": 5.7,
+    "signals": [],
+    "sources": [
+     "https://habr.com/ru/articles/1119654/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1119654"
+    ]
+   },
+   {
+    "title": "Приложение «Мобильный врач» расширило доступ к медпомощи в Чите",
+    "link": "https://www.cnews.ru/news/line/2026-12-14_prilozhenie_mobilnyj_vrach",
+    "dt": "2026-12-14T09:31:00+03:00",
+    "region": "ru",
+    "feeds": [
+     "CNews"
+    ],
+    "hours": 0.2,
+    "fresh": 10,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 6,
+    "total": 5.6,
+    "signals": [],
+    "sources": [
+     "https://www.cnews.ru/news/line/2026-12-14_prilozhenie_mobilnyj_vrach"
+    ]
+   },
+   {
+    "title": "Резиденты владимирского технопарка «Столетов» получили доступ к гигабитному интернету МТС",
+    "link": "https://www.cnews.ru/news/line/2026-12-14_rezidenty_vladimirskogo",
+    "dt": "2026-12-14T09:28:00+03:00",
+    "region": "ru",
+    "feeds": [
+     "CNews"
+    ],
+    "hours": 0.3,
+    "fresh": 10,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 6,
+    "total": 5.6,
+    "signals": [],
+    "sources": [
+     "https://www.cnews.ru/news/line/2026-12-14_rezidenty_vladimirskogo"
+    ]
+   },
+   {
+    "title": "Ключевые риски использования ИИ в платформенных решениях в 2026 году",
+    "link": "https://www.cnews.ru/news/line/2026-12-14_klyuchevye_riski_ispolzovaniya",
+    "dt": "2026-12-14T09:10:00+03:00",
+    "region": "ru",
+    "feeds": [
+     "CNews"
+    ],
+    "hours": 0.6,
+    "fresh": 10,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 6,
+    "total": 5.6,
+    "signals": [],
+    "sources": [
+     "https://www.cnews.ru/news/line/2026-12-14_klyuchevye_riski_ispolzovaniya"
+    ]
+   }
+  ],
+  "cn": [
+   {
+    "title": "Australia’s Albanese calls for human control of AI amid major cyberattacks",
+    "link": "https://www.scmp.com/news/asia/australasia/article/3377925/australias-albanese-calls-human-control-ai-amid-major-cyberattacks",
+    "dt": "2026-12-14T03:59:35+03:00",
+    "region": "cn",
+    "feeds": [
+     "SCMP Tech"
+    ],
+    "hours": 5.8,
+    "fresh": 8,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 8,
+    "total": 6.0,
+    "signals": [
+     "цена/регулирование/доступность"
+    ],
+    "sources": [
+     "https://www.scmp.com/news/asia/australasia/article/3377925/australias-albanese-calls-human-control-ai-amid-major-cyberattacks"
+    ]
+   },
+   {
+    "title": "China Evergrande’s long unravelling continues as EV unit kicked off Hong Kong exchange",
+    "link": "https://www.scmp.com/business/companies/article/3377883/china-evergrandes-long-unravelling-continues-ev-unit-kicked-hong-kong-exchange",
+    "dt": "2026-12-14T04:00:16+03:00",
+    "region": "cn",
+    "feeds": [
+     "SCMP Tech"
+    ],
+    "hours": 5.8,
+    "fresh": 8,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 8,
+    "total": 5.2,
+    "signals": [],
+    "sources": [
+     "https://www.scmp.com/business/companies/article/3377883/china-evergrandes-long-unravelling-continues-ev-unit-kicked-hong-kong-exchange"
+    ]
+   },
+   {
+    "title": "UK’s Burnham brings AI safety push to G20, vows to ‘call out’ Russia",
+    "link": "https://www.scmp.com/news/world/united-states-canada/article/3377920/uks-andy-burnham-arrives-g20-miami-ai-aims-challenge-putin",
+    "dt": "2026-12-14T01:01:12+03:00",
+    "region": "cn",
+    "feeds": [
+     "SCMP Tech"
+    ],
+    "hours": 8.7,
+    "fresh": 8,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 8,
+    "total": 5.2,
+    "signals": [],
+    "sources": [
+     "https://www.scmp.com/news/world/united-states-canada/article/3377920/uks-andy-burnham-arrives-g20-miami-ai-aims-challenge-putin"
+    ]
+   },
+   {
+    "title": "Historian Alan Macfarlane on why 2.6 million young Chinese ask him for life and AI advice",
+    "link": "https://www.scmp.com/news/china/article/3377876/historian-alan-macfarlane-why-26-million-young-chinese-ask-him-life-and-ai-advice",
+    "dt": "2026-12-14T01:00:22+03:00",
+    "region": "cn",
+    "feeds": [
+     "SCMP Tech"
+    ],
+    "hours": 8.8,
+    "fresh": 8,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 8,
+    "total": 5.2,
+    "signals": [],
+    "sources": [
+     "https://www.scmp.com/news/china/article/3377876/historian-alan-macfarlane-why-26-million-young-chinese-ask-him-life-and-ai-advice"
+    ]
+   }
+  ],
+  "world": [
+   {
+    "title": "In 2027, Apple could launch smart glasses and so many iPhones",
+    "link": "https://techcrunch.com/2026/12/13/next-year-apple-could-launch-smart-glasses-and-so-many-iphones/",
+    "dt": "2026-12-14T00:51:05+03:00",
+    "region": "world",
+    "feeds": [
+     "TechCrunch"
+    ],
+    "hours": 8.9,
+    "fresh": 8,
+    "influence": 4,
+    "novelty": 10,
+    "authority": 8,
+    "total": 6.8,
+    "signals": [
+     "игрок/государство",
+     "анонс/первый запуск"
+    ],
+    "sources": [
+     "https://techcrunch.com/2026/12/13/next-year-apple-could-launch-smart-glasses-and-so-many-iphones/"
+    ]
+   },
+   {
+    "title": "Tesla Cybercab rider ‘held hostage by a cat’ during $5-per-ride Miami launch",
+    "link": "https://www.tomshardware.com/tech-industry/robotics/tesla-cybercab-rider-held-hostage-by-a-cat-during-usd5-per-ride-miami-launch-elon-musk-promises-improvements-are-coming-after-two-minute-standoff",
+    "dt": "2026-12-13T18:53:09+03:00",
+    "region": "world",
+    "feeds": [
+     "Tom's Hardware"
+    ],
+    "hours": 14.9,
+    "fresh": 6,
+    "influence": 4,
+    "novelty": 10,
+    "authority": 8,
+    "total": 6.2,
+    "signals": [
+     "игрок/государство",
+     "анонс/первый запуск"
+    ],
+    "sources": [
+     "https://www.tomshardware.com/tech-industry/robotics/tesla-cybercab-rider-held-hostage-by-a-cat-during-usd5-per-ride-miami-launch-elon-musk-promises-improvements-are-coming-after-two-minute-standoff"
+    ]
+   },
+   {
+    "title": "Deleted GitHub bug report posts suggest Baidu trained AI models on 6,144 banned Nvidia B300 GPUs",
+    "link": "https://www.tomshardware.com/tech-industry/artificial-intelligence/deleted-github-bug-report-posts-suggest-baidu-trained-ai-models-on-6-144-banned-nvidia-b300-gpus-disguised-b30z-cluster-packs-3x-the-chips-deepseek-used-for-v3",
+    "dt": "2026-12-13T15:05:00+03:00",
+    "region": "world",
+    "feeds": [
+     "Tom's Hardware"
+    ],
+    "hours": 18.7,
+    "fresh": 6,
+    "influence": 4,
+    "novelty": 10,
+    "authority": 8,
+    "total": 6.2,
+    "signals": [
+     "игрок/государство",
+     "цена/регулирование/доступность"
+    ],
+    "sources": [
+     "https://www.tomshardware.com/tech-industry/artificial-intelligence/deleted-github-bug-report-posts-suggest-baidu-trained-ai-models-on-6-144-banned-nvidia-b300-gpus-disguised-b30z-cluster-packs-3x-the-chips-deepseek-used-for-v3"
+    ]
+   },
+   {
+    "title": "Intrepid developer releases version of Microsoft Word 1.0 running entirely on a GPU shader",
+    "link": "https://www.tomshardware.com/software/microsoft-office/intrepid-developer-releases-version-of-microsoft-word-1-0-running-entirely-on-a-gpu-shader-late-1980s-word-processor-for-windows-runs-in-any-webgpu-capable-browser",
+    "dt": "2026-12-13T14:35:00+03:00",
+    "region": "world",
+    "feeds": [
+     "Tom's Hardware"
+    ],
+    "hours": 19.2,
+    "fresh": 6,
+    "influence": 4,
+    "novelty": 10,
+    "authority": 8,
+    "total": 6.2,
+    "signals": [
+     "игрок/государство",
+     "анонс/первый запуск"
+    ],
+    "sources": [
+     "https://www.tomshardware.com/software/microsoft-office/intrepid-developer-releases-version-of-microsoft-word-1-0-running-entirely-on-a-gpu-shader-late-1980s-word-processor-for-windows-runs-in-any-webgpu-capable-browser"
+    ]
+   },
+   {
+    "title": "Buying Xmas presents for a mum who says she doesn’t want anything? These 44 Amazon Australia tech gifts will win her over",
+    "link": "https://www.techradar.com/collection/seasonal-sales/buying-xmas-presents-for-a-mum-who-says-she-doesnt-want-anything-these-44-amazon-australia-tech-gifts-will-win-her-over",
+    "dt": "2026-12-14T01:24:08+03:00",
+    "region": "world",
+    "feeds": [
+     "TechRadar"
+    ],
+    "hours": 8.4,
+    "fresh": 8,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 6,
+    "total": 5.8,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://www.techradar.com/collection/seasonal-sales/buying-xmas-presents-for-a-mum-who-says-she-doesnt-want-anything-these-44-amazon-australia-tech-gifts-will-win-her-over"
+    ]
+   },
+   {
+    "title": "A subscription-free alternative to Samsung's TV art store is available for Apple TV 4K now",
+    "link": "https://www.techradar.com/televisions/streaming-devices/a-subscription-free-alternative-to-samsungs-the-frame-tv-art-store-is-available-for-any-tv-salon-is-an-apple-tv-4k-app-with-art-from-the-met-and-smithsonian-plus-nasa-imagery-and-more",
+    "dt": "2026-12-13T22:00:00+03:00",
+    "region": "world",
+    "feeds": [
+     "TechRadar"
+    ],
+    "hours": 11.8,
+    "fresh": 8,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 6,
+    "total": 5.8,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://www.techradar.com/televisions/streaming-devices/a-subscription-free-alternative-to-samsungs-the-frame-tv-art-store-is-available-for-any-tv-salon-is-an-apple-tv-4k-app-with-art-from-the-met-and-smithsonian-plus-nasa-imagery-and-more"
+    ]
+   },
+   {
+    "title": "Co-founder of China's leading chipmaker says the country is now five or six years behind TSMC",
+    "link": "https://www.tomshardware.com/tech-industry/semiconductors/co-founder-of-chinas-leading-chipmaker-says-country-is-now-five-or-six-years-behind-tsmc-collapsing-from-one-year-at-its-best-smic-blames-us-restrictions-on-chipmaking-equipment",
+    "dt": "2026-12-13T16:30:00+03:00",
+    "region": "world",
+    "feeds": [
+     "Tom's Hardware"
+    ],
+    "hours": 17.3,
+    "fresh": 6,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 8,
+    "total": 5.4,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://www.tomshardware.com/tech-industry/semiconductors/co-founder-of-chinas-leading-chipmaker-says-country-is-now-five-or-six-years-behind-tsmc-collapsing-from-one-year-at-its-best-smic-blames-us-restrictions-on-chipmaking-equipment"
+    ]
+   },
+   {
+    "title": "Huawei to detail new 64-channel, 4,096-bit custom HBM at trade show",
+    "link": "https://www.tomshardware.com/pc-components/dram/huawei-to-detail-new-64-channel-4-096-bit-custom-hbm-at-trade-show-5-layer-hybrid-bonded-design-doubles-hbm4-width-to-bypass-chinas-process-limits",
+    "dt": "2026-12-13T16:17:07+03:00",
+    "region": "world",
+    "feeds": [
+     "Tom's Hardware"
+    ],
+    "hours": 17.5,
+    "fresh": 6,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 8,
+    "total": 5.4,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://www.tomshardware.com/pc-components/dram/huawei-to-detail-new-64-channel-4-096-bit-custom-hbm-at-trade-show-5-layer-hybrid-bonded-design-doubles-hbm4-width-to-bypass-chinas-process-limits"
+    ]
+   },
+   {
+    "title": "TSMC's employee-only shop lists five chip fab and HQ Lego sets until Christmas Eve",
+    "link": "https://www.tomshardware.com/tech-industry/semiconductors/tsmcs-employee-only-shop-lists-five-chip-fab-and-hq-lego-sets-until-christmas-eve-resellers-already-ask-a-steep-premium-despite-no-profiteering-warnings-desirable-brick-building-kits-join-recent-additions-like-rice-cookers-sneakers-handbags-and-more",
+    "dt": "2026-12-13T15:35:00+03:00",
+    "region": "world",
+    "feeds": [
+     "Tom's Hardware"
+    ],
+    "hours": 18.2,
+    "fresh": 6,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 8,
+    "total": 5.4,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://www.tomshardware.com/tech-industry/semiconductors/tsmcs-employee-only-shop-lists-five-chip-fab-and-hq-lego-sets-until-christmas-eve-resellers-already-ask-a-steep-premium-despite-no-profiteering-warnings-desirable-brick-building-kits-join-recent-additions-like-rice-cookers-sneakers-handbags-and-more"
+    ]
+   },
+   {
+    "title": "AI hacking agents burn hours playing Tetris, Pong, and Frogger traps during AWS cyberattacks, giving defenders time to respond",
+    "link": "https://www.tomshardware.com/tech-industry/cyber-security/ai-hacking-agents-burn-hours-playing-tetris-pong-and-frogger-traps-during-aws-cyberattacks-giving-defenders-time-to-respond-fake-admin-keys-slow-attacks-2-5x-and-cut-success-by-21-percent",
+    "dt": "2026-12-13T14:05:00+03:00",
+    "region": "world",
+    "feeds": [
+     "Tom's Hardware"
+    ],
+    "hours": 19.7,
+    "fresh": 6,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 8,
+    "total": 5.4,
+    "signals": [
+     "цена/регулирование/доступность"
+    ],
+    "sources": [
+     "https://www.tomshardware.com/tech-industry/cyber-security/ai-hacking-agents-burn-hours-playing-tetris-pong-and-frogger-traps-during-aws-cyberattacks-giving-defenders-time-to-respond-fake-admin-keys-slow-attacks-2-5x-and-cut-success-by-21-percent"
+    ]
+   },
+   {
+    "title": "Claude users’ biggest request is AI safety",
+    "link": "https://techcrunch.com/2026/12/13/claude-users-biggest-request-is-ai-safety/",
+    "dt": "2026-12-13T22:33:17+03:00",
+    "region": "world",
+    "feeds": [
+     "TechCrunch"
+    ],
+    "hours": 11.2,
+    "fresh": 8,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 8,
+    "total": 5.2,
+    "signals": [],
+    "sources": [
+     "https://techcrunch.com/2026/12/13/claude-users-biggest-request-is-ai-safety/"
+    ]
+   },
+   {
+    "title": "F1 racing ends its CPU-only era with the introduction of GPUs and machine learning in 2028",
+    "link": "https://www.tomshardware.com/tech-industry/f1-racing-ends-its-cpu-only-era-with-the-introduction-of-gpus-and-machine-learning-in-2028-new-125-kw-tdp-limit-for-cfd-makes-cpu-gpu-optimization-a-new-competition",
+    "dt": "2026-12-13T22:22:59+03:00",
+    "region": "world",
+    "feeds": [
+     "Tom's Hardware"
+    ],
+    "hours": 11.4,
+    "fresh": 8,
+    "influence": 0,
+    "novelty": 10,
+    "authority": 8,
+    "total": 5.2,
+    "signals": [],
+    "sources": [
+     "https://www.tomshardware.com/tech-industry/f1-racing-ends-its-cpu-only-era-with-the-introduction-of-gpus-and-machine-learning-in-2028-new-125-kw-tdp-limit-for-cfd-makes-cpu-gpu-optimization-a-new-competition"
+    ]
+   },
+   {
+    "title": "Samsung Music Studio 7 review: a spacious Dolby Atmos wireless speaker with incredible connectivity",
+    "link": "https://www.techradar.com/audio/wireless-bluetooth-speakers/samsung-music-studio-7-review",
+    "dt": "2026-12-13T19:00:00+03:00",
+    "region": "world",
+    "feeds": [
+     "TechRadar"
+    ],
+    "hours": 14.8,
+    "fresh": 6,
+    "influence": 2,
+    "novelty": 10,
+    "authority": 6,
+    "total": 5.2,
+    "signals": [
+     "игрок/государство"
+    ],
+    "sources": [
+     "https://www.techradar.com/audio/wireless-bluetooth-speakers/samsung-music-studio-7-review"
+    ]
+   }
+  ]
+ },
+ "dropped": {
+  "count": 143,
+  "examples": [
+   {
+    "title": "Автоматизируем камералку инженера-строителя: генератор ведомости дефектов по фото на Vanilla JS + Vision API",
+    "reason": "не тех-тема"
+   },
+   {
+    "title": "У него бегают глаза, потому что начальник — вахтер. Ответ на статью про «вайб-импотенцию»",
+    "reason": "не тех-тема"
+   },
+   {
+    "title": "Nakabayashi представила карманную мышь весом около 30 граммов",
+    "reason": "не тех-тема"
+   },
+   {
+    "title": "Архитектура в React: что делает фичи независимыми",
+    "reason": "не тех-тема"
+   },
+   {
+    "title": "Инфостарт запустил Большой опрос 1С-сообщества 2026",
+    "reason": "не тех-тема"
+   },
+   {
+    "title": "Сумма займа",
+    "reason": "не тех-тема"
+   },
+   {
+    "title": "Исследователи представили метод печати объёмных объектов из плоских деталей",
+    "reason": "не тех-тема"
+   },
+   {
+    "title": "Home Assistant Assist по-русски: проверил 15 языковых моделей на командах умного дома",
+    "reason": "не тех-тема"
+   },
+   {
+    "title": "Агрессивная защита от flood-а и bruteforce с помощью iptables",
+    "reason": "не тех-тема"
+   },
+   {
+    "title": "Профили ученого в научных социальных сетях: разобрал, для каких целей их вести",
+    "reason": "не тех-тема"
+   },
+   {
+    "title": "«КоммерсантЪ»: обсуждается введение лимита в 50 ГБ мобильного трафика на зарубежные сайты с допплатой за превышение",
+    "reason": "не тех-тема"
+   },
+   {
+    "title": "Продолжается регистрация на Анонимный Дед Мороз на Хабре 2026, у проекта появилась Хабраёлка",
+    "reason": "не тех-тема"
+   }
+  ]
+ },
+ "feeds_ok": [
+  "Habr news",
+  "Opennet",
+  "CNews",
+  "SCMP Tech",
+  "Global Times (outbrain, общий фид с техно-пунктом)",
+  "TechCrunch",
+  "The Verge",
+  "Tom's Hardware",
+  "TechRadar",
+  "Phys.org",
+  "IEEE Spectrum AI"
+ ],
+ "feeds_fail": [
+  "TechNode (China Tech)",
+  "VentureBeat"
+ ]
+}
