@@ -4,7 +4,8 @@ status: approved
 format: markdown
 notify: true
 format_core: 1
-cta_target: ainowimage_file: local/digest/cover-2026-12-14-pyaterka-tehnologij.png
+cta_target: ainow
+image_file: local/digest/cover-2026-12-14-pyaterka-tehnologij.png
 ---
 
 **Чипы в логах, кот на дороге и Word в шейдере**
