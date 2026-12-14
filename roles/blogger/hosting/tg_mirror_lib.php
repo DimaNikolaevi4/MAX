@@ -168,6 +168,31 @@ function tgmAdapt(string $text, array $cfg, array &$report): string
     return $out;
 }
 
+/**
+ * Замена упоминаний YouTube на нейтральное «видеохостинг» (бэкфилл: исходник без
+ * запрещённых слов). Падеж подбирается по предлогу, иначе — именительный.
+ */
+function tgmNeutralizeYoutube(string $text): string
+{
+    $pairs = [
+        '/(?<![\p{L}\p{N}])(с|со)\s+(?:youtube|you\s*tube)\b/iu' => '$1 видеохостинга',
+        '/(?<![\p{L}\p{N}])(на)\s+(?:youtube|you\s*tube)\b/iu' => '$1 видеохостинге',
+        '/(?<![\p{L}\p{N}])(до)\s+(?:youtube|you\s*tube)\b/iu' => '$1 видеохостинга',
+        '/(?<![\p{L}\p{N}])(для)\s+(?:youtube|you\s*tube)\b/iu' => '$1 видеохостинга',
+        '/(?<![\p{L}\p{N}])(из|от)\s+(?:youtube|you\s*tube)\b/iu' => '$1 видеохостинга',
+        '/(?<![\p{L}\p{N}])(в)\s+(?:youtube|you\s*tube)\b/iu' => '$1 видеохостинге',
+        '/(?<![\p{L}\p{N}])(требований|требования|требование)\s+(?:youtube|you\s*tube)\b/iu' => '$1 видеохостинга',
+    ];
+    foreach ($pairs as $rx => $rep) {
+        $text = preg_replace($rx, $rep, $text) ?? $text;
+    }
+    return preg_replace(
+        '/(?<![\p{L}\p{N}])(?:you\s*tube|youtube|ютуб\p{L}*|ютюб\p{L}*)(?![\p{L}\p{N}])/iu',
+        'видеохостинг',
+        $text
+    ) ?? $text;
+}
+
 /** Ограничение длины по границе предложения + эмодзи в заголовке. */
 function tgmNormalize(string $body): string
 {
@@ -284,6 +309,13 @@ function tgmPublish(string $sourceMid, string $dataDir, string $kind = 'fresh',
             return $report;
         }
         $report[] = 'SRC_LEN=' . mb_strlen($src['text'], 'UTF-8');
+
+        // Бэкфилл: запрещённое слово YouTube заменяем нейтральным «видеохостинг»
+        // (решение владельца 14.12.2026), иначе гейт forbidden_orgs не пропустит пост.
+        if ($kind === 'backfill') {
+            $src['text'] = tgmNeutralizeYoutube($src['text']);
+            $report[] = 'YOUTUBE_NEUTRALIZED=1';
+        }
 
         // safety: запрещённые организации (кроме упоминаний Telegram/мессенджеров) и ссылки.
         $patternsData = na100_load_patterns($cfg);
