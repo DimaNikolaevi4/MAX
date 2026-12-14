@@ -3,6 +3,13 @@
   "feeds": [
     {
       "region": "ru",
+      "name": "Habr AI Hub",
+      "url": "https://habr.com/ru/rss/hubs/artificial_intelligence/articles/?fl=ru",
+      "status": "ok",
+      "note": "Добавлено 12.12.2026: профильный фид по искусственному интеллекту; 14.12 был FEED_FAIL — проверить доступность"
+    },
+    {
+      "region": "ru",
       "name": "Habr news",
       "url": "https://habr.com/ru/rss/news/?fl=ru",
       "status": "ok",
@@ -27,7 +34,7 @@
       "name": "TechNode (China Tech)",
       "url": "https://technode.com/feed/",
       "status": "ok",
-      "note": "10.11: HTTP 200, но 12 МБ — отдавать кусками/ограничивать выборку"
+      "note": "14.12: mp_http_get читает до 24 item и обрывает загрузку; полный фид ~12 МБ больше не нужен"
     },
     {
       "region": "cn",

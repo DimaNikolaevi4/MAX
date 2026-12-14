@@ -30,6 +30,52 @@ ENRICHED/VOLUMES/THIN_DROPPED/BACKFILLED. Вызов несуществующе�
 Скрипт восстановлен из копии, сломанная версия сохранена как
 `morning_prepare.broken-2026-12-13.php`.
 
+## Исправление 14.12.2026: статус публикации и обложка дня
+
+- `morning_publish.php`: сбой после `status=publishing` больше не залипает.
+  При сетевой ошибке очередь помечается `failed` (с `last_error`), повтор
+  разрешён той же командой; если `mid` уже получен — статус чинится в
+  `published`, state восстанавливается. `failed` не блокирует слот 12:00,
+  поэтому резервный пост плана может выйти.
+- `post_cron.php`: слот 12:00 теперь вызывает `morning_publish` и для
+  `status=publishing`, чтобы тот под своим lock починил след упавшего запуска
+  (иначе залипший `publishing` блокировал и дневной выпуск, и резерв).
+- `morning_cover.php` / `noon_prepare.php`: надписи слота вынесены в опции.
+  Утренний выпуск остаётся `7:00` / «Ежедневный утренний обзор» / «ФОРМАТ»,
+  дневной Deep Dive получает `12:00` / «Дневной разбор главной темы» /
+  «Р А З Б О Р». `morning_cover.php` и `noon_prepare.php` выкладывать вместе:
+  старый `mc_make_cover` просто проигнорирует новые опции.
+- Ручной повтор после `failed`:
+  `php morning_publish.php --channel ainow` (утро) и
+  `php morning_publish.php --label noon --channel ainow` (день).
+  Перед повтором дня проверьте канал: если в 12:00 уже вышел резервный пост
+  плана, повтор даст второй пост в тот же слот.
+- Хвост дневного Deep Dive (CTA, реакция, вопрос) не обязателен — редакционное
+  решение владельца 14.12.2026, см. `AGENTS.md` §0.11 и `ainow/style.md`.
+
+## Утренний отбор: строки отчёта
+
+`report-<дата>.txt` содержит каждый выпавший сюжет: `DROP_TOPIC`, `DROP_NOT_TECH`,
+`DROP_LOW_SCORE`, `DROP_SHORT`, `DROP_REPEAT`, `THIN_REPLACE` и `QUOTA_SKIP`
+(с `total`, регионом и источником). В stdout `OK:` уходят только агрегаты:
+`SAFETY_FILTER`, `TOPIC_FILTER`, `TECH_FILTER`, `CLUSTERS merged=… max_sim=…
+pairs_ge_0.5=…`, `REPEAT_FILTER`, `SCORE_FILTER`, `QUOTA_*`, `SOURCES_TOTAL`,
+`SELECTED`.
+
+Квоты: цель 5 (1 РФ + 1 Китай + 3 мира), допустимый минимум 4; добор по дырам
+РФ → мир → Китай, затем общий добор; не больше 2 сюжетов на `primary_source`.
+При пустой РФ-квоте в отчёте есть `QUOTA_RU_EMPTY`, при недоборе — `QUOTA_*_SHORT`,
+при сработавшем лимите — `QUOTA_SOURCE_CAP`.
+
+Перевод: пара `title`+`facts` идёт JSON-объектом; при полном провале сюжет
+остаётся с исходным текстом (`TRANSLATION_FALLBACK_RAW`), `DROPPED_UNTRANSLATED=0`.
+Русские поля в цепочку не отправляются. TechNode читается до 24 item
+(`mp_http_get(..., 24)`), полный 12-МБ фид больше не скачивается.
+
+Ручная проверка текста: `php na100_validator.php <файл> --free --digest
+--story-count=N` (N — число сюжетов в очереди). `morning_publish.php` передаёт
+`story_count` из `sources` автоматически.
+
 ## Сверка зеркала
 
 ```bash

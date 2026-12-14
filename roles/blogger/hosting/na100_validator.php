@@ -281,9 +281,23 @@ function na100_validate(string $text, array $cfg, array $opts = []): array
             if ($blocks && strpos((string) end($blocks), 'Подпис') !== false) {
                 array_pop($blocks);                     // без строки подписки
             }
-            if (count($blocks) !== 5) {
-                $errors[] = 'BLOCK_COUNT: подзаголовков ' . count($blocks)
-                          . ', нужно 5 (по одному на сюжет, без объединения)';
+            $storyBlocks = [];
+            foreach ($blocks as $block) {
+                $heading = trim((string) $block);
+                if (preg_match('/^(?:Итог(?:и)?|Главное\s+за\s+сутки)\b/ui', $heading)) {
+                    $errors[] = 'SERVICE_BLOCK: обобщающий блок «' . $heading . '» запрещён';
+                    continue;
+                }
+                $storyBlocks[] = $block;
+            }
+            $expected = array_key_exists('story_count', $opts)
+                ? max(0, (int) $opts['story_count']) : -1;
+            if ($expected >= 0 && count($storyBlocks) !== $expected) {
+                $errors[] = 'BLOCK_COUNT: сюжетных подзаголовков ' . count($storyBlocks)
+                          . ', нужно ' . $expected;
+            } elseif ($expected < 0 && (count($storyBlocks) < 1 || count($storyBlocks) > 5)) {
+                $errors[] = 'BLOCK_COUNT: сюжетных подзаголовков ' . count($storyBlocks)
+                          . ', нужно 1–5';
             }
 
             // Пустая строка под подзаголовком запрещена. После заголовка — обязательна.
@@ -449,14 +463,24 @@ function na100_validate(string $text, array $cfg, array $opts = []): array
 if (PHP_SAPI === 'cli' && isset($argv[1])
     && basename((string) ($argv[0] ?? '')) === 'na100_validator.php') {
     $free = in_array('--free', $argv, true) || in_array('--ainow-news', $argv, true);
+    $storyCount = null;
+    foreach ($argv as $arg) {
+        if (preg_match('/^--story-count=(\d+)$/', (string) $arg, $m)) {
+            $storyCount = (int) $m[1];
+        }
+    }
     $raw = (string) @file_get_contents($argv[1]);
     if (preg_match('/\A---\R.*?\R---\R?/us', $raw, $m)) {
         $raw = substr($raw, strlen($m[0]));
     }
-    [$errors, $warnings] = na100_validate($raw, na100_config(), [
+    $opts = [
         'free_tail' => $free,
         'digest' => in_array('--digest', $argv, true),
-    ]);
+    ];
+    if ($storyCount !== null) {
+        $opts['story_count'] = $storyCount;
+    }
+    [$errors, $warnings] = na100_validate($raw, na100_config(), $opts);
     echo json_encode(['errors' => $errors, 'warnings' => $warnings,
                       'mode' => $free ? 'free' : 'strict',
                       'ok' => count($errors) === 0], JSON_UNESCAPED_UNICODE) . "\n";

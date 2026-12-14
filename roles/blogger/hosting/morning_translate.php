@@ -4,7 +4,9 @@
  * Основной путь: LLM (@cf/meta/llama-3.1-8b-instruct-fp8-fast) с жёстким
  * промптом «переводчик, не редактор». Затем ещё две LLM, и только последним
  * резервом — NMT m2m100 (он ломается на техническом синтаксисе).
- * Непереведённый сюжет в промт не попадает, ошибка пишется в отчёт.
+ * Пара title+facts переводится JSON-объектом (без маркера §§§).
+ * При полном провале сюжет остаётся с исходным текстом (fallback raw), а не
+ * выбрасывается: лучше непереведённый сюжет, чем потерянный выпуск.
  */
 declare(strict_types=1);
 
@@ -18,8 +20,8 @@ function mt_has_cyrillic(string $s): bool
 }
 
 /**
- * Текст уже русский: кириллицы заметно больше латиницы.
- * Защита от повторного «перевода» русских сюжетов (Habr и т.п.).
+ * Текст уже русский: кириллицы не меньше латиницы (с допуском на технические
+ * термины). Защита от повторного «перевода» русских сюжетов (Habr и т.п.).
  */
 function mt_is_russian(string $s): bool
 {
@@ -30,7 +32,9 @@ function mt_is_russian(string $s): bool
     if ($c < 20) {
         return false;
     }
-    return $c >= $l * 1.2;
+    // Смешанные заголовки с латинскими терминами (WSL, GPT и т.п.) — русские,
+    // если кириллицы не меньше латиницы. Прежний порог 1.2 их терял.
+    return $c >= $l;
 }
 
 function mt_api_once(string $model, array $payload, array $cfg, string $token, string $account): array
@@ -146,7 +150,6 @@ function mt_via_llm(string $text, string $model, array $cfg, array &$usageLog,
             . "если эквивалента нет — оставь английский термин в скобках.\n"
             . "- Если предложение синтаксически сломано, восстанови наиболее вероятный смысл, "
             . "но не добавляй новых сущностей.\n"
-            . "- Если в тексте есть маркер §§§, сохрани его без изменений и на своём месте.\n"
             . "Верни только перевод, без комментариев.\n\n"
             . "ТЕКСТ:\n" . $text;
     $maxTokens = min(4000, max(600, (int) ceil(mb_strlen($text, 'UTF-8') / 2)));
@@ -171,19 +174,123 @@ function mt_via_llm(string $text, string $model, array $cfg, array &$usageLog,
     return $out;
 }
 
+/** Проверка переведённого поля: facts — русский текст, title — русский или неизменённый. */
+function mt_field_ok(string $src, string $out, bool $isTitle): bool
+{
+    if ($out === '') {
+        return false;
+    }
+    if (!$isTitle) {
+        return mt_is_russian($out);
+    }
+    if (mt_is_russian($out)) {
+        return true;
+    }
+    if (mb_strtolower($out, 'UTF-8') === mb_strtolower($src, 'UTF-8')) {
+        return true;
+    }
+    // Заголовок может быть коротким: достаточно любой кириллицы,
+    // если модель не оставила его без изменений.
+    return preg_match('/\p{Cyrillic}/u', $out) === 1;
+}
+
+/** Разобрать JSON-ответ модели: {"title": "...", "text": "..."} */
+function mt_parse_json_pair(string $out): array
+{
+    $out = trim($out);
+    if ($out === '') {
+        return ['', ''];
+    }
+    $out = preg_replace('/^```(?:json)?\s*|\s*```$/iu', '', $out) ?? $out;
+    $start = strpos($out, '{');
+    $end = strrpos($out, '}');
+    if ($start === false || $end === false || $end <= $start) {
+        return ['', ''];
+    }
+    $data = json_decode(substr($out, $start, $end - $start + 1), true);
+    if (!is_array($data)) {
+        return ['', ''];
+    }
+    $title = trim((string) ($data['title'] ?? ''));
+    $text = trim((string) ($data['text'] ?? ''));
+    if ($title === '' || $text === '') {
+        return ['', ''];
+    }
+    return [$title, $text];
+}
+
+/** Перевод пары title+facts через JSON-протокол (без строковых маркеров). */
+function mt_via_llm_pair(string $title, string $facts, string $model, array $cfg,
+                         array &$usageLog, string $stage, string &$err): array
+{
+    $input = json_encode(['title' => $title, 'text' => $facts], JSON_UNESCAPED_UNICODE);
+    $prompt = "Ты — переводчик технических текстов с английского на русский. "
+            . "Переведи поля title и text. Не добавляй информацию, которой нет в исходнике, "
+            . "не сокращай и не пересказывай. Технические термины переводи общепринятыми "
+            . "русскими эквивалентами; если эквивалента нет — оставь английский термин в скобках. "
+            . "Верни строго JSON без пояснений и markdown: "
+            . "{\"title\": \"...\", \"text\": \"...\"}.\n\n"
+            . "ВХОД:\n" . $input;
+    $maxTokens = min(4000, max(600, (int) ceil(
+        (mb_strlen($title, 'UTF-8') + mb_strlen($facts, 'UTF-8')) / 2) + 100));
+    [$res, $tokens, $neurons] = mt_api($model, [
+        'messages' => [['role' => 'user', 'content' => $prompt]],
+        'max_tokens' => $maxTokens,
+        'temperature' => 0.2,
+    ], $cfg);
+    if (isset($res['_error'])) {
+        $err = $model . ': ' . $res['_error'];
+        return ['', ''];
+    }
+    $choices = $res['choices'] ?? [];
+    $out = trim((string) (($choices[0]['message']['content'] ?? '') ?: ($choices[0]['text'] ?? '')));
+    [$t, $f] = mt_parse_json_pair($out);
+    if ($t === '' || $f === '') {
+        $err = $model . ': невалидный JSON пары';
+        return ['', ''];
+    }
+    $why = '';
+    if (!mt_field_ok($title, $t, true) || !mt_field_ok($facts, $f, false)
+        || !mt_translation_ok($facts, $f, $why)) {
+        $err = $model . ': ' . ($why !== '' ? $why : 'нет русского текста');
+        return ['', ''];
+    }
+    $usageLog[] = ['model' => $model, 'stage' => $stage, 'tokens' => $tokens,
+                   'neurons' => $neurons];
+    return [$t, $f];
+}
+
+/** Цепочка LLM для пары title+facts; NMT сюда не подходит (не JSON). */
+function mt_translate_pair(string $title, string $facts, array $cfg, array &$usageLog,
+                           array &$failures, array &$stages): array
+{
+    $chain = [
+        (string) ($cfg['cloudflare_translation_model'] ?? '@cf/meta/llama-3.1-8b-instruct-fp8-fast'),
+        (string) ($cfg['cloudflare_translate_model'] ?? '@cf/meta/llama-3.1-8b-instruct-fast'),
+        (string) ($cfg['cloudflare_translate_fallback2_model'] ?? '@cf/meta/llama-3.3-70b-instruct-fp8-fast'),
+    ];
+    $names = ['primary', 'fallback1', 'fallback2'];
+    foreach ($chain as $i => $model) {
+        $err = '';
+        [$t, $f] = mt_via_llm_pair($title, $facts, $model, $cfg, $usageLog, $names[$i], $err);
+        if ($t !== '' && $f !== '') {
+            $stages[] = $names[$i];
+            return [$t, $f];
+        }
+        $failures[] = $err;
+    }
+    return ['', ''];
+}
+
 /**
- * Проверка качества перевода: русский текст, сохранённый маркер §§§,
- * длина >= 75% исходника, число предложений в пределах ±20%.
+ * Проверка качества перевода: русский текст, длина >= 75% исходника,
+ * число предложений в пределах ±20%.
  */
 function mt_translation_ok(string $src, string $out, string &$why): bool
 {
     $why = '';
     if ($out === '' || !mt_is_russian($out)) {
         $why = 'нет русского текста';
-        return false;
-    }
-    if (substr_count($src, '§§§') !== substr_count($out, '§§§')) {
-        $why = 'потерян маркер §§§';
         return false;
     }
     $sl = mb_strlen($src, 'UTF-8');
@@ -238,22 +345,6 @@ function mt_translate_text(string $text, array $cfg, array &$usageLog, array &$f
         $failures[] = $err;
     }
     return '';
-}
-
-/**
- * Перевести все сюжеты. Непереведённые удаляются из $sources.
- * Возвращает статистику: translated / failed / details.
- */
-/** Разделить переведённый текст на заголовок и facts по маркеру §§§. */
-function mt_split_pair(string $out): array
-{
-    $parts = explode('§§§', $out);
-    if (count($parts) < 2) {
-        return ['', ''];
-    }
-    $title = trim(array_shift($parts));
-    $facts = trim(implode('§§§', $parts));
-    return [$title, $facts];
 }
 
 /**
@@ -345,7 +436,7 @@ function mt_translate_sources(array &$sources, array $cfg, array &$usageLog): ar
 {
     $kept = [];
     $translated = 0;
-    $failed = [];
+    $fallbackDetails = [];
     $allowNmt = (bool) ($cfg['allow_nmt_translation'] ?? false);
 
     foreach ($sources as $it) {
@@ -362,58 +453,72 @@ function mt_translate_sources(array &$sources, array $cfg, array &$usageLog): ar
         $stages = [];
         $newTitle = $title;
         $newFacts = $facts;
+        $fallback = false;
 
         if ($titleNeed && $factsNeed) {
-            // Один вызов на сюжет вместо двух. Маркер §§§ не переводится.
-            $combined = $title . "\n§§§\n" . $facts;
-            $out = mt_translate_text($combined, $cfg, $usageLog, $fails, $stages);
-            [$t, $f] = mt_split_pair($out);
-            if ($t !== '' && $f !== '' && mt_is_russian($t) && mt_is_russian($f)) {
+            // JSON-пара вместо строкового маркера §§§.
+            [$t, $f] = mt_translate_pair($title, $facts, $cfg, $usageLog, $fails, $stages);
+            if ($t !== '' && $f !== '') {
                 $newTitle = $t;
                 $newFacts = $f;
             } else {
-                // Маркер потерян — старая схема с двумя вызовами.
-                $fails = [];
-                $stages = [];
-                $newTitle = mt_translate_text($title, $cfg, $usageLog, $fails, $stages);
-                $newFacts = mt_translate_text($facts, $cfg, $usageLog, $fails, $stages);
+                $fallback = true;
             }
         } elseif ($titleNeed) {
             $newTitle = mt_translate_text($title, $cfg, $usageLog, $fails, $stages);
+            if ($newTitle === ''
+                || (in_array('fallback_nmt', $stages, true) && !$allowNmt)) {
+                $fallback = true;
+                $newTitle = $title;
+            }
         } else {
             $newFacts = mt_translate_text($facts, $cfg, $usageLog, $fails, $stages);
+            if ($newFacts === ''
+                || (in_array('fallback_nmt', $stages, true) && !$allowNmt)) {
+                $fallback = true;
+                $newFacts = $facts;
+            }
         }
 
-        if ($newTitle === '' || $newFacts === ''
-            || !mt_is_russian($newTitle) || !mt_is_russian($newFacts)) {
-            $failed[] = [
+        if (!$fallback
+            && (($titleNeed && !mt_field_ok($title, $newTitle, true))
+                || ($factsNeed && !mt_field_ok($facts, $newFacts, false)))) {
+            $fallback = true;
+            $newTitle = $title;
+            $newFacts = $facts;
+        }
+
+        if ($fallback) {
+            // Перевод не критичен: сюжет остаётся в выпуске с исходным текстом.
+            if (in_array('fallback_nmt', $stages, true) && !$allowNmt) {
+                $fails[] = 'low_quality_nmt: fallback raw';
+            }
+            $it['translation_fallback_raw'] = 1;
+            $it['translation_stage'] = implode(',', array_values(array_unique($stages)));
+            $fallbackDetails[] = [
                 'title' => mb_substr($title, 0, 80),
                 'errors' => array_values(array_unique($fails)),
             ];
-            continue;
-        }
-
-        // NMT даёт грамматически «гладкий», но бессмысленный текст:
-        // по умолчанию такой сюжет в выпуск не пускаем.
-        $lowQuality = in_array('fallback_nmt', $stages, true);
-        if ($lowQuality && !$allowNmt) {
-            $failed[] = [
-                'title' => mb_substr($title, 0, 80),
-                'errors' => ['low_quality_nmt: сюжет отброшен (allow_nmt_translation=false)'],
-            ];
+            $kept[] = $it;
             continue;
         }
 
         $it['title'] = $newTitle;
         $it['facts'] = $newFacts;
         $it['translated'] = true;
-        $it['translation_mode'] = ($titleNeed && $factsNeed) ? 'combined' : 'single';
+        $it['translation_mode'] = ($titleNeed && $factsNeed) ? 'combined_json' : 'single';
         $it['translation_stage'] = implode(',', array_values(array_unique($stages)));
-        $it['translation_low_quality'] = $lowQuality ? 1 : 0;
+        $it['translation_low_quality'] = in_array('fallback_nmt', $stages, true) ? 1 : 0;
         $kept[] = $it;
         $translated++;
     }
 
     $sources = $kept;
-    return ['translated' => $translated, 'failed' => count($failed), 'details' => $failed];
+    return [
+        'translated' => $translated,
+        'failed' => 0,
+        'fallback_raw' => count($fallbackDetails),
+        'details' => $fallbackDetails,
+        'fallback_details' => $fallbackDetails,
+    ];
 }

@@ -52,6 +52,20 @@ function mp_atomic(string $path, string $data): void
     rename($tmp, $path);
 }
 
+/** Отметить пост опубликованным в state и запомнить заголовки на 7 дней. */
+function mp_mark_seen(array $state, array $q, string $now): array
+{
+    $seen = na100_prune_fps($state, 7);
+    foreach ((array) ($q['sources'] ?? []) as $src) {
+        $fp = na100_title_fp((string) ($src['title'] ?? ''));
+        if ($fp !== '') {
+            $seen[$fp] = $now;
+        }
+    }
+    $state['seen_titles'] = $seen;
+    return $state;
+}
+
 $dry = in_array('--dry', $argv ?? [], true);
 $cfg = na100_config();
 $today = date('Y-m-d');
@@ -87,10 +101,58 @@ $state['published'] = $state['published'] ?? [];
 $postId = (string) ($q['post_id'] ?? '');
 $status = (string) ($q['status'] ?? '');
 $created = strtotime((string) ($q['created_at'] ?? ''));
+$mid = '';
+
+// Под захваченным lock статус publishing — след упавшего запуска (сетевой
+// сбой, обрыв процесса). Не оставляем очередь залипшей: опубликованное
+// чиним в published, остальное помечаем failed (слот 12:00 освобождается).
+if ($status === 'publishing' && !$dry) {
+    $now = date('c');
+    $stateMid = (string) ($state['published'][$postId]['mid'] ?? '');
+    $queueMid = (string) ($q['message_id'] ?? '');
+    if ($stateMid !== '' || $queueMid !== '') {
+        $q['status'] = 'published';
+        $q['message_id'] = $stateMid !== '' ? $stateMid : $queueMid;
+        $q['published_at'] = (string) ($state['published'][$postId]['at']
+            ?? ($q['published_at'] ?? $now));
+        mp_atomic($queueFile, json_encode($q, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+        // Очередь сохранила mid, а state — нет: восстанавливаем и state,
+        // иначе пост не попадёт в антиповтор и статистику.
+        if ($stateMid === '') {
+            $state['published'][$postId] = [
+                'mid' => $queueMid,
+                'at' => (string) ($q['published_at'] ?? $now),
+                'hash' => (string) ($q['content_hash'] ?? ''),
+                'cta_target' => (string) ($q['cta_target'] ?? 'self'),
+                'has_reaction_call' => $q['has_reaction_call'] ?? null,
+            ];
+            $state = mp_mark_seen($state, $q, $now);
+            mp_atomic($stateFile, json_encode($state, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+        }
+        mp_publish_log('OK: восстановлен published ' . $q['message_id']);
+        flock($lock, LOCK_UN);
+        fclose($lock);
+        exit(0);
+    }
+    $q['status'] = 'failed';
+    $q['last_error'] = 'recovered: предыдущий запуск прерван на этапе публикации';
+    $q['last_attempt_at'] = $now;
+    mp_atomic($queueFile, json_encode($q, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+    mp_publish_log('WARN: publishing без mid помечен failed; проверьте канал и запустите повторно');
+    flock($lock, LOCK_UN);
+    fclose($lock);
+    exit(1);
+}
 
 try {
-    if ($status !== 'prepared') {
+    if ($status !== 'prepared' && $status !== 'failed') {
         throw new RuntimeException('статус очереди ' . $status . ', ждём prepared');
+    }
+    if ($status === 'failed' && trim((string) ($q['text'] ?? '')) === '') {
+        throw new RuntimeException('статус очереди failed без текста');
+    }
+    if ($status === 'failed') {
+        $report[] = 'RETRY=FAILED';
     }
     if (isset($state['published'][$postId])) {
         throw new RuntimeException('уже опубликовано по state');
@@ -102,7 +164,8 @@ try {
         throw new RuntimeException('post старше 36 часов, skipped_stale');
     }
     [$errors, $warnings] = na100_validate((string) ($q['text'] ?? ''), $cfg,
-        ['free_tail' => true, 'digest' => ($label === ''), 'channel' => $channel]);
+        ['free_tail' => true, 'digest' => ($label === ''), 'channel' => $channel,
+         'story_count' => count((array) ($q['sources'] ?? []))]);
     if ($errors) {
         throw new RuntimeException('валидатор: ' . implode('; ', $errors));
     }
@@ -159,6 +222,11 @@ try {
             throw new RuntimeException('нет mid в ответе MAX');
         }
         $now = date('c');
+        // Фиксируем mid сразу после отправки: если процесс оборвётся до
+        // записи state, очередь сохранит факт успешной публикации.
+        $q['message_id'] = $mid;
+        $q['published_at'] = $now;
+        mp_atomic($queueFile, json_encode($q, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
         $state['published'][$postId] = [
             'mid' => $mid,
             'at' => $now,
@@ -167,15 +235,9 @@ try {
             'has_reaction_call' => $q['has_reaction_call'] ?? null,
         ];
         // Запоминаем заголовки выпуска, чтобы они не повторились в следующие 7 дней.
-        $seen = na100_prune_fps($state, 7);
-        foreach ((array) ($q['sources'] ?? []) as $src) {
-            $fp = na100_title_fp((string) ($src['title'] ?? ''));
-            if ($fp !== '') {
-                $seen[$fp] = $now;
-            }
-        }
-        $state['seen_titles'] = $seen;
+        $state = mp_mark_seen($state, $q, $now);
         mp_atomic($stateFile, json_encode($state, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+        unset($q['last_error']);
         $q['status'] = 'published';
         $q['published_at'] = $now;
         $q['message_id'] = $mid;
@@ -200,6 +262,42 @@ try {
               implode("\n", $report) . "\n");
 } catch (Throwable $e) {
     $report[] = 'FAIL=' . $e->getMessage();
+    // Не оставляем очередь в publishing: иначе сетевой сбой блокирует
+    // и повтор, и (для слота 12:00) выход резервного поста плана.
+    try {
+        $cur = json_decode((string) @file_get_contents($queueFile), true);
+        if (!$dry && is_array($cur) && (string) ($cur['status'] ?? '') === 'publishing') {
+            $now = date('c');
+            $stateMid = (string) ($state['published'][$postId]['mid'] ?? '');
+            $midNow = $stateMid !== '' ? $stateMid : (string) ($cur['message_id'] ?? $mid);
+            if ($midNow !== '') {
+                $cur['status'] = 'published';
+                $cur['message_id'] = $midNow;
+                $cur['published_at'] = (string) ($state['published'][$postId]['at']
+                    ?? ($cur['published_at'] ?? $now));
+                if ($stateMid === '') {
+                    $state['published'][$postId] = [
+                        'mid' => $midNow,
+                        'at' => $now,
+                        'hash' => (string) ($cur['content_hash'] ?? ''),
+                        'cta_target' => (string) ($cur['cta_target'] ?? 'self'),
+                        'has_reaction_call' => $cur['has_reaction_call'] ?? null,
+                    ];
+                    $state = mp_mark_seen($state, $cur, $now);
+                    mp_atomic($stateFile, json_encode($state, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+                }
+                $report[] = 'RECOVERED=PUBLISHED';
+            } else {
+                $cur['status'] = 'failed';
+                $cur['last_error'] = $e->getMessage();
+                $cur['last_attempt_at'] = $now;
+                $report[] = 'RECOVERED=FAILED';
+            }
+            mp_atomic($queueFile, json_encode($cur, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+        }
+    } catch (Throwable $inner) {
+        $report[] = 'RECOVER_FAIL=' . $inner->getMessage();
+    }
     mp_atomic($cfg['queue_dir'] . '/publish-report-' . $today . $suffix . '.txt',
               implode("\n", $report) . "\n");
     mp_publish_log('FAIL: ' . $e->getMessage());

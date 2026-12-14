@@ -153,11 +153,13 @@ function noonTryPublish(string $dataDir): void
         $status = is_array($data) ? (string) ($data['status'] ?? '') : '';
     }
 
-    if ($status !== 'prepared') {
+    if ($status !== 'prepared' && $status !== 'publishing') {
         logLine('[noon] статус ' . $status . ' — публикация не требуется');
         return;
     }
 
+    // publishing без активного lock — след упавшего запуска. morning_publish
+    // под своим lock восстановит статус (published/failed) и освободит слот.
     $cmd = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/morning_publish.php')
          . ' --label noon --channel ainow 2>&1';
     logLine('[noon] публикация: ' . trim((string) @shell_exec($cmd)));

@@ -1,7 +1,8 @@
 <?php
 /**
  * Подготовка утренней новости ainow (Format 1, 12:00) на хостинге.
- * RSS -> отбор/скоринг -> Cloudflare gpt-oss-120b -> валидатор --free -> обложка GD -> очередь.
+ * RSS -> safety -> стоп-лист -> tech -> кластеры -> антиповтор -> скоринг ->
+ * квоты -> перевод (JSON, fallback raw) -> генерация -> обложка -> очередь.
  * Ничего не публикует в канал.
  */
 declare(strict_types=1);
@@ -19,17 +20,30 @@ function mp_log(string $line): void
     echo date('c') . ' ' . $line . "\n";
 }
 
-function mp_http_get(string $url, int $timeout = 20): ?string
+function mp_http_get(string $url, int $timeout = 20, int $stopAfterItems = 0): ?string
 {
     $ch = curl_init($url);
     $caFile = '/home/m/mitiba/0s3/blogger-data/russian_ca_bundle.pem';
+    $buf = '';
+    $aborted = false;
     $opts = [
-        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_RETURNTRANSFER => $stopAfterItems <= 0,
         CURLOPT_TIMEOUT => $timeout,
         CURLOPT_CONNECTTIMEOUT => 8,
         CURLOPT_USERAGENT => 'MAX-morning-news/1.0',
         CURLOPT_FOLLOWLOCATION => true,
     ];
+    if ($stopAfterItems > 0) {
+        // Крупные фиды (TechNode ~12 МБ) читаем до N закрытых item и обрываем.
+        $opts[CURLOPT_WRITEFUNCTION] = function ($ch, string $data) use (&$buf, &$aborted, $stopAfterItems): int {
+            $buf .= $data;
+            if (substr_count($buf, '</item>') >= $stopAfterItems) {
+                $aborted = true;
+                return 0;
+            }
+            return strlen($data);
+        };
+    }
     if (is_file($caFile)) {
         $opts[CURLOPT_CAINFO] = $caFile;
     }
@@ -37,6 +51,26 @@ function mp_http_get(string $url, int $timeout = 20): ?string
     $body = curl_exec($ch);
     $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
+    if ($stopAfterItems > 0) {
+        if ($buf === '') {
+            return null;
+        }
+        if ($aborted) {
+            $pos = 0;
+            for ($i = 0; $i < $stopAfterItems; $i++) {
+                $next = strpos($buf, '</item>', $pos);
+                if ($next === false) {
+                    break;
+                }
+                $pos = $next + 7;
+            }
+            return substr($buf, 0, $pos) . '</channel></rss>';
+        }
+        if ($code < 200 || $code >= 300) {
+            return null;
+        }
+        return $buf;
+    }
     if ($body === false || $code < 200 || $code >= 300) {
         return null;
     }
@@ -267,6 +301,293 @@ function mp_tokens(string $s): array
     return array_unique($m[0] ?? []);
 }
 
+/** Короткий заголовок для строк отчёта. */
+function mp_title60(string $s): string
+{
+    $s = trim(preg_replace('/\s+/u', ' ', $s) ?? $s);
+    return mb_substr($s, 0, 60, 'UTF-8');
+}
+
+/**
+ * Техно-релевантность: сильный сигнал в заголовке или в лиде (первые 400
+ * знаков фактов), а не в любом месте длинного текста. Короткие аббревиатуры
+ * (ИИ, AI, ML, GPU…) проверяются целым словом, чтобы «said» не считался AI.
+ */
+function mp_is_tech(array $it): bool
+{
+    $titleRaw = (string) ($it['title'] ?? '');
+    $factsRaw = (string) ($it['facts'] ?? '');
+    $title = str_replace('ё', 'е', mb_strtolower($titleRaw, 'UTF-8'));
+    $lead = $title . ' ' . mb_substr(
+        str_replace('ё', 'е', mb_strtolower($factsRaw, 'UTF-8')), 0, 400, 'UTF-8');
+
+    $short = ['ии', 'ai', 'ml', '3d', '5g', 'os', 'ssd', 'gpu', 'cpu', 'api', 'sdk',
+              'vpn', 'dns', 'sql', 'php', 'css', 'html', 'http', 'app', 'apps', 'dev',
+              'amd', 'crm', 'svg', 'chat'];
+    $long = ['нейросет', 'искусственн', 'чип', 'процессор', 'робот', 'код', 'кодинг',
+             'софт', 'software', 'linux', 'kubernetes', 'ноутбук', 'laptop', 'сервер',
+             'server', 'кластер', 'cluster', 'технол', 'интернет', 'internet',
+             'смартфон', 'smartphone', 'электрон', 'полупроводник', 'микросхем',
+             'прошивк', 'драйвер', 'облачн', 'кибербез', 'уязвим', 'алгоритм',
+             'цифров', 'приложен', 'платформ', 'platform', 'data center',
+             'semiconductor', 'hardware', 'gadget', 'device', 'algorithm', 'neural',
+             'generative', 'blockchain', 'crypto', 'developer', 'markdown', 'github',
+             'openai', 'anthropic', 'claude', 'gemini', 'chatgpt', 'microsoft',
+             'google', 'samsung', 'apple', 'huawei', 'asml', 'tsmc', 'nvidia',
+             'intel', 'gpt', 'llm', 'cyberattack', 'cybersecurity', 'cybercrime',
+             'cyberwar', 'cyber threat', 'chip', 'drone', 'quantum', 'robot', 'ios',
+             'macos', 'windows', 'android', 'machine learning',
+             'deep learning', '3d print', 'cloud computing', 'cloud service',
+             'cloud platform', 'касперск', 'битрикс', 'автоматизац', 'атак',
+             'autonom', 'python', 'мессенджер'];
+
+    $check = static function (string $hay, array $shortWords, array $longWords): bool {
+        foreach ($shortWords as $w) {
+            if (preg_match('/(?<![\p{L}\p{N}])' . preg_quote($w, '/')
+                . '(?![\p{L}\p{N}])/u', $hay)) {
+                return true;
+            }
+        }
+        foreach ($longWords as $w) {
+            if (mb_strpos($hay, $w) !== false) {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    if ($check($title, $short, $long)) {
+        return true;
+    }
+    // ИТ/IT — только в исходном регистре, иначе английское «it» даёт ложняк.
+    $rawLead = $titleRaw . ' ' . mb_substr($factsRaw, 0, 400, 'UTF-8');
+    if (preg_match('/(?<![\p{L}\p{N}])ИТ(?![\p{L}\p{N}])/u', $rawLead)
+        || preg_match('/(?<![\p{L}\p{N}])IT(?![\p{L}\p{N}])/u', $rawLead)) {
+        return true;
+    }
+    // В лиде — только сильные техно-сигналы. Широкие слова (software,
+    // platform, технология, интернет, social media, apps) в лиде не считаем:
+    // иначе общие новости с упоминанием технологий проходят как техно.
+    $leadShort = ['ml', '3d', '5g', 'os', 'ssd', 'gpu', 'cpu', 'api', 'sdk',
+                  'vpn', 'dns', 'sql', 'php', 'css', 'html', 'http', 'crm', 'svg'];
+    $leadLong = ['нейросет', 'искусственн', 'чип', 'процессор', 'полупроводник',
+                 'микросхем', 'gpt', 'llm', 'asml', 'tsmc', 'nvidia', 'intel',
+                 'amd', 'cyberattack', 'cybersecurity', 'cybercrime', 'cyberwar',
+                 'уязвим', 'кибербез', 'data center', 'semiconductor', 'quantum',
+                 'квант', 'blockchain', 'crypto', 'openai', 'anthropic', 'claude',
+                 'gemini', 'chatgpt', 'github', 'python', 'ios', 'macos', 'windows',
+                 'android', 'machine learning', 'deep learning', 'neural',
+                 'generative', 'algorithm', 'алгоритм', 'cloud computing',
+                 'cloud service', 'cloud platform', '3d print', 'drone',
+                 'microsoft', 'google', 'samsung', 'apple', 'huawei'];
+    return $check($lead, $leadShort, $leadLong);
+}
+
+function mp_jaccard(array $a, array $b): float
+{
+    if (!$a || !$b) {
+        return 0.0;
+    }
+    $inter = count(array_intersect($a, $b));
+    $union = count(array_unique(array_merge($a, $b)));
+    return $union ? $inter / $union : 0.0;
+}
+
+/** Авторитет источника — тот же вес, что в mp_score. */
+function mp_authority(array $it): int
+{
+    $authority = 5;
+    $urlHost = (string) parse_url((string) ($it['url'] ?? ''), PHP_URL_HOST);
+    $hay = $urlHost . ' ' . (string) ($it['hosts'] ?? '') . ' ' . (string) ($it['source'] ?? '');
+    foreach (['techcrunch.com' => 8, 'theverge.com' => 8, 'tomshardware.com' => 8,
+              'habr.com' => 7, 'opennet.ru' => 7, 'scmp.com' => 8,
+              'techradar.com' => 6, 'ieee.org' => 9, 'phys.org' => 7] as $host => $w) {
+        if (stripos($hay, $host) !== false) {
+            $authority = $w;
+        }
+    }
+    return $authority;
+}
+
+/** Диагностика кластеризации: максимальное сходство и число пар >= порога. */
+function mp_cluster_diag(array $items, float $threshold = 0.5): array
+{
+    $tokens = [];
+    foreach ($items as $it) {
+        $tokens[] = mp_tokens((string) ($it['title'] ?? ''));
+    }
+    $maxSim = 0.0;
+    $pairs = 0;
+    $n = count($tokens);
+    for ($i = 0; $i < $n; $i++) {
+        for ($j = $i + 1; $j < $n; $j++) {
+            $sim = mp_jaccard($tokens[$i], $tokens[$j]);
+            if ($sim > $maxSim) {
+                $maxSim = $sim;
+            }
+            if ($sim >= $threshold) {
+                $pairs++;
+            }
+        }
+    }
+    return ['max_sim' => $maxSim, 'pairs_ge' => $pairs];
+}
+
+function mp_item_key(array $it): string
+{
+    $url = trim((string) ($it['url'] ?? ''));
+    return $url !== '' ? $url : (string) ($it['title'] ?? '');
+}
+
+function mp_region_of(array $it): string
+{
+    $r = (string) ($it['primary_region'] ?? '');
+    if ($r === '') {
+        $r = (string) ($it['region'] ?? '');
+    }
+    return $r !== '' ? $r : 'world';
+}
+
+function mp_primary_source(array $it): string
+{
+    $s = (string) ($it['primary_source'] ?? '');
+    if ($s === '') {
+        $s = (string) ($it['source'] ?? '');
+    }
+    if ($s === '') {
+        return 'unknown';
+    }
+    $parts = array_map('trim', explode(',', $s));
+    return $parts[0] !== '' ? $parts[0] : 'unknown';
+}
+
+/**
+ * Отбор квот: 1 РФ + 1 Китай + 3 мира, добор по дырам РФ → мир → Китай,
+ * затем общий добор до target. Не больше 2 сюжетов на primary_source.
+ */
+function mp_select_quota(array $items, int $target, array &$report): array
+{
+    $quotas = ['ru' => 1, 'cn' => 1, 'world' => 3];
+    $cap = 2;
+    $selected = [];
+    $selectedKeys = [];
+    $feedCount = [];
+    $capSkipped = [];
+
+    $trySelect = static function (array $it) use (&$selected, &$selectedKeys, &$feedCount, &$capSkipped, $cap): bool {
+        $key = mp_item_key($it);
+        if ($key !== '' && isset($selectedKeys[$key])) {
+            return false;
+        }
+        $feed = mp_primary_source($it);
+        if (($feedCount[$feed] ?? 0) >= $cap) {
+            $capSkipped[$key] = true;
+            return false;
+        }
+        $selected[] = $it;
+        if ($key !== '') {
+            $selectedKeys[$key] = true;
+        }
+        $feedCount[$feed] = ($feedCount[$feed] ?? 0) + 1;
+        return true;
+    };
+
+    foreach ($quotas as $region => $need) {
+        foreach ($items as $it) {
+            if ($need <= 0) {
+                break;
+            }
+            if (mp_region_of($it) !== $region) {
+                continue;
+            }
+            if ($trySelect($it)) {
+                $need--;
+            }
+        }
+    }
+
+    foreach (['ru', 'world', 'cn'] as $region) {
+        $have = 0;
+        foreach ($selected as $s) {
+            if (mp_region_of($s) === $region) {
+                $have++;
+            }
+        }
+        $need = max(0, ($quotas[$region] ?? 0) - $have);
+        if ($need <= 0) {
+            continue;
+        }
+        foreach ($items as $it) {
+            if ($need <= 0) {
+                break;
+            }
+            if (mp_region_of($it) !== $region) {
+                continue;
+            }
+            if ($trySelect($it)) {
+                $need--;
+            }
+        }
+    }
+
+    foreach ($items as $it) {
+        if (count($selected) >= $target) {
+            break;
+        }
+        $trySelect($it);
+    }
+
+    $report[] = 'QUOTA_TOTAL: ' . count($selected) . '/' . $target;
+    if (count($selected) < 4) {
+        $report[] = 'QUOTA_MIN_VIOLATION: selected=' . count($selected) . ' < 4';
+    }
+    foreach ($quotas as $region => $need) {
+        $have = 0;
+        foreach ($selected as $s) {
+            if (mp_region_of($s) === $region) {
+                $have++;
+            }
+        }
+        $label = strtoupper($region);
+        $report[] = 'QUOTA_' . $label . ': selected=' . $have . '/' . $need;
+        if ($have < $need) {
+            if ($region === 'ru' && $have === 0) {
+                $report[] = 'QUOTA_RU_EMPTY: no candidates after filters';
+            } else {
+                $report[] = 'QUOTA_' . $label . '_SHORT: need ' . $need . ', selected ' . $have;
+            }
+        } elseif ($have > $need) {
+            $report[] = 'QUOTA_' . $label . '_OVER: quota ' . $need . ', selected ' . $have;
+        }
+    }
+
+    $capFeeds = [];
+    foreach ($items as $it) {
+        $key = mp_item_key($it);
+        if (isset($capSkipped[$key])) {
+            $capFeeds[mp_primary_source($it)] = true;
+        }
+    }
+    foreach (array_keys($capFeeds) as $feed) {
+        $report[] = 'QUOTA_SOURCE_CAP ' . $feed . ' cap=' . $cap;
+    }
+
+    foreach ($items as $it) {
+        $key = mp_item_key($it);
+        if ($key !== '' && isset($selectedKeys[$key])) {
+            continue;
+        }
+        $reason = isset($capSkipped[$key]) ? 'cap' : 'rank';
+        $report[] = 'QUOTA_SKIP total=' . ($it['total'] ?? '?')
+                  . ' region=' . mp_region_of($it)
+                  . ' source=' . mp_primary_source($it)
+                  . ' reason=' . $reason
+                  . ' | ' . mp_title60((string) ($it['title'] ?? ''));
+    }
+
+    return $selected;
+}
+
 /**
  * Объединить близкие заголовки в кластеры вместо простого удаления дублей.
  * В кластере остаётся один представитель, но facts всех источников сливаются,
@@ -283,9 +604,7 @@ function mp_merge_clusters(array $items, float $threshold = 0.5): array
             if (!$tokens || !$c['tokens']) {
                 continue;
             }
-            $inter = count(array_intersect($tokens, $c['tokens']));
-            $union = count(array_unique(array_merge($tokens, $c['tokens'])));
-            $sim = $union ? $inter / $union : 0.0;
+            $sim = mp_jaccard($tokens, $c['tokens']);
             if ($sim > $bestSim) {
                 $bestSim = $sim;
                 $best = $k;
@@ -300,15 +619,30 @@ function mp_merge_clusters(array $items, float $threshold = 0.5): array
     $out = [];
     foreach ($clusters as $c) {
         $group = $c['items'];
-        $rep = $group[0];
+        // Лучшая версия: свежесть → авторитет → длина фактов.
+        $best = $group[0];
+        $bestRank = null;
+        foreach ($group as $g) {
+            $rank = [(int) ($g['ts'] ?? 0), mp_authority($g),
+                     mb_strlen((string) ($g['facts'] ?? ''), 'UTF-8')];
+            if ($bestRank === null || $rank > $bestRank) {
+                $bestRank = $rank;
+                $best = $g;
+            }
+        }
+        $rep = $best;
         $sources = [];
         $regions = [];
         $hosts = [];
         $factsParts = [];
+        $sourceRepeats = [];
         foreach ($group as $g) {
             $s = (string) ($g['source'] ?? '');
-            if ($s !== '' && !in_array($s, $sources, true)) {
-                $sources[] = $s;
+            if ($s !== '') {
+                $sourceRepeats[$s] = ($sourceRepeats[$s] ?? 0) + 1;
+                if (!in_array($s, $sources, true)) {
+                    $sources[] = $s;
+                }
             }
             $r = (string) ($g['region'] ?? 'world');
             if (!in_array($r, $regions, true)) {
@@ -323,10 +657,18 @@ function mp_merge_clusters(array $items, float $threshold = 0.5): array
         $rep['source'] = implode(', ', $sources);
         $rep['sources'] = $sources;
         $rep['source_count'] = count($sources);
+        $rep['primary_source'] = (string) ($best['source'] ?? ($sources[0] ?? 'unknown'));
         $rep['regions'] = $regions;
+        $rep['primary_region'] = (string) ($best['region'] ?? ($regions[0] ?? 'world'));
         $rep['hosts'] = implode(' ', array_keys($hosts));
         $rep['facts'] = mp_merge_facts('', implode(' ', $factsParts));
         $rep['cluster_size'] = count($group);
+        $rep['source_warnings'] = [];
+        foreach ($sourceRepeats as $s => $n) {
+            if ($n > 2) {
+                $rep['source_warnings'][] = $s . ' ×' . $n;
+            }
+        }
         $out[] = $rep;
     }
     return $out;
@@ -345,15 +687,7 @@ function mp_score(array $it, array $now): array
     }
     $influence = min(10, 2 + $signals * 2);
     $novelty = 10;
-    $authority = 5;
-    $hay = (string) ($it['hosts'] ?? '') . ' ' . (string) ($it['source'] ?? '');
-    foreach (['techcrunch.com' => 8, 'theverge.com' => 8, 'tomshardware.com' => 8,
-              'habr.com' => 7, 'opennet.ru' => 7, 'scmp.com' => 8,
-              'techradar.com' => 6, 'ieee.org' => 9, 'phys.org' => 7] as $host => $w) {
-        if (stripos($hay, $host) !== false) {
-            $authority = $w;
-        }
-    }
+    $authority = mp_authority($it);
     // Подтверждение несколькими источниками: 1 -> 6, 2 -> 9, 3+ -> 10.
     $n = max(1, (int) ($it['source_count'] ?? 1));
     $corroboration = min(10, 6 + ($n - 1) * 3);
@@ -596,7 +930,7 @@ foreach (($feeds['feeds'] ?? []) as $feed) {
     if (($feed['status'] ?? '') !== 'ok') {
         continue;
     }
-    $xml = mp_http_get((string) $feed['url'], 25);
+    $xml = mp_http_get((string) $feed['url'], 25, 24);
     if (!$xml) {
         $report[] = 'FEED_FAIL ' . ($feed['name'] ?? '?');
         continue;
@@ -673,6 +1007,7 @@ $report[] = 'SAFETY_FILTER in=' . $safetyIn . ' left=' . count($items)
           . ' org=' . count($orgPatterns) . ' violence=' . count($violencePatterns);
 
 // Защита от повтора между выпусками: заголовки, уже опубликованные за 7 дней.
+// Проверка применяется после кластеризации — к заголовку представителя.
 $statePath = (string) $cfg['state_file'];
 $stateRaw = is_file($statePath) ? @file_get_contents($statePath) : false;
 $stateData = $stateRaw === false ? [] : json_decode((string) $stateRaw, true);
@@ -680,13 +1015,74 @@ if (!is_array($stateData)) {
     $stateData = [];
 }
 $recentFp = na100_recent_fps($stateData, 7);
-$repeatSeen = [];
+
+$stop = json_decode((string) @file_get_contents($cfg['stop_file']), true);
+$exclude = array_map('mb_strtolower', (array) ($stop['exclude_topics'] ?? []));
+$topicIn = count($items);
+$topicFiltered = [];
+$topicDropped = 0;
+foreach ($items as $it) {
+    $hay = mb_strtolower($it['title'] . ' ' . $it['facts'], 'UTF-8');
+    $hit = '';
+    foreach ($exclude as $phrase) {
+        if ($phrase !== '' && mb_strpos($hay, $phrase, 0, 'UTF-8') !== false) {
+            $hit = $phrase;
+            break;
+        }
+    }
+    if ($hit !== '') {
+        $report[] = 'DROP_TOPIC ' . $hit . ' | ' . mp_title60((string) ($it['title'] ?? ''));
+        $topicDropped++;
+        continue;
+    }
+    $topicFiltered[] = $it;
+}
+$items = $topicFiltered;
+$report[] = 'TOPIC_FILTER in=' . $topicIn . ' left=' . count($items)
+          . ' dropped=' . $topicDropped;
+
+$techIn = count($items);
+$techFiltered = [];
+$techDropped = 0;
+foreach ($items as $it) {
+    if (!mp_is_tech($it)) {
+        $report[] = 'DROP_NOT_TECH no-title-lead-signal | '
+                  . mp_title60((string) ($it['title'] ?? ''));
+        $techDropped++;
+        continue;
+    }
+    $techFiltered[] = $it;
+}
+$items = $techFiltered;
+$report[] = 'TECH_FILTER in=' . $techIn . ' left=' . count($items)
+          . ' dropped=' . $techDropped;
+
+$clusterDiag = mp_cluster_diag($items);
+$beforeClusters = count($items);
+$items = mp_merge_clusters($items);
+$merged = $beforeClusters - count($items);
+$clusterMax = 0;
+foreach ($items as $it) {
+    $clusterMax = max($clusterMax, (int) ($it['cluster_size'] ?? 1));
+    foreach ((array) ($it['source_warnings'] ?? []) as $warn) {
+        $report[] = 'CLUSTER_SOURCE_WARN ' . $warn . ' | '
+                  . mp_title60((string) ($it['title'] ?? ''));
+    }
+}
+$report[] = 'CLUSTERS in=' . $beforeClusters . ' left=' . count($items)
+          . ' merged=' . $merged
+          . ' max=' . $clusterMax
+          . ' max_sim=' . number_format((float) $clusterDiag['max_sim'], 2, '.', '')
+          . ' pairs_ge_0.5=' . (int) $clusterDiag['pairs_ge'];
+
+// Антиповтор — после кластеризации, по заголовку представителя кластера.
 $repeatIn = count($items);
+$repeatSeen = [];
 $repeatSafe = [];
 foreach ($items as $it) {
     $fp = na100_title_fp((string) ($it['title'] ?? ''));
     if ($fp === '' || isset($recentFp[$fp]) || isset($repeatSeen[$fp])) {
-        $report[] = 'DROP_REPEAT ' . $fp . ' | ' . mb_substr((string) ($it['title'] ?? ''), 0, 60);
+        $report[] = 'DROP_REPEAT ' . $fp . ' | ' . mp_title60((string) ($it['title'] ?? ''));
         continue;
     }
     $repeatSeen[$fp] = true;
@@ -696,81 +1092,26 @@ $items = $repeatSafe;
 $report[] = 'REPEAT_FILTER in=' . $repeatIn . ' left=' . count($items)
           . ' known=' . count($recentFp);
 
-$stop = json_decode((string) @file_get_contents($cfg['stop_file']), true);
-$exclude = array_map('mb_strtolower', (array) ($stop['exclude_topics'] ?? []));
-$filtered = [];
-foreach ($items as $it) {
-    $hay = mb_strtolower($it['title'] . ' ' . $it['facts'], 'UTF-8');
-    $bad = false;
-    foreach ($exclude as $phrase) {
-        if ($phrase !== '' && mb_strpos($hay, $phrase, 0, 'UTF-8') !== false) {
-            $bad = true;
-            break;
-        }
-    }
-    if (!$bad) {
-        $filtered[] = $it;
-    }
-}
-$techKeys = ['нейросет', 'искусственн', 'чип', 'процессор', 'gpu', 'cpu', 'модел',
-             'model', 'робот', 'robot', 'код', 'кодинг', 'software', 'linux',
-             'kubernetes', 'apple', 'google', 'nvidia', 'openai', 'anthropic',
-             'black friday', 'ноутбук', 'laptop', 'сервер', 'server', 'кластер',
-             'cluster', 'технол', 'internet', 'интернет', 'kindle', 'смартфон',
-             'smartphone', 'электрон'];
-$techFiltered = [];
-foreach ($filtered as $it) {
-    $hay = mb_strtolower($it['title'] . ' ' . $it['facts'], 'UTF-8');
-    $isTech = false;
-    foreach ($techKeys as $k) {
-        if (mb_strpos($hay, $k, 0, 'UTF-8') !== false) {
-            $isTech = true;
-            break;
-        }
-    }
-    if ($isTech) {
-        $techFiltered[] = $it;
-    }
-}
-$filtered = $techFiltered;
-$beforeClusters = count($filtered);
-$items = mp_merge_clusters($filtered);
-$clusterMax = 0;
-foreach ($items as $it) {
-    $clusterMax = max($clusterMax, (int) ($it['cluster_size'] ?? 1));
-}
-$report[] = 'CLUSTERS in=' . $beforeClusters . ' left=' . count($items)
-          . ' max=' . $clusterMax;
+$scoreIn = count($items);
 foreach ($items as &$it) {
     $it = mp_score($it, $now);
 }
 unset($it);
 usort($items, fn($a, $b) => $b['total'] <=> $a['total']);
-$items = array_values(array_filter($items, fn($x) => $x['total'] >= 5.0));
+$scoreFiltered = [];
+foreach ($items as $it) {
+    if (($it['total'] ?? 0) < 5.0) {
+        $report[] = 'DROP_LOW_SCORE total=' . ($it['total'] ?? '?')
+                  . ' | ' . mp_title60((string) ($it['title'] ?? ''));
+        continue;
+    }
+    $scoreFiltered[] = $it;
+}
+$items = $scoreFiltered;
+$report[] = 'SCORE_FILTER in=' . $scoreIn . ' left=' . count($items)
+          . ' dropped=' . ($scoreIn - count($items)) . ' min=5.0';
 
 $selected = [];
-foreach (['ru' => 1, 'cn' => 1, 'world' => 3] as $region => $quota) {
-    $used = 0;
-    foreach ($items as $it) {
-        if ($used >= $quota) {
-            break;
-        }
-        $regions = $it['regions'] ?? [$it['region'] ?? 'world'];
-        if (in_array($region, $regions, true) && !in_array($it['title'], array_column($selected, 'title'), true)) {
-            $selected[] = $it;
-            $used++;
-        }
-    }
-}
-foreach ($items as $it) {
-    if (count($selected) >= 5) {
-        break;
-    }
-    if (!in_array($it['title'], array_column($selected, 'title'), true)) {
-        $it['backfilled'] = true;
-        $selected[] = $it;
-    }
-}
 $frozenUsed = false;
 if ($sourcesFile !== '' && is_file($sourcesFile)) {
     $frozen = json_decode((string) file_get_contents($sourcesFile), true);
@@ -778,7 +1119,11 @@ if ($sourcesFile !== '' && is_file($sourcesFile)) {
         $selected = $frozen;
         $frozenUsed = true;
         $report[] = 'FROZEN_SOURCES=yes';
+        $report[] = 'QUOTA_TOTAL: ' . count($selected) . '/5';
     }
+}
+if (!$frozenUsed) {
+    $selected = mp_select_quota($items, 5, $report);
 }
 $enriched = 0;
 $enrichedTop = 0;
@@ -832,6 +1177,11 @@ if (!$frozenUsed && $thinIdx) {
     $thinCount = count($thinIdx);
     $titles = array_column($selected, 'title');
     $backfilled = 0;
+    $feedCounts = [];
+    foreach ($selected as $s) {
+        $f = mp_primary_source($s);
+        $feedCounts[$f] = ($feedCounts[$f] ?? 0) + 1;
+    }
     foreach ($items as $cand) {
         if ($backfilled >= $thinCount) {
             break;
@@ -849,9 +1199,24 @@ if (!$frozenUsed && $thinIdx) {
         if (mb_strlen((string) ($cand['facts'] ?? ''), 'UTF-8') < $minFacts) {
             continue;
         }
-        $idx = array_shift($thinIdx);
+        $idx = $thinIdx[0] ?? null;
+        if ($idx === null) {
+            break;
+        }
+        $old = $selected[$idx];
+        $oldFeed = mp_primary_source($old);
+        $newFeed = mp_primary_source($cand);
+        if ($newFeed !== $oldFeed && ($feedCounts[$newFeed] ?? 0) >= 2) {
+            $report[] = 'QUOTA_SOURCE_CAP ' . $newFeed . ' cap=2 | ' . mp_title60($ct);
+            continue;
+        }
+        array_shift($thinIdx);
         $selected[$idx] = $cand;
         $titles[] = $ct;
+        $feedCounts[$oldFeed] = max(0, ($feedCounts[$oldFeed] ?? 1) - 1);
+        $feedCounts[$newFeed] = ($feedCounts[$newFeed] ?? 0) + 1;
+        $report[] = 'THIN_REPLACE old=' . mp_title60((string) ($old['title'] ?? ''))
+                  . ' new=' . mp_title60($ct);
         $backfilled++;
     }
     $report[] = 'THIN_DROPPED=' . $thinCount . ' BACKFILLED=' . $backfilled;
@@ -883,9 +1248,10 @@ $usageLog = [];
 $tr = mt_translate_sources($selected, $cfg, $usageLog);
 $translated = (int) ($tr['translated'] ?? 0);
 $translationFailed = (int) ($tr['failed'] ?? 0);
-if ($translationFailed > 0) {
-    $first = (array) (($tr['details'] ?? [])[0] ?? []);
-    $report[] = 'TRANSLATION_FAIL=' . $translationFailed
+$translationFallback = (int) ($tr['fallback_raw'] ?? 0);
+if ($translationFallback > 0) {
+    $first = (array) (($tr['fallback_details'] ?? [])[0] ?? []);
+    $report[] = 'TRANSLATION_FAIL=' . $translationFallback . ' fallback_raw=1'
               . ' first=' . (string) ($first['title'] ?? '')
               . ' errors=' . json_encode((array) ($first['errors'] ?? []), JSON_UNESCAPED_UNICODE);
 }
@@ -897,14 +1263,70 @@ foreach ($usageLog as $u) {
 }
 mp_atomic_write($cfg['queue_dir'] . '/translation-usage-' . $now['date'] . $suffix . '.json',
                 json_encode($usageLog, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
-if ($translationFailed > 0) {
+if (!empty($tr['details'])) {
     mp_atomic_write($cfg['queue_dir'] . '/translation-fail-' . $now['date'] . $suffix . '.json',
                     json_encode($tr['details'] ?? [], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
 }
+if ($translationFallback > 0) {
+    foreach ((array) ($tr['fallback_details'] ?? []) as $d) {
+        $report[] = 'TRANSLATION_FALLBACK_RAW ' . mp_title60((string) ($d['title'] ?? ''));
+    }
+    $report[] = 'TRANSLATION_FALLBACK_RAW_COUNT=' . $translationFallback;
+}
+
 $before = count($selected);
-$selected = array_values(array_filter($selected, 'mp_informative'));
+$afterInformative = [];
+foreach ($selected as $it) {
+    if (!empty($it['translation_fallback_raw'])) {
+        // Непереведённый сюжет не выбрасываем: пусть уходит в генерацию как есть.
+        if (trim((string) ($it['facts'] ?? '')) === '') {
+            $report[] = 'DROP_SHORT len=0 fallback_raw=1 | '
+                      . mp_title60((string) ($it['title'] ?? ''));
+            continue;
+        }
+        if (!mp_informative($it)) {
+            $report[] = 'SHORT_FALLBACK_RAW len='
+                      . mb_strlen((string) ($it['facts'] ?? ''), 'UTF-8') . ' | '
+                      . mp_title60((string) ($it['title'] ?? ''));
+        }
+        $afterInformative[] = $it;
+        continue;
+    }
+    if (mp_informative($it)) {
+        $afterInformative[] = $it;
+        continue;
+    }
+    $report[] = 'DROP_SHORT len=' . mb_strlen((string) ($it['facts'] ?? ''), 'UTF-8')
+              . ' | ' . mp_title60((string) ($it['title'] ?? ''));
+}
+$selected = $afterInformative;
 $droppedShort = $before - count($selected);
 $N = count($selected);
+if ($N < 1) {
+    // Жёсткий стоп только при полном отсутствии сюжетов; 1–3 допускаем
+    // с предупреждением QUOTA_MIN_VIOLATION.
+    $report[] = 'NO_STORIES: selected=0 after filters/translation';
+    $failedQueue = [
+        'schema_version' => 1,
+        'post_id' => 'ainow-morning-' . $now['date'] . $suffix,
+        'date' => $now['date'],
+        'status' => 'failed',
+        'created_at' => date('c'),
+        'model' => $cfg['cloudflare_model'],
+        'prompt_version' => 4,
+        'sources' => $selected,
+        'cta_target' => 'self',
+        'validation_errors' => ['NO_STORIES'],
+        'attempts' => 0,
+        'last_error' => 'NO_STORIES',
+    ];
+    mp_atomic_write($cfg['queue_dir'] . '/' . $now['date'] . $suffix . '.json',
+                    json_encode($failedQueue, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+    mp_atomic_write($cfg['queue_dir'] . '/report-' . $now['date'] . $suffix . '.txt',
+                    implode("\n", $report) . "\n");
+    mp_log('FAIL: ' . implode('; ', $report));
+    exit(1);
+}
 $factsTotal = 0;
 $factsMax = 0;
 foreach ($selected as $it) {
@@ -918,6 +1340,7 @@ $report[] = 'SOURCES_TOTAL=' . count($items)
           . ' TRANSLATED=' . $translated . ' TRANSLATION_TOKENS=' . $translationTokens
           . ' NEURONS=' . round($translationNeurons, 3)
           . ' DROPPED_UNTRANSLATED=' . $translationFailed
+          . ' FALLBACK_RAW=' . $translationFallback
           . ' DROPPED_SHORT=' . $droppedShort . ' SELECTED=' . $N;
 
 $sources = '';
@@ -938,12 +1361,12 @@ $promptTemplate = <<<'PROMPT'
 
 СТРУКТУРА:
 - Первая строка — жирный заголовок до 60 знаков без точки. Заголовок отражает главную тему выпуска, а не перечисляет все сюжеты.
-- Далее — ровно 5 блоков, по одному на каждый сюжет, в том же порядке, что и на входе. Не объединяй два сюжета в один блок и не разбивай один сюжет на два.
+- Далее — ровно {{N}} блоков, по одному на каждый сюжет, в том же порядке, что и на входе. Не объединяй два сюжета в один блок и не разбивай один сюжет на два. Блоков должно быть ровно столько, сколько сюжетов на входе.
 - Каждый блок начинается с жирного подзаголовка (2–5 слов, без точки).
 - Каждый блок содержит 2–4 предложения (что произошло и почему это важно), не короче 300 знаков; в среднем 400–600, чтобы выйти на общую длину.
 - Между блоками — пустая строка. Под жирным подзаголовком пустой строки быть не должно, текст идет сразу за ним.
-- Общая длина 2000–3500 знаков, распредели равномерно между блоками.
-- Жирным выделяй ТОЛЬКО заголовок, подзаголовки блоков и строку подписки. Других жирных сегментов быть не должно.
+- Общая длина 2000–3500 знаков, распредели равномерно между блоками. Завершающий абзац — обычным текстом, без жирного подзаголовка.
+- Жирным выделяй ТОЛЬКО заголовок, подзаголовки блоков (ровно {{N}}) и строку подписки. Других жирных сегментов быть не должно.
 - CTA, реакция и вопрос — по желанию, только в конце. Подписка — строго одной строкой: > **Подписывайтесь на AI** — фраза. Обратные кавычки не используй.
 
 ФАКТЫ И ТОН:
@@ -961,6 +1384,7 @@ $promptTemplate = <<<'PROMPT'
 - Писать конструкции «это не просто X, это Y».
 - Ставить перечисления ровно из трёх прилагательных подряд.
 - Использовать канцелярит («является», «осуществляет», «в рамках», «играет роль») и слова-усилители («ключевой», «важно отметить», «беспрецедентный»).
+- Добавлять блоки, которых нет во входе, — в том числе «Итоги выпуска», «Итоги дня», «Главное за сутки» и любые другие обобщающие жирные подзаголовки.
 
 Верни только готовый текст поста.
 PROMPT;
@@ -991,7 +1415,7 @@ while ($text !== '') {
     $text = mp_fix_air_headline($text);
     $text = mp_insert_credit($text, $creditLine);
     [$errors, $warnings] = na100_validate($text, $cfg, ['free_tail' => true, 'digest' => true, 'channel' => 'ainow',
-        'min_len' => $minLen, 'max_len' => 3500]);
+        'min_len' => $minLen, 'max_len' => 3500, 'story_count' => $N]);
     $validationWarnings = $warnings;
     if (!$errors) {
         break;
@@ -1023,7 +1447,7 @@ if ($text === '') {
         'status' => 'failed',
         'created_at' => date('c'),
         'model' => $cfg['cloudflare_model'],
-        'prompt_version' => 3,
+        'prompt_version' => 4,
         'sources' => $selected,
         'cta_target' => 'self',
         'validation_errors' => $validationErrors,
@@ -1079,7 +1503,7 @@ $queue = [
     'status' => 'prepared',
     'created_at' => date('c'),
     'model' => $cfg['cloudflare_model'],
-    'prompt_version' => 3,
+    'prompt_version' => 4,
     'sources' => $selected,
     'cta_target' => 'self',
     'cta_label' => 'AI',
@@ -1110,4 +1534,7 @@ if ($validationWarnings) {
 }
 mp_atomic_write($cfg['queue_dir'] . '/report-' . $now['date'] . $suffix . '.txt',
                 implode("\n", $report) . "\n");
-mp_log('OK: ' . implode(' | ', $report));
+$logReport = array_values(array_filter($report, static function (string $line): bool {
+    return !preg_match('/^(?:DROP_|QUOTA_SKIP|THIN_REPLACE|CLUSTER_SOURCE_WARN|SHORT_FALLBACK_RAW|TRANSLATION_FALLBACK_RAW )/', $line);
+}));
+mp_log('OK: ' . implode(' | ', $logReport));

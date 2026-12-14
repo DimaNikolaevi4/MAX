@@ -167,8 +167,14 @@ function mc_short_title(string $s): string
 }
 
 function mc_make_cover(string $bgFile, string $font, string $outFile,
-                       array $sources, string $date, array $titles = []): void
+                       array $sources, string $date, array $titles = [],
+                       array $opts = []): void
 {
+    // Надписи слота: у утреннего выпуска свои, у дневного разбора — свои.
+    $timeLabel = (string) ($opts['time'] ?? '7:00');
+    $kicker = (string) ($opts['kicker'] ?? 'Ежедневный утренний обзор');
+    $section = (string) ($opts['section'] ?? 'Ф О Р М А Т');
+
     $im = mc_crop_16x9($bgFile);
     imagealphablending($im, true);
     $bright = mc_brightness($im) > 110;
@@ -180,15 +186,15 @@ function mc_make_cover(string $bgFile, string $font, string $outFile,
     $gray = imagecolorallocate($im, 150, 165, 190);
     $line = imagecolorallocate($im, 70, 90, 120);
 
-    imagettftext($im, 42, 0, 70, 95, $gray, $font, '7:00');
+    imagettftext($im, 42, 0, 70, 95, $gray, $font, $timeLabel);
     imagettftext($im, 96, 0, 70, 320, $white, $font, 'Новости ИИ');
     imagettftext($im, 96, 0, 70, 440, $white, $font, 'и технологии');
     imagettftext($im, 48, 0, 70, 570, $green, $font, mc_ru_date($date));
-    imagettftext($im, 36, 0, 70, 655, $gray, $font, 'Ежедневный утренний обзор');
+    imagettftext($im, 36, 0, 70, 655, $gray, $font, $kicker);
     imagettftext($im, 30, 0, 70, 745, $gray, $font, 'max.ru/channel_ainow');
 
     imageline($im, 900, 60, 900, 840, $line);
-    imagettftext($im, 34, 0, 970, 100, $white, $font, 'Ф О Р М А Т');
+    imagettftext($im, 34, 0, 970, 100, $white, $font, $section);
     $y = 215;
     foreach (array_slice($sources, 0, 5) as $i => $src) {
         $num = str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT);
