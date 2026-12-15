@@ -133,6 +133,9 @@ function mt_via_translator(string $text, array $cfg, array &$usageLog, string &$
         $err = $model . ': ' . $why;
         return '';
     }
+    if ($why !== '') {
+        $GLOBALS['mt_quality_warnings'][] = $model . ': ' . $why;
+    }
     $usageLog[] = ['model' => $model, 'stage' => 'translator', 'tokens' => $tokens,
                    'neurons' => $neurons];
     return $out;
@@ -141,13 +144,16 @@ function mt_via_translator(string $text, array $cfg, array &$usageLog, string &$
 function mt_via_llm(string $text, string $model, array $cfg, array &$usageLog,
                     string $stage, string &$err): string
 {
-    $prompt = "Ты — переводчик технических текстов с английского на русский. "
-            . "Переведи текст ниже максимально точно.\n"
+    $prompt = "Ты — переводчик-редактор технических текстов с английского на русский. "
+            . "Переведи текст ниже точно и естественным русским языком.\n"
             . "Правила:\n"
             . "- Не добавляй никакой информации, которой нет в исходном тексте.\n"
-            . "- Не сокращай и не пересказывай — переводи каждый абзац.\n"
+            . "- Не сокращай и не пересказывай — переводи каждый абзац и сохраняй все факты.\n"
+            . "- Не объединяй и не дроби предложения без необходимости; сохраняй структуру оригинала.\n"
+            . "- Пиши естественным русским языком, без кальки и английского порядка слов.\n"
             . "- Технические термины переводи общепринятыми русскими эквивалентами; "
-            . "если эквивалента нет — оставь английский термин в скобках.\n"
+            . "если эквивалента нет — оставь английский термин в скобках. "
+            . "Имена и компании — в общепринятой русской транслитерации; при сомнении оставь оригинал в скобках.\n"
             . "- Если предложение синтаксически сломано, восстанови наиболее вероятный смысл, "
             . "но не добавляй новых сущностей.\n"
             . "Верни только перевод, без комментариев.\n\n"
@@ -168,6 +174,9 @@ function mt_via_llm(string $text, string $model, array $cfg, array &$usageLog,
     if (!mt_translation_ok($text, $out, $why)) {
         $err = $model . ': ' . $why;
         return '';
+    }
+    if ($why !== '') {
+        $GLOBALS['mt_quality_warnings'][] = $model . ': ' . $why;
     }
     $usageLog[] = ['model' => $model, 'stage' => $stage, 'tokens' => $tokens,
                    'neurons' => $neurons];
@@ -224,10 +233,14 @@ function mt_via_llm_pair(string $title, string $facts, string $model, array $cfg
                          array &$usageLog, string $stage, string &$err): array
 {
     $input = json_encode(['title' => $title, 'text' => $facts], JSON_UNESCAPED_UNICODE);
-    $prompt = "Ты — переводчик технических текстов с английского на русский. "
-            . "Переведи поля title и text. Не добавляй информацию, которой нет в исходнике, "
-            . "не сокращай и не пересказывай. Технические термины переводи общепринятыми "
-            . "русскими эквивалентами; если эквивалента нет — оставь английский термин в скобках. "
+    $prompt = "Ты — переводчик-редактор технических текстов с английского на русский. "
+            . "Переведи поля title и text точно и естественным русским языком. "
+            . "Правила: не добавляй информацию, которой нет в исходнике; не сокращай и не пересказывай; "
+            . "не объединяй и не дроби предложения без необходимости, сохраняй все факты и структуру; "
+            . "пиши естественным русским без кальки и английского порядка слов; "
+            . "технические термины переводи общепринятыми русскими эквивалентами, "
+            . "при отсутствии эквивалента оставь английский термин в скобках; "
+            . "имена и компании — в общепринятой русской транслитерации, при сомнении оставь оригинал в скобках. "
             . "Верни строго JSON без пояснений и markdown: "
             . "{\"title\": \"...\", \"text\": \"...\"}.\n\n"
             . "ВХОД:\n" . $input;
@@ -254,6 +267,9 @@ function mt_via_llm_pair(string $title, string $facts, string $model, array $cfg
         || !mt_translation_ok($facts, $f, $why)) {
         $err = $model . ': ' . ($why !== '' ? $why : 'нет русского текста');
         return ['', ''];
+    }
+    if ($why !== '') {
+        $GLOBALS['mt_quality_warnings'][] = $model . ': ' . $why;
     }
     $usageLog[] = ['model' => $model, 'stage' => $stage, 'tokens' => $tokens,
                    'neurons' => $neurons];
@@ -283,8 +299,9 @@ function mt_translate_pair(string $title, string $facts, array $cfg, array &$usa
 }
 
 /**
- * Проверка качества перевода: русский текст, длина >= 75% исходника,
- * число предложений в пределах ±20%.
+ * Проверка качества перевода: русский текст и длина >= 75% исходника —
+ * жёсткие; число предложений вне ±20% — только предупреждение (модель может
+ * объединять предложения, не сокращая текст).
  */
 function mt_translation_ok(string $src, string $out, string &$why): bool
 {
@@ -303,8 +320,7 @@ function mt_translation_ok(string $src, string $out, string &$why): bool
         $sc = count(preg_split('/[.!?…]+/u', $src, -1, PREG_SPLIT_NO_EMPTY) ?: []);
         $oc = count(preg_split('/[.!?…]+/u', $out, -1, PREG_SPLIT_NO_EMPTY) ?: []);
         if ($sc >= 3 && ($oc < (int) ($sc * 0.8) || $oc > (int) ceil($sc * 1.25))) {
-            $why = 'число предложений вне ±20% (' . $oc . '/' . $sc . ')';
-            return false;
+            $why = 'число предложений вне ±20% (' . $oc . '/' . $sc . ') — предупреждение';
         }
     }
     return true;

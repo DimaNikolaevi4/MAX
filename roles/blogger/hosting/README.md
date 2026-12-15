@@ -56,11 +56,18 @@ ENRICHED/VOLUMES/THIN_DROPPED/BACKFILLED. Вызов несуществующе�
 ## Утренний отбор: строки отчёта
 
 `report-<дата>.txt` содержит каждый выпавший сюжет: `DROP_TOPIC`, `DROP_NOT_TECH`,
-`DROP_NOT_NEWS`, `DROP_LOW_SCORE`, `DROP_SHORT`, `DROP_REPEAT`, `THIN_REPLACE` и
-`QUOTA_SKIP` (с `total`, регионом и источником). В stdout `OK:` уходят только
-агрегаты: `SAFETY_FILTER`, `TOPIC_FILTER`, `TECH_FILTER`, `NEWS_FILTER`,
-`CLUSTERS merged=… max_sim=… pairs_ge_0.5=…`, `REPEAT_FILTER`, `SCORE_FILTER`,
-`QUOTA_*`, `SOURCES_TOTAL`, `SELECTED`.
+`DROP_MARKET`, `DROP_NOT_NEWS`, `DROP_LOW_SCORE`, `DROP_SHORT`, `DROP_REPEAT`,
+`THIN_REPLACE` и `QUOTA_SKIP` (с `total`, регионом и источником). В stdout `OK:`
+уходят только агрегаты: `SAFETY_FILTER`, `TOPIC_FILTER`, `TECH_FILTER`,
+`MARKET_FILTER`, `NEWS_FILTER`, `CLUSTERS merged=… max_sim=… pairs_ge_0.5=…`,
+`REPEAT_FILTER`, `SCORE_FILTER`, `QUOTA_*`, `TRANSLATION_WARN_COUNT`,
+`SOURCES_TOTAL`, `SELECTED`.
+
+`DROP_MARKET` режет по заголовку биржевые сводки (индексы, `stocks/shares +
+движение`, русские «акции/биржа/котировки + движение»), не трогая funding/IPO/
+продуктовые новости. Число предложений перевода вне ±20 % — предупреждение
+(`TRANSLATION_WARN`), а не отбраковка: жёсткими остаются русский язык и длина
+≥ 75 %.
 
 `DROP_NOT_NEWS` режет личный опыт/туториалы/гайды по заголовку (`как я`, `как мы`,
 `привет, хабр`, `мой/личный опыт`, `туториал`, `инструкция`, `гайд`, `пошагово`,

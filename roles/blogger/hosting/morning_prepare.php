@@ -420,6 +420,61 @@ function mp_not_news_reason(array $it): string
     return '';
 }
 
+/**
+ * Биржевая сводка/рыночный обзор по заголовку. Не трогает funding/IPO/продукты:
+ * только явные индексы, «stocks/shares + движение» и русские «акции/биржа/
+ * котировки/индекс + движение».
+ */
+function mp_market_reason(array $it): string
+{
+    $title = str_replace('ё', 'е', mb_strtolower((string) ($it['title'] ?? ''), 'UTF-8'));
+    $strong = [
+        'hang seng' => '/\bhang\s+seng\b/u',
+        'csi 300' => '/\bcsi\s*300\b/u',
+        'nasdaq' => '/\bnasdaq\b/u',
+        's&p 500' => '/\bs\s*&\s*p\s*500\b/u',
+        'dow jones' => '/\bdow\s+jones\b/u',
+        'ftse' => '/\bftse\b/u',
+        'nikkei' => '/\bnikkei\b/u',
+        'shanghai composite' => '/\bshanghai\s+composite\b/u',
+        'kospi' => '/\bkospi\b/u',
+        'dax' => '/\bdax\b/u',
+        'wall street' => '/\bwall\s+street\b/u',
+        'stock index' => '/\bstock\s+index\b/u',
+        'stock market' => '/\bstock\s+market\b/u',
+        'equity market' => '/\bequit(?:y|ies)\s+market\b/u',
+        'market wrap' => '/\bmarket\s+wrap\b/u',
+    ];
+    foreach ($strong as $label => $rx) {
+        if (preg_match($rx, $title)) {
+            return $label;
+        }
+    }
+    $moves = '(?:near|fall|falls|falling|fell|rise|rises|rising|rose|drop|drops|dropping|'
+           . 'slip|slips|slipping|jump|jumps|jumping|gain|gains|gaining|retreat|retreats|'
+           . 'retreating|close|closes|closing|end|ends|ending|hit|hits|hover|hovers|'
+           . 'tumble|tumbles|plunge|plunges|surge|surges|shed|sheds|climb|climbs|'
+           . 'advance|advances|decline|declines)';
+    if (preg_match('/\bstocks?\s+' . $moves . '\b/u', $title, $m)) {
+        return trim($m[0]);
+    }
+    if (preg_match('/\bshares\s+' . $moves . '\b/u', $title, $m)) {
+        return trim($m[0]);
+    }
+    $ruMarket = '/(?:акци|бирж|котировк|фондов\w*\s+рын|мосбирж|'
+              . '(?<![\p{L}\p{N}])ртс(?![\p{L}\p{N}]))/u';
+    $ruIndex = '/(?:индекс|индексы)\s+(?:мосбирж|ртс|s&p|nasdaq|dow|hang\s+seng|'
+             . 'csi|nikkei|ftse|dax|shanghai)/u';
+    $ruMove = '/(?:выросли|вырос|упали|упал|снизились|снизил|подняли|поднял|обвал|рекорд|'
+            . 'закрыл|торг|рухнул|просел|подорожал|подешевел|растут|растет|падают|падает|'
+            . 'минимум|максимум|инвестор)/u';
+    if ((preg_match($ruMarket, $title) || preg_match($ruIndex, $title))
+        && preg_match($ruMove, $title, $m)) {
+        return 'рынок + ' . $m[0];
+    }
+    return '';
+}
+
 function mp_jaccard(array $a, array $b): float
 {
     if (!$a || !$b) {
@@ -1096,6 +1151,23 @@ $items = $techFiltered;
 $report[] = 'TECH_FILTER in=' . $techIn . ' left=' . count($items)
           . ' dropped=' . $techDropped;
 
+$marketIn = count($items);
+$marketFiltered = [];
+$marketDropped = 0;
+foreach ($items as $it) {
+    $reason = mp_market_reason($it);
+    if ($reason !== '') {
+        $report[] = 'DROP_MARKET ' . $reason . ' | '
+                  . mp_title60((string) ($it['title'] ?? ''));
+        $marketDropped++;
+        continue;
+    }
+    $marketFiltered[] = $it;
+}
+$items = $marketFiltered;
+$report[] = 'MARKET_FILTER in=' . $marketIn . ' left=' . count($items)
+          . ' dropped=' . $marketDropped;
+
 $newsIn = count($items);
 $newsFiltered = [];
 $newsDropped = 0;
@@ -1310,6 +1382,13 @@ if ($translationFallback > 0) {
     $report[] = 'TRANSLATION_FAIL=' . $translationFallback . ' fallback_raw=1'
               . ' first=' . (string) ($first['title'] ?? '')
               . ' errors=' . json_encode((array) ($first['errors'] ?? []), JSON_UNESCAPED_UNICODE);
+}
+$mtWarnings = (array) ($GLOBALS['mt_quality_warnings'] ?? []);
+if ($mtWarnings) {
+    foreach ($mtWarnings as $w) {
+        $report[] = 'TRANSLATION_WARN ' . $w;
+    }
+    $report[] = 'TRANSLATION_WARN_COUNT=' . count($mtWarnings);
 }
 $translationTokens = 0;
 $translationNeurons = 0.0;
@@ -1591,6 +1670,6 @@ if ($validationWarnings) {
 mp_atomic_write($cfg['queue_dir'] . '/report-' . $now['date'] . $suffix . '.txt',
                 implode("\n", $report) . "\n");
 $logReport = array_values(array_filter($report, static function (string $line): bool {
-    return !preg_match('/^(?:DROP_|QUOTA_SKIP|THIN_REPLACE|CLUSTER_SOURCE_WARN|SHORT_FALLBACK_RAW|TRANSLATION_FALLBACK_RAW )/', $line);
+    return !preg_match('/^(?:DROP_|QUOTA_SKIP|THIN_REPLACE|CLUSTER_SOURCE_WARN|SHORT_FALLBACK_RAW|TRANSLATION_FALLBACK_RAW |TRANSLATION_WARN )/', $line);
 }));
 mp_log('OK: ' . implode(' | ', $logReport));
