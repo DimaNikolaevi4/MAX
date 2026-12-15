@@ -2,8 +2,9 @@
 /**
  * Перевод сюжетов на русский через Cloudflare.
  * Основной путь: LLM (@cf/meta/llama-3.1-8b-instruct-fp8-fast) с жёстким
- * промптом «переводчик, не редактор». Затем ещё две LLM, и только последним
- * резервом — NMT m2m100 (он ломается на техническом синтаксисе).
+ * промптом «переводчик-редактор». Для длинных фактов (>1500 знаков) цепочка
+ * начинается с 70b, затем 8b; для коротких — 8b → 8b → 70b. NMT m2m100 —
+ * только последний резерв (он ломается на техническом синтаксисе).
  * Пара title+facts переводится JSON-объектом (без маркера §§§).
  * При полном провале сюжет остаётся с исходным текстом (fallback raw), а не
  * выбрасывается: лучше непереведённый сюжет, чем потерянный выпуск.
@@ -153,7 +154,7 @@ function mt_via_llm(string $text, string $model, array $cfg, array &$usageLog,
             . "- Пиши естественным русским языком, без кальки и английского порядка слов.\n"
             . "- Технические термины переводи общепринятыми русскими эквивалентами; "
             . "если эквивалента нет — оставь английский термин в скобках. "
-            . "Имена и компании — в общепринятой русской транслитерации; при сомнении оставь оригинал в скобках.\n"
+            . "Имена, компании и должности — в общепринятой русской транслитерации; при сомнении оставь оригинал в скобках.\n"
             . "- Если предложение синтаксически сломано, восстанови наиболее вероятный смысл, "
             . "но не добавляй новых сущностей.\n"
             . "Верни только перевод, без комментариев.\n\n"
@@ -240,7 +241,7 @@ function mt_via_llm_pair(string $title, string $facts, string $model, array $cfg
             . "пиши естественным русским без кальки и английского порядка слов; "
             . "технические термины переводи общепринятыми русскими эквивалентами, "
             . "при отсутствии эквивалента оставь английский термин в скобках; "
-            . "имена и компании — в общепринятой русской транслитерации, при сомнении оставь оригинал в скобках. "
+            . "имена, компании и должности — в общепринятой русской транслитерации, при сомнении оставь оригинал в скобках. "
             . "Верни строго JSON без пояснений и markdown: "
             . "{\"title\": \"...\", \"text\": \"...\"}.\n\n"
             . "ВХОД:\n" . $input;
@@ -276,21 +277,36 @@ function mt_via_llm_pair(string $title, string $facts, string $model, array $cfg
     return [$t, $f];
 }
 
+/** Цепочка LLM: для длинных фактов (>1500 знаков) первой идёт 70b. */
+function mt_llm_chain(array $cfg, bool $prefer70b): array
+{
+    $m8fp8 = (string) ($cfg['cloudflare_translation_model'] ?? '@cf/meta/llama-3.1-8b-instruct-fp8-fast');
+    $m8fast = (string) ($cfg['cloudflare_translate_model'] ?? '@cf/meta/llama-3.1-8b-instruct-fast');
+    $m70 = (string) ($cfg['cloudflare_translate_fallback2_model'] ?? '@cf/meta/llama-3.3-70b-instruct-fp8-fast');
+    if ($prefer70b) {
+        return [
+            ['llm', $m70, 'primary_70b'],
+            ['llm', $m8fp8, 'fallback1_8b_fp8'],
+            ['llm', $m8fast, 'fallback2_8b_fast'],
+        ];
+    }
+    return [
+        ['llm', $m8fp8, 'primary'],
+        ['llm', $m8fast, 'fallback1'],
+        ['llm', $m70, 'fallback2'],
+    ];
+}
+
 /** Цепочка LLM для пары title+facts; NMT сюда не подходит (не JSON). */
 function mt_translate_pair(string $title, string $facts, array $cfg, array &$usageLog,
                            array &$failures, array &$stages): array
 {
-    $chain = [
-        (string) ($cfg['cloudflare_translation_model'] ?? '@cf/meta/llama-3.1-8b-instruct-fp8-fast'),
-        (string) ($cfg['cloudflare_translate_model'] ?? '@cf/meta/llama-3.1-8b-instruct-fast'),
-        (string) ($cfg['cloudflare_translate_fallback2_model'] ?? '@cf/meta/llama-3.3-70b-instruct-fp8-fast'),
-    ];
-    $names = ['primary', 'fallback1', 'fallback2'];
-    foreach ($chain as $i => $model) {
+    $chain = mt_llm_chain($cfg, mb_strlen($facts, 'UTF-8') > 1500);
+    foreach ($chain as [$kind, $model, $stage]) {
         $err = '';
-        [$t, $f] = mt_via_llm_pair($title, $facts, $model, $cfg, $usageLog, $names[$i], $err);
+        [$t, $f] = mt_via_llm_pair($title, $facts, $model, $cfg, $usageLog, $stage, $err);
         if ($t !== '' && $f !== '') {
-            $stages[] = $names[$i];
+            $stages[] = $stage;
             return [$t, $f];
         }
         $failures[] = $err;
@@ -337,12 +353,8 @@ function mt_translate_text(string $text, array $cfg, array &$usageLog, array &$f
         return $text;
     }
 
-    $chain = [
-        ['llm', (string) ($cfg['cloudflare_translation_model'] ?? '@cf/meta/llama-3.1-8b-instruct-fp8-fast'), 'primary'],
-        ['llm', (string) ($cfg['cloudflare_translate_model'] ?? '@cf/meta/llama-3.1-8b-instruct-fast'), 'fallback1'],
-        ['llm', (string) ($cfg['cloudflare_translate_fallback2_model'] ?? '@cf/meta/llama-3.3-70b-instruct-fp8-fast'), 'fallback2'],
-        ['nmt', (string) ($cfg['cloudflare_translation_nmt_model'] ?? '@cf/meta/m2m100-1.2b'), 'fallback_nmt'],
-    ];
+    $chain = mt_llm_chain($cfg, mb_strlen($text, 'UTF-8') > 1500);
+    $chain[] = ['nmt', (string) ($cfg['cloudflare_translation_nmt_model'] ?? '@cf/meta/m2m100-1.2b'), 'fallback_nmt'];
 
     foreach ($chain as [$kind, $model, $stage]) {
         $err = '';
