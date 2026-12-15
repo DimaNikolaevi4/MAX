@@ -383,6 +383,43 @@ function mp_is_tech(array $it): bool
     return $check($lead, $leadShort, $leadLong);
 }
 
+/**
+ * «Не новость»: личный опыт, туториал, инструкция, гайд. Возвращает причину
+ * или ''. Для Habr дополнительно ловим «собрал/сделал» — там это чаще опыт.
+ */
+function mp_not_news_reason(array $it): string
+{
+    $title = str_replace('ё', 'е', mb_strtolower((string) ($it['title'] ?? ''), 'UTF-8'));
+    $source = (string) ($it['source'] ?? '');
+    $wb = '(?<![\p{L}\p{N}])';
+    $we = '(?![\p{L}\p{N}])';
+    $patterns = [
+        'как я' => '/' . $wb . 'как\s+я' . $we . '/u',
+        'как мы' => '/' . $wb . 'как\s+мы' . $we . '/u',
+        'привет, хабр' => '/привет,?\s*хабр/u',
+        'мой опыт' => '/' . $wb . 'мой\s+опыт' . $we . '/u',
+        'личный опыт' => '/' . $wb . 'личный\s+опыт' . $we . '/u',
+        'наш опыт' => '/' . $wb . 'наш\s+опыт' . $we . '/u',
+        'делюсь опытом' => '/делюсь\s+опытом/u',
+        'туториал' => '/' . $wb . 'туториал/u',
+        'инструкция' => '/' . $wb . 'инструкция/u',
+        'гайд' => '/гайд/u',
+        'пошагово' => '/' . $wb . 'пошагов/u',
+        'своими руками' => '/' . $wb . 'своими\s+руками' . $we . '/u',
+    ];
+    if (stripos($source, 'Habr') !== false) {
+        $patterns['я собрал/сделал'] = '/' . $wb . 'я\s+(?:собрал|сделал|написал|создал|запустил)/u';
+        $patterns['собрал'] = '/' . $wb . 'собрал[аи]?' . $we . '/u';
+        $patterns['сделал'] = '/' . $wb . 'сделал[аи]?' . $we . '/u';
+    }
+    foreach ($patterns as $label => $rx) {
+        if (preg_match($rx, $title)) {
+            return $label;
+        }
+    }
+    return '';
+}
+
 function mp_jaccard(array $a, array $b): float
 {
     if (!$a || !$b) {
@@ -656,7 +693,9 @@ function mp_merge_clusters(array $items, float $threshold = 0.5): array
         }
         $rep['source'] = implode(', ', $sources);
         $rep['sources'] = $sources;
-        $rep['source_count'] = count($sources);
+        // Подтверждение считаем по независимым доменам, а не по именам фидов:
+        // Habr AI Hub + Habr news с одного habr.com — это один источник.
+        $rep['source_count'] = max(1, count($hosts));
         $rep['primary_source'] = (string) ($best['source'] ?? ($sources[0] ?? 'unknown'));
         $rep['regions'] = $regions;
         $rep['primary_region'] = (string) ($best['region'] ?? ($regions[0] ?? 'world'));
@@ -1056,6 +1095,23 @@ foreach ($items as $it) {
 $items = $techFiltered;
 $report[] = 'TECH_FILTER in=' . $techIn . ' left=' . count($items)
           . ' dropped=' . $techDropped;
+
+$newsIn = count($items);
+$newsFiltered = [];
+$newsDropped = 0;
+foreach ($items as $it) {
+    $reason = mp_not_news_reason($it);
+    if ($reason !== '') {
+        $report[] = 'DROP_NOT_NEWS ' . $reason . ' | '
+                  . mp_title60((string) ($it['title'] ?? ''));
+        $newsDropped++;
+        continue;
+    }
+    $newsFiltered[] = $it;
+}
+$items = $newsFiltered;
+$report[] = 'NEWS_FILTER in=' . $newsIn . ' left=' . count($items)
+          . ' dropped=' . $newsDropped;
 
 $clusterDiag = mp_cluster_diag($items);
 $beforeClusters = count($items);

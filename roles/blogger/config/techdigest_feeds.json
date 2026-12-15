@@ -3,17 +3,10 @@
   "feeds": [
     {
       "region": "ru",
-      "name": "Habr AI Hub",
-      "url": "https://habr.com/ru/rss/hubs/artificial_intelligence/articles/?fl=ru",
-      "status": "ok",
-      "note": "Добавлено 12.12.2026: профильный фид по искусственному интеллекту; 14.12 был FEED_FAIL — проверить доступность"
-    },
-    {
-      "region": "ru",
       "name": "Habr news",
       "url": "https://habr.com/ru/rss/news/?fl=ru",
       "status": "ok",
-      "note": "10.11: HTTP 200, 95 КБ"
+      "note": "10.11: HTTP 200, 95 КБ; 15.12: оставляем как новостной фид, статьи-опыт режет NEWS_FILTER/DROP_NOT_NEWS"
     },
     {
       "region": "ru",
@@ -28,6 +21,41 @@
       "url": "https://www.cnews.ru/inc/rss/news.xml",
       "status": "ok",
       "note": "10.11: HTTP 200, 187 КБ"
+    },
+    {
+      "region": "ru",
+      "name": "iXBT AI",
+      "url": "https://www.ixbt.com/export/rss.xml?only_category_ids=176",
+      "status": "ok",
+      "note": "15.12: локально curl -4 -m 25 HTTP 200, 50 items, RSS валиден; проверка с хостинга — первый утренний отчёт. Полный новостной https://www.ixbt.com/export/news.rss тоже 200 (резерв объёма)"
+    },
+    {
+      "region": "ru",
+      "name": "ServerNews",
+      "url": "https://servernews.ru/news/rss",
+      "status": "ok",
+      "note": "15.12: локально curl HTTP 200, 10 items, RSS валиден; проверка с хостинга — первый утренний отчёт"
+    },
+    {
+      "region": "ru",
+      "name": "3DNews",
+      "url": "https://www.3dnews.ru/news/rss/",
+      "status": "ok",
+      "note": "15.12: локально curl HTTP 200, 55 items, RSS валиден; проверка с хостинга — первый утренний отчёт"
+    },
+    {
+      "region": "ru",
+      "name": "Gazeta.Ru Tech",
+      "url": "https://www.gazeta.ru/export/rss/tech_news.xml",
+      "status": "ok",
+      "note": "15.12: локально curl HTTP 200, 30 items, RSS валиден (cp1251, SimpleXML читает); проверка с хостинга — первый утренний отчёт"
+    },
+    {
+      "region": "ru",
+      "name": "ComNews",
+      "url": "https://www.comnews.ru/rss",
+      "status": "ok",
+      "note": "15.12: локально curl HTTP 200, 9 items, RSS валиден; /news/rss даёт 404 — используем корневой /rss; проверка с хостинга — первый утренний отчёт"
     },
     {
       "region": "cn",

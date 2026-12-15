@@ -56,11 +56,17 @@ ENRICHED/VOLUMES/THIN_DROPPED/BACKFILLED. Вызов несуществующе�
 ## Утренний отбор: строки отчёта
 
 `report-<дата>.txt` содержит каждый выпавший сюжет: `DROP_TOPIC`, `DROP_NOT_TECH`,
-`DROP_LOW_SCORE`, `DROP_SHORT`, `DROP_REPEAT`, `THIN_REPLACE` и `QUOTA_SKIP`
-(с `total`, регионом и источником). В stdout `OK:` уходят только агрегаты:
-`SAFETY_FILTER`, `TOPIC_FILTER`, `TECH_FILTER`, `CLUSTERS merged=… max_sim=…
-pairs_ge_0.5=…`, `REPEAT_FILTER`, `SCORE_FILTER`, `QUOTA_*`, `SOURCES_TOTAL`,
-`SELECTED`.
+`DROP_NOT_NEWS`, `DROP_LOW_SCORE`, `DROP_SHORT`, `DROP_REPEAT`, `THIN_REPLACE` и
+`QUOTA_SKIP` (с `total`, регионом и источником). В stdout `OK:` уходят только
+агрегаты: `SAFETY_FILTER`, `TOPIC_FILTER`, `TECH_FILTER`, `NEWS_FILTER`,
+`CLUSTERS merged=… max_sim=… pairs_ge_0.5=…`, `REPEAT_FILTER`, `SCORE_FILTER`,
+`QUOTA_*`, `SOURCES_TOTAL`, `SELECTED`.
+
+`DROP_NOT_NEWS` режет личный опыт/туториалы/гайды по заголовку (`как я`, `как мы`,
+`привет, хабр`, `мой/личный опыт`, `туториал`, `инструкция`, `гайд`, `пошагово`,
+`своими руками`; для Habr также `собрал`/`сделал`). Подтверждение источниками
+(`source_count`) считается по уникальным доменам, а не по именам фидов: два фида
+с habr.com — один источник.
 
 Квоты: цель 5 (1 РФ + 1 Китай + 3 мира), допустимый минимум 4; добор по дырам
 РФ → мир → Китай, затем общий добор; не больше 2 сюжетов на `primary_source`.
