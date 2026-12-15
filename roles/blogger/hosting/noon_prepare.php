@@ -79,7 +79,31 @@ function np_call_model_once(string $prompt, array $cfg, string $token, string $a
     return [$text, ''];
 }
 
-/** Основной аккаунт; при 401/429/4006 или пустом ответе — резервный со своей квотой. */
+/** Транзиентная ошибка: таймаут/408, 5xx, обрыв, пустой ответ. */
+function np_is_transient_error(string $error): bool
+{
+    if ($error === '') {
+        return false;
+    }
+    if (strpos($error, 'HTTP 408') !== false) {
+        return true;
+    }
+    if (preg_match('/HTTP 5\d\d/', $error)) {
+        return true;
+    }
+    if (strpos($error, 'EMPTY_RESPONSE') !== false) {
+        return true;
+    }
+    if (strpos($error, 'ERR=') !== false) {
+        return true;
+    }
+    if (stripos($error, 'timed out') !== false) {
+        return true;
+    }
+    return false;
+}
+
+/** Основной аккаунт; при 401/429/4006, пустом ответе или таймауте/5xx — резервный со своей квотой. */
 function np_call_model(string $prompt, array $cfg): array
 {
     $token = na100_secret($cfg['cloudflare_token_file']);
@@ -91,7 +115,7 @@ function np_call_model(string $prompt, array $cfg): array
     $isQuota = strpos($error, 'HTTP 401') !== false
         || strpos($error, 'HTTP 429') !== false
         || strpos($error, '4006') !== false
-        || strpos($error, 'EMPTY_RESPONSE') !== false;
+        || np_is_transient_error($error);
     if (!$isQuota) {
         return [$text, $error];
     }
@@ -109,6 +133,34 @@ function np_call_model(string $prompt, array $cfg): array
         return [$text2, ''];
     }
     return [$text, $error . ' BACKUP=' . $error2];
+}
+
+/**
+ * Вызов модели с повтором транзиентных сбоев. 14.12 дневной выпуск не вышел
+ * из-за одиночного HTTP 408 (Cloudflare Request timeout) на первом вызове.
+ */
+function np_call_model_retry(string $prompt, array $cfg, int $maxAttempts = 2): array
+{
+    $lastText = '';
+    $lastError = '';
+    for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
+        [$text, $error] = np_call_model($prompt, $cfg);
+        if ($text !== '' && $error === '') {
+            if ($attempt > 1) {
+                $GLOBALS['np_model_retry_used'] = ($GLOBALS['np_model_retry_used'] ?? 0) + 1;
+            }
+            return [$text, ''];
+        }
+        $lastText = $text;
+        $lastError = $error;
+        if (!np_is_transient_error($error)) {
+            break;
+        }
+        if ($attempt < $maxAttempts) {
+            sleep(3 * $attempt);
+        }
+    }
+    return [$lastText, $lastError];
 }
 
 function np_fix_headline(string $text): string
@@ -237,7 +289,7 @@ $prompt = str_replace(
     $promptTemplate
 );
 
-[$text, $modelError] = np_call_model($prompt, $cfg);
+[$text, $modelError] = np_call_model_retry($prompt, $cfg);
 $attempts = 1;
 $validationErrors = [];
 $minLen = 2500;
@@ -261,7 +313,7 @@ while ($text !== '') {
     $attempts++;
     $fix = "\nПРЕДЫДУЩИЙ ВЫВОД НЕ ПРОШЕЛ ПРОВЕРКУ: " . implode('; ', $errors)
          . "\nМинимум 2500 знаков, максимум 3900. Исправь и верни готовый текст.\n";
-    [$text, $modelError] = np_call_model($prompt . $fix, $cfg);
+    [$text, $modelError] = np_call_model_retry($prompt . $fix, $cfg);
 }
 
 if ($text === '') {
@@ -322,4 +374,5 @@ np_log('OK: Дневной аналитический пост в 12:00 подг
     . ', attempts=' . $attempts
     . ', neurons=' . round((float) ($GLOBALS['np_model_neurons'] ?? 0), 3)
     . ', tokens=' . (int) ($GLOBALS['np_model_tokens'] ?? 0)
-    . ', backup=' . (int) ($GLOBALS['np_model_backup_used'] ?? 0) . ').');
+    . ', backup=' . (int) ($GLOBALS['np_model_backup_used'] ?? 0)
+    . ', retry=' . (int) ($GLOBALS['np_model_retry_used'] ?? 0) . ').');
