@@ -1,6 +1,6 @@
 ---
 channel: ainow
-status: approved
+status: published
 format: markdown
 notify: true
 format_core: 1
@@ -11,6 +11,9 @@ image_file: 2026-12-16-1930-cover.png
 media_note: "16.12.2026: обложка нарисована программно (Pillow) под технический разбор: схема OpenCode → gpt2giga 127.0.0.1:8090 → api.giga.chat, 1980x1012 (соотношение 1,957 ≥1,50); на хостинге covers/ainow/2026-12-16-1930-cover.png. Владелец может заменить своей картинкой."
 cta_target: self
 spell_ignore: "gpt2giga, passthrough, pythonw, OAuth, max_tokens, json, OpenCode, GigaChat, самописный, Минцифры, ретраями, бандл, бандла, перевыпускает, пересборка, коммитить"
+published_at: 2026-12-16T19:30:02+03:00
+message_id: mid.ffffba0066fb9aa301a27fb07e5433f2
+url: https://max.ru/channel_ainow/AaJ_sH5UM_I
 ---
 
 **Технический разбор: шлюз GigaChat по шагам 🔧**
