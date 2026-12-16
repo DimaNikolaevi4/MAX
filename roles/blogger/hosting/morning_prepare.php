@@ -931,7 +931,31 @@ function mp_call_model_once(string $prompt, array $cfg, string $token, string $a
     return [$text, ''];
 }
 
-/** Основной аккаунт, при 401/429/4006 — резервный со своей квотой. */
+/** Транзиентная ошибка модели: таймаут/408, 5xx, обрыв, пустой ответ. */
+function mp_is_transient_error(string $error): bool
+{
+    if ($error === '') {
+        return false;
+    }
+    if (strpos($error, 'HTTP 408') !== false) {
+        return true;
+    }
+    if (preg_match('/HTTP 5\d\d/', $error)) {
+        return true;
+    }
+    if (strpos($error, 'EMPTY_RESPONSE') !== false) {
+        return true;
+    }
+    if (strpos($error, 'ERR=') !== false) {
+        return true;
+    }
+    if (stripos($error, 'timed out') !== false) {
+        return true;
+    }
+    return false;
+}
+
+/** Основной аккаунт; при 401/429/4006, 408/5xx/таймауте или пустом ответе — резервный. */
 function mp_call_model(string $prompt, array $cfg): array
 {
     $token = na100_secret($cfg['cloudflare_token_file']);
@@ -940,8 +964,12 @@ function mp_call_model(string $prompt, array $cfg): array
     if ($text !== '' && $error === '') {
         return [$text, ''];
     }
-    if (strpos($error, 'HTTP 401') === false && strpos($error, 'HTTP 429') === false
-        && strpos($error, '4006') === false && strpos($error, 'EMPTY_RESPONSE') === false) {
+    $isBackup = strpos($error, 'HTTP 401') !== false
+        || strpos($error, 'HTTP 429') !== false
+        || strpos($error, '4006') !== false
+        || strpos($error, 'EMPTY_RESPONSE') !== false
+        || mp_is_transient_error($error);
+    if (!$isBackup) {
         return [$text, $error];
     }
     $backupToken = (string) ($cfg['cloudflare_token_backup_file'] ?? '');
@@ -958,6 +986,34 @@ function mp_call_model(string $prompt, array $cfg): array
         return [$text2, ''];
     }
     return [$text, $error . ' BACKUP=' . $error2];
+}
+
+/**
+ * Вызов модели с повтором транзиентных сбоев. 16.12 утренний выпуск не вышел
+ * из-за одиночного HTTP 408 (Cloudflare Request timeout) на первом вызове.
+ */
+function mp_call_model_retry(string $prompt, array $cfg, int $maxAttempts = 2): array
+{
+    $lastText = '';
+    $lastError = '';
+    for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
+        [$text, $error] = mp_call_model($prompt, $cfg);
+        if ($text !== '' && $error === '') {
+            if ($attempt > 1) {
+                $GLOBALS['mp_model_retry_used'] = ($GLOBALS['mp_model_retry_used'] ?? 0) + 1;
+            }
+            return [$text, ''];
+        }
+        $lastText = $text;
+        $lastError = $error;
+        if (!mp_is_transient_error($error)) {
+            break;
+        }
+        if ($attempt < $maxAttempts) {
+            sleep(3 * $attempt);
+        }
+    }
+    return [$lastText, $lastError];
 }
 
 function mp_cover(string $path, array $titles, string $font): void
@@ -1541,7 +1597,7 @@ if ($pickedImage !== null) {
 
 $GLOBALS['mp_model_neurons'] = 0.0;
 $GLOBALS['mp_model_tokens'] = 0;
-[$text, $modelError] = mp_call_model($prompt, $cfg);
+[$text, $modelError] = mp_call_model_retry($prompt, $cfg);
 $attempts = 1;
 $validationErrors = [];
 $validationWarnings = [];
@@ -1567,11 +1623,12 @@ while ($text !== '') {
          . "и объяснения на основе тех же фактов, без новых сведений. "
          . "Минимум 2000 знаков, максимум 3500. "
          . "\nВот предыдущий текст:\n" . $text . "\nИсправь и верни готовый текст.\n";
-    [$text, $modelError] = mp_call_model($prompt . $fix, $cfg);
+    [$text, $modelError] = mp_call_model_retry($prompt . $fix, $cfg);
 }
 $report[] = 'MODEL_NEURONS=' . round((float) ($GLOBALS['mp_model_neurons'] ?? 0), 3)
           . ' MODEL_TOKENS=' . (int) ($GLOBALS['mp_model_tokens'] ?? 0);
 $report[] = 'MODEL_BACKUP=' . (int) ($GLOBALS['mp_model_backup_used'] ?? 0)
+          . ' MODEL_RETRY=' . (int) ($GLOBALS['mp_model_retry_used'] ?? 0)
           . ' TRANSLATION_BACKUP=' . (int) ($GLOBALS['mt_backup_used'] ?? 0);
 
 if ($text === '') {

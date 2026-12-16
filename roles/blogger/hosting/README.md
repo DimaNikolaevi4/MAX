@@ -91,6 +91,12 @@ ENRICHED/VOLUMES/THIN_DROPPED/BACKFILLED. Вызов несуществующе�
 вне ±20 % — предупреждение, не отбраковка. TechNode читается до 24 item
 (`mp_http_get(..., 24)`), полный 12-МБ фид больше не скачивается.
 
+Утренняя генерация: транзиентная ошибка модели (HTTP 408/5xx, таймаут, пустой
+ответ) не роняет выпуск. `mp_call_model` пробует резервный аккаунт,
+`mp_call_model_retry` делает до двух попыток; в отчёте — `MODEL_RETRY=`.
+16.12 выпуск не вышел из-за одиночного HTTP 408 (`AiError: Request timeout`,
+code 3046) на вызове qwen.
+
 Ручная проверка текста: `php na100_validator.php <файл> --free --digest
 --story-count=N` (N — число сюжетов в очереди). `morning_publish.php` передаёт
 `story_count` из `sources` автоматически.
