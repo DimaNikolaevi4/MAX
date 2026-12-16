@@ -1,146 +1,6 @@
 {
   "tasks": [
     {
-      "id": "max-2027-01-05-razbor-neispravnosti-algoritm",
-      "title": "[Дмитрий Бардаков | Преподаватель и наставник] Разбор неисправности: алгоритм студента у стенда",
-      "when": "2027-01-05",
-      "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Дмитрий Бардаков | Преподаватель и наставник»",
-      "link": "roles/blogger/channels/administrator/posts/2027-01-05-razbor-neispravnosti-algoritm.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2027-01-26-nastavnichestvo-pedagog-pedagog",
-      "title": "[Дмитрий Бардаков | Преподаватель и наставник] Что коллеги забирают с мастер-класса «педагог — педагог»",
-      "when": "2027-01-26",
-      "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Дмитрий Бардаков | Преподаватель и наставник»",
-      "link": "roles/blogger/channels/administrator/posts/2027-01-26-nastavnichestvo-pedagog-pedagog.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-12-001-4-samyh-dorogih-porody-koshek-p1",
-      "title": "[Коты, кошки и котята] 4 самых дорогих породы кошек",
-      "when": "2026-11-12",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/catden/posts/2026-11-12-001-4-samyh-dorogih-porody-koshek-p1.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-12-pyaterka-tehnologij",
-      "title": "[Новости технологий ИИ, нейросетей и инноваций] Отставка Хуанга, дешёвый Gemini и британский вызов Nvidia",
-      "when": "2026-11-12",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/na100/posts/2026-11-12-pyaterka-tehnologij.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-12-random-AaG6GTdXByw",
-      "title": "[Забавное] Пит стоп на мойку",
-      "when": "2026-11-12",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/zabava/posts/2026-11-12-random-AaG6GTdXByw.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-12-umnyy-tochnyy-besplatnyy-iz-chego-sobrat-ii-pomoschnika",
-      "title": "[AI] Из чего состоит мой ИИ-помощник: стек, который реально работает",
-      "when": "2026-11-12",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-11-12-umnyy-tochnyy-besplatnyy-iz-chego-sobrat-ii-pomoschnika.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-13-001-4-samyh-dorogih-porody-koshek-img1",
-      "title": "[Коты, кошки и котята] Напишите в комментариях, что за порода",
-      "when": "2026-11-13",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/catden/posts/2026-11-13-001-4-samyh-dorogih-porody-koshek-img1.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-13-10-besplatnyh-neyrosetey-chto-realno-rabotaet",
-      "title": "[AI] 10 бесплатных нейросетей, доступных из России",
-      "when": "2026-11-13",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-11-13-10-besplatnyh-neyrosetey-chto-realno-rabotaet.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-13-pyaterka-tehnologij",
-      "title": "[Новости технологий ИИ, нейросетей и инноваций] Nvidia без Хуанга, сбой Outlook и чипы Google для агентов",
-      "when": "2026-11-13",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/na100/posts/2026-11-13-pyaterka-tehnologij.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-13-random-AaExPA8BQug",
-      "title": "[Забавное] Релакс",
-      "when": "2026-11-13",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/zabava/posts/2026-11-13-random-AaExPA8BQug.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-13-random-AZ_vltJBaJU",
-      "title": "[Забавное] Видео с маленьким тюленем — детенышем кольчатой нерпы опубликовали в соцсетях Ка",
-      "when": "2026-11-14",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/zabava/posts/2026-11-13-random-AZ_vltJBaJU.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-14-002-6-porod-samyh-druzhelyubnyh-koshek-p1",
-      "title": "[Коты, кошки и котята] 6 пород самых дружелюбных кошек",
-      "when": "2026-11-14",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/catden/posts/2026-11-14-002-6-porod-samyh-druzhelyubnyh-koshek-p1.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-14-glavnoe-za-nedelyu-v-ii-5-novostey",
-      "title": "[AI] ИИ за неделю: смена караула",
-      "when": "2026-11-14",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-11-14-glavnoe-za-nedelyu-v-ii-5-novostey.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-14-pyaterka-tehnologij",
-      "title": "[Новости технологий ИИ, нейросетей и инноваций] OpenAI за контроль чипов, цветной Kindle, литровый ИИ-сервер",
-      "when": "2026-11-14",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/na100/posts/2026-11-14-pyaterka-tehnologij.md",
-      "source": "auto"
-    },
-    {
       "id": "max-2026-11-13-random-AaBx64qmOCI",
       "title": "[Забавное] Исчезновение",
       "when": "2026-11-16",
@@ -1331,6 +1191,16 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-12-cloudflare-iskali-besplatnye-ii-nashli-shlyuz",
+      "title": "[AI] Cloudflare: искали бесплатные ИИ — нашли шлюз ☁️",
+      "when": "2026-12-12",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-12-cloudflare-iskali-besplatnye-ii-nashli-shlyuz.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-12-gemini-cherez-cloudflare-ai-gateway",
       "title": "[AI] Подключаем Gemini: шлюз, который обошёл гео-блок 🌉",
       "when": "2026-12-12",
@@ -1371,6 +1241,26 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-13-ii-zagovoril-na-svoem-yazyke-i-agent-ustroil-sebe-infarkt",
+      "title": "[AI] ИИ заговорил на своём языке — и агент устроил себе инфаркт",
+      "when": "2026-12-13",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-13-ii-zagovoril-na-svoem-yazyke-i-agent-ustroil-sebe-infarkt.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-13-opencode-go-platnyy-kanal-bez-kvot",
+      "title": "[AI] OpenCode Go: платный канал без квот 💳",
+      "when": "2026-12-13",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-13-opencode-go-platnyy-kanal-bez-kvot.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-13-random-AaEp91UKR44",
       "title": "[Забавное] Дайте таблеток от жадности и побольше",
       "when": "2026-12-13",
@@ -1391,6 +1281,36 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-14-kontrol-nad-ii-i-plany-apple",
+      "title": "[AI] Контроль над ИИ и планы Apple",
+      "when": "2026-12-14",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-14-kontrol-nad-ii-i-plany-apple.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-14-opencode-go-ekonomiya-i-dannye",
+      "title": "[AI] OpenCode Go: где экономия, а где вы платите данными 💳",
+      "when": "2026-12-14",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-14-opencode-go-ekonomiya-i-dannye.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-14-pyaterka-tehnologij",
+      "title": "[Новости технологий ИИ, нейросетей и инноваций] Чипы в логах, кот на дороге и Word в шейдере",
+      "when": "2026-12-14",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Новости технологий ИИ, нейросетей и инноваций»",
+      "link": "roles/blogger/channels/na100/posts/2026-12-14-pyaterka-tehnologij.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-14-random-AaDipILTDzs",
       "title": "[Забавное] Обед",
       "when": "2026-12-14",
@@ -1408,6 +1328,16 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
       "link": "roles/blogger/channels/catden/posts/2026-12-15-014-vy-gotovy-zavesti-koshku-img1.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-15-gigachat-russkiy-bez-testa",
+      "title": "[AI] GigaChat Сбера: русский без теста на русский 🇷🇺",
+      "when": "2026-12-15",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-15-gigachat-russkiy-bez-testa.md",
       "source": "auto"
     },
     {
@@ -1438,6 +1368,26 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
       "link": "roles/blogger/channels/catden/posts/2026-12-16-014-vy-gotovy-zavesti-koshku-p1.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-16-gigachat-shlyuz-razbor",
+      "title": "[AI] Технический разбор: шлюз GigaChat по шагам 🔧",
+      "when": "2026-12-16",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-16-gigachat-shlyuz-razbor.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-16-github-seryy-zona",
+      "title": "[AI] Уважаемые друзья - пост не по расписанию",
+      "when": "2026-12-16",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-16-github-seryy-zona.md",
       "source": "auto"
     },
     {
@@ -1501,16 +1451,6 @@
       "source": "auto"
     },
     {
-      "id": "max-2026-12-23-021-dohod-na-burmancah-img1",
-      "title": "[Коты, кошки и котята] Герои завтрашней статьи — на фото",
-      "when": "2026-12-23",
-      "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
-      "link": "roles/blogger/channels/catden/posts/2026-12-23-021-dohod-na-burmancah-img1.md",
-      "source": "auto"
-    },
-    {
       "id": "max-2026-12-22-pervye-5-minut-laboratornoy",
       "title": "[Дмитрий Бардаков | Преподаватель и наставник] Что проверяю в первые 5 минут лабораторной",
       "when": "2026-12-22",
@@ -1518,6 +1458,16 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Дмитрий Бардаков | Преподаватель и наставник»",
       "link": "roles/blogger/channels/administrator/posts/2026-12-22-pervye-5-minut-laboratornoy.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-23-021-dohod-na-burmancah-img1",
+      "title": "[Коты, кошки и котята] Герои завтрашней статьи — на фото",
+      "when": "2026-12-23",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
+      "link": "roles/blogger/channels/catden/posts/2026-12-23-021-dohod-na-burmancah-img1.md",
       "source": "auto"
     },
     {
@@ -1618,6 +1568,16 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
       "link": "roles/blogger/channels/catden/posts/2027-01-05-028-istoriya-1-pobedy-knyazya-svyatoslava-glazami-ko-p1.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2027-01-05-razbor-neispravnosti-algoritm",
+      "title": "[Дмитрий Бардаков | Преподаватель и наставник] Разбор неисправности: алгоритм студента у стенда",
+      "when": "2027-01-05",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Дмитрий Бардаков | Преподаватель и наставник»",
+      "link": "roles/blogger/channels/administrator/posts/2027-01-05-razbor-neispravnosti-algoritm.md",
       "source": "auto"
     },
     {
@@ -1738,6 +1698,16 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
       "link": "roles/blogger/channels/catden/posts/2027-01-18-027-issledovateli-analiziruyut-dnk-209-drevnih-koshe-img1.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2027-01-26-nastavnichestvo-pedagog-pedagog",
+      "title": "[Дмитрий Бардаков | Преподаватель и наставник] Что коллеги забирают с мастер-класса «педагог — педагог»",
+      "when": "2027-01-26",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Дмитрий Бардаков | Преподаватель и наставник»",
+      "link": "roles/blogger/channels/administrator/posts/2027-01-26-nastavnichestvo-pedagog-pedagog.md",
       "source": "auto"
     },
     {
@@ -2538,6 +2508,16 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
       "link": "roles/blogger/channels/catden/posts/2027-06-19-078-eto-pushistoe-chudo-p1.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-17-rossiyskie-agregatory-vitrina-v-rublyah",
+      "title": "[AI] Российские ИИ-агрегаторы: витрина в рублях 🏪",
+      "when": null,
+      "time": null,
+      "status": "backlog",
+      "why": "черновик, ждёт «ок» владельца",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-17-rossiyskie-agregatory-vitrina-v-rublyah.md",
       "source": "auto"
     },
     {
