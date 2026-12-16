@@ -878,17 +878,21 @@ function mp_atomic_write(string $path, string $data): void
     rename($tmp, $path);
 }
 
-function mp_call_model_once(string $prompt, array $cfg, string $token, string $account): array
+function mp_call_model_once(string $prompt, array $cfg, string $token, string $account,
+                            ?string $model = null): array
 {
+    $model = $model !== null && $model !== '' ? $model : (string) $cfg['cloudflare_model'];
+    $isQwen = strpos(strtolower($model), 'qwen3.8') !== false;
     $url = 'https://api.cloudflare.com/client/v4/accounts/' . $account
-         . '/ai/run/' . $cfg['cloudflare_model'];
+         . '/ai/run/' . $model;
     $payloadData = [
         'messages' => [[
             'role' => 'user', 'content' => $prompt,
         ]],
-        'max_tokens' => 3200,
+        // gpt-oss-120b — reasoning-модель: запас, чтобы reasoning не съел весь ответ.
+        'max_tokens' => 4000,
     ];
-    if (strpos(strtolower($cfg['cloudflare_model']), 'qwen3.8') !== false) {
+    if ($isQwen) {
         // У qwen3.8 reasoning по умолчанию xhigh; просим сразу готовый текст.
         $payloadData = [
             'messages' => [
@@ -908,7 +912,7 @@ function mp_call_model_once(string $prompt, array $cfg, string $token, string $a
             'Content-Type: application/json',
         ],
         CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => strpos(strtolower($cfg['cloudflare_model']), 'qwen3.8') !== false ? 300 : 120,
+        CURLOPT_TIMEOUT => $isQwen ? 300 : 120,
     ]);
     $raw = curl_exec($ch);
     $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -956,11 +960,12 @@ function mp_is_transient_error(string $error): bool
 }
 
 /** Основной аккаунт; при 401/429/4006, 408/5xx/таймауте или пустом ответе — резервный. */
-function mp_call_model(string $prompt, array $cfg): array
+function mp_call_model(string $prompt, array $cfg, ?string $model = null): array
 {
+    $model = $model !== null && $model !== '' ? $model : (string) $cfg['cloudflare_model'];
     $token = na100_secret($cfg['cloudflare_token_file']);
     $account = na100_secret($cfg['cloudflare_account_file']);
-    [$text, $error] = mp_call_model_once($prompt, $cfg, $token, $account);
+    [$text, $error] = mp_call_model_once($prompt, $cfg, $token, $account, $model);
     if ($text !== '' && $error === '') {
         return [$text, ''];
     }
@@ -980,7 +985,7 @@ function mp_call_model(string $prompt, array $cfg): array
     }
     [$text2, $error2] = mp_call_model_once(
         $prompt, $cfg, trim((string) file_get_contents($backupToken)),
-        trim((string) file_get_contents($backupAccount)));
+        trim((string) file_get_contents($backupAccount)), $model);
     if ($text2 !== '' && $error2 === '') {
         $GLOBALS['mp_model_backup_used'] = 1;
         return [$text2, ''];
@@ -988,26 +993,49 @@ function mp_call_model(string $prompt, array $cfg): array
     return [$text, $error . ' BACKUP=' . $error2];
 }
 
+/** Цепочка моделей генерации: qwen → gpt-oss-120b → llama-3.3-70b. */
+function mp_model_chain(array $cfg): array
+{
+    $chain = [];
+    foreach (['cloudflare_model', 'cloudflare_model_fallback1', 'cloudflare_model_fallback2'] as $key) {
+        $m = trim((string) ($cfg[$key] ?? ''));
+        if ($m !== '' && !in_array($m, $chain, true)) {
+            $chain[] = $m;
+        }
+    }
+    $preferred = (string) ($GLOBALS['mp_model_preferred'] ?? '');
+    if ($preferred !== '' && in_array($preferred, $chain, true)) {
+        $chain = array_values(array_unique(array_merge([$preferred], $chain)));
+    }
+    return $chain;
+}
+
 /**
- * Вызов модели с повтором транзиентных сбоев. 16.12 утренний выпуск не вышел
- * из-за одиночного HTTP 408 (Cloudflare Request timeout) на первом вызове.
+ * Вызов модели с повтором транзиентных сбоев и резервными моделями.
+ * 16.12 утренний выпуск не вышел из-за одиночного HTTP 408 (Cloudflare
+ * Request timeout) на qwen3.8-27b; теперь при сбое идём по цепочке моделей,
+ * а удачная резервная запоминается для повторов после валидатора.
  */
 function mp_call_model_retry(string $prompt, array $cfg, int $maxAttempts = 2): array
 {
     $lastText = '';
     $lastError = '';
+    $chain = mp_model_chain($cfg);
     for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
-        [$text, $error] = mp_call_model($prompt, $cfg);
-        if ($text !== '' && $error === '') {
-            if ($attempt > 1) {
-                $GLOBALS['mp_model_retry_used'] = ($GLOBALS['mp_model_retry_used'] ?? 0) + 1;
+        foreach ($chain as $idx => $model) {
+            [$text, $error] = mp_call_model($prompt, $cfg, $model);
+            if ($text !== '' && $error === '') {
+                $GLOBALS['mp_model_preferred'] = $model;
+                if ($idx > 0) {
+                    $GLOBALS['mp_model_fallback_used'] = $model;
+                }
+                if ($attempt > 1) {
+                    $GLOBALS['mp_model_retry_used'] = ($GLOBALS['mp_model_retry_used'] ?? 0) + 1;
+                }
+                return [$text, ''];
             }
-            return [$text, ''];
-        }
-        $lastText = $text;
-        $lastError = $error;
-        if (!mp_is_transient_error($error)) {
-            break;
+            $lastText = $text;
+            $lastError = $error;
         }
         if ($attempt < $maxAttempts) {
             sleep(3 * $attempt);
@@ -1629,6 +1657,7 @@ $report[] = 'MODEL_NEURONS=' . round((float) ($GLOBALS['mp_model_neurons'] ?? 0)
           . ' MODEL_TOKENS=' . (int) ($GLOBALS['mp_model_tokens'] ?? 0);
 $report[] = 'MODEL_BACKUP=' . (int) ($GLOBALS['mp_model_backup_used'] ?? 0)
           . ' MODEL_RETRY=' . (int) ($GLOBALS['mp_model_retry_used'] ?? 0)
+          . ' MODEL_FALLBACK=' . (string) ($GLOBALS['mp_model_fallback_used'] ?? '')
           . ' TRANSLATION_BACKUP=' . (int) ($GLOBALS['mt_backup_used'] ?? 0);
 
 if ($text === '') {

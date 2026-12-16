@@ -25,6 +25,10 @@ function na100_config(): array
         'cloudflare_token_backup_file' => $data . '/cloudflare-token-backup.txt',
         'cloudflare_account_backup_file' => $data . '/cloudflare-account-backup.txt',
         'cloudflare_model' => '@cf/qwen/qwen3.8-27b',
+        // Резерв генерации: другая семья моделей на случай таймаута/5xx qwen.
+        // gpt-oss-120b — reasoning, ему нужен запас max_tokens; llama-3.3-70b — быстрый второй.
+        'cloudflare_model_fallback1' => '@cf/openai/gpt-oss-120b',
+        'cloudflare_model_fallback2' => '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
         // Перевод сюжетов: основной путь — LLM (держит терминологию и контекст),
         // m2m100 оставлен последним резервом (NMT ломается на сложном синтаксисе).
         'cloudflare_translation_model' => '@cf/meta/llama-3.1-8b-instruct-fp8-fast',

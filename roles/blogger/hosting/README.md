@@ -93,9 +93,12 @@ ENRICHED/VOLUMES/THIN_DROPPED/BACKFILLED. Вызов несуществующе�
 
 Утренняя генерация: транзиентная ошибка модели (HTTP 408/5xx, таймаут, пустой
 ответ) не роняет выпуск. `mp_call_model` пробует резервный аккаунт,
-`mp_call_model_retry` делает до двух попыток; в отчёте — `MODEL_RETRY=`.
-16.12 выпуск не вышел из-за одиночного HTTP 408 (`AiError: Request timeout`,
-code 3046) на вызове qwen.
+`mp_call_model_retry` делает до двух проходов; в отчёте — `MODEL_RETRY=`.
+Цепочка моделей: `@cf/qwen/qwen3.8-27b` → `@cf/openai/gpt-oss-120b` →
+`@cf/meta/llama-3.3-70b-instruct-fp8-fast`; удачная резервная запоминается для
+повторов после валидатора, в отчёте — `MODEL_FALLBACK=`. Для не-qwen моделей
+`max_tokens=4000` (gpt-oss reasoning не съедает ответ). 16.12 выпуск не вышел
+из-за одиночного HTTP 408 (`AiError: Request timeout`, code 3046) на вызове qwen.
 
 Ручная проверка текста: `php na100_validator.php <файл> --free --digest
 --story-count=N` (N — число сюжетов в очереди). `morning_publish.php` передаёт

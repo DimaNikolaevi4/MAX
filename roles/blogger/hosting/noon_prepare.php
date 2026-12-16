@@ -35,17 +35,27 @@ function np_atomic_write(string $path, string $content): void
     @rename($tmp, $path);
 }
 
-function np_call_model_once(string $prompt, array $cfg, string $token, string $account): array
+function np_call_model_once(string $prompt, array $cfg, string $token, string $account,
+                            ?string $model = null): array
 {
+    $model = $model !== null && $model !== '' ? $model : (string) $cfg['cloudflare_model'];
+    $isQwen = strpos(strtolower($model), 'qwen3.8') !== false;
     $url = 'https://api.cloudflare.com/client/v4/accounts/' . $account
-         . '/ai/run/' . $cfg['cloudflare_model'];
-    $payloadData = [
-        'messages' => [
-            ['role' => 'system', 'content' => 'Отвечай только готовым текстом, без рассуждений.'],
-            ['role' => 'user', 'content' => $prompt],
-        ],
-        'reasoning_effort' => 'low',
-    ];
+         . '/ai/run/' . $model;
+    if ($isQwen) {
+        $payloadData = [
+            'messages' => [
+                ['role' => 'system', 'content' => 'Отвечай только готовым текстом, без рассуждений.'],
+                ['role' => 'user', 'content' => $prompt],
+            ],
+            'reasoning_effort' => 'low',
+        ];
+    } else {
+        $payloadData = [
+            'messages' => [['role' => 'user', 'content' => $prompt]],
+            'max_tokens' => 4000,
+        ];
+    }
     $payload = json_encode($payloadData, JSON_UNESCAPED_UNICODE);
     $ch = curl_init($url);
     curl_setopt_array($ch, [
@@ -56,7 +66,7 @@ function np_call_model_once(string $prompt, array $cfg, string $token, string $a
             'Content-Type: application/json',
         ],
         CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 300,
+        CURLOPT_TIMEOUT => $isQwen ? 300 : 120,
     ]);
     $raw = curl_exec($ch);
     $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -104,11 +114,12 @@ function np_is_transient_error(string $error): bool
 }
 
 /** Основной аккаунт; при 401/429/4006, пустом ответе или таймауте/5xx — резервный со своей квотой. */
-function np_call_model(string $prompt, array $cfg): array
+function np_call_model(string $prompt, array $cfg, ?string $model = null): array
 {
+    $model = $model !== null && $model !== '' ? $model : (string) $cfg['cloudflare_model'];
     $token = na100_secret($cfg['cloudflare_token_file']);
     $account = na100_secret($cfg['cloudflare_account_file']);
-    [$text, $error] = np_call_model_once($prompt, $cfg, $token, $account);
+    [$text, $error] = np_call_model_once($prompt, $cfg, $token, $account, $model);
     if ($text !== '' && $error === '') {
         return [$text, ''];
     }
@@ -127,7 +138,7 @@ function np_call_model(string $prompt, array $cfg): array
     }
     [$text2, $error2] = np_call_model_once(
         $prompt, $cfg, trim((string) file_get_contents($backupToken)),
-        trim((string) file_get_contents($backupAccount)));
+        trim((string) file_get_contents($backupAccount)), $model);
     if ($text2 !== '' && $error2 === '') {
         $GLOBALS['np_model_backup_used'] = 1;
         return [$text2, ''];
@@ -135,26 +146,48 @@ function np_call_model(string $prompt, array $cfg): array
     return [$text, $error . ' BACKUP=' . $error2];
 }
 
+/** Цепочка моделей генерации: qwen → gpt-oss-120b → llama-3.3-70b. */
+function np_model_chain(array $cfg): array
+{
+    $chain = [];
+    foreach (['cloudflare_model', 'cloudflare_model_fallback1', 'cloudflare_model_fallback2'] as $key) {
+        $m = trim((string) ($cfg[$key] ?? ''));
+        if ($m !== '' && !in_array($m, $chain, true)) {
+            $chain[] = $m;
+        }
+    }
+    $preferred = (string) ($GLOBALS['np_model_preferred'] ?? '');
+    if ($preferred !== '' && in_array($preferred, $chain, true)) {
+        $chain = array_values(array_unique(array_merge([$preferred], $chain)));
+    }
+    return $chain;
+}
+
 /**
- * Вызов модели с повтором транзиентных сбоев. 14.12 дневной выпуск не вышел
- * из-за одиночного HTTP 408 (Cloudflare Request timeout) на первом вызове.
+ * Вызов модели с повтором транзиентных сбоев и резервными моделями.
+ * 14.12 дневной выпуск не вышел из-за одиночного HTTP 408; теперь при сбое
+ * идём по цепочке моделей, удачная резервная запоминается для повторов.
  */
 function np_call_model_retry(string $prompt, array $cfg, int $maxAttempts = 2): array
 {
     $lastText = '';
     $lastError = '';
+    $chain = np_model_chain($cfg);
     for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
-        [$text, $error] = np_call_model($prompt, $cfg);
-        if ($text !== '' && $error === '') {
-            if ($attempt > 1) {
-                $GLOBALS['np_model_retry_used'] = ($GLOBALS['np_model_retry_used'] ?? 0) + 1;
+        foreach ($chain as $idx => $model) {
+            [$text, $error] = np_call_model($prompt, $cfg, $model);
+            if ($text !== '' && $error === '') {
+                $GLOBALS['np_model_preferred'] = $model;
+                if ($idx > 0) {
+                    $GLOBALS['np_model_fallback_used'] = $model;
+                }
+                if ($attempt > 1) {
+                    $GLOBALS['np_model_retry_used'] = ($GLOBALS['np_model_retry_used'] ?? 0) + 1;
+                }
+                return [$text, ''];
             }
-            return [$text, ''];
-        }
-        $lastText = $text;
-        $lastError = $error;
-        if (!np_is_transient_error($error)) {
-            break;
+            $lastText = $text;
+            $lastError = $error;
         }
         if ($attempt < $maxAttempts) {
             sleep(3 * $attempt);
@@ -375,4 +408,5 @@ np_log('OK: Дневной аналитический пост в 12:00 подг
     . ', neurons=' . round((float) ($GLOBALS['np_model_neurons'] ?? 0), 3)
     . ', tokens=' . (int) ($GLOBALS['np_model_tokens'] ?? 0)
     . ', backup=' . (int) ($GLOBALS['np_model_backup_used'] ?? 0)
-    . ', retry=' . (int) ($GLOBALS['np_model_retry_used'] ?? 0) . ').');
+    . ', retry=' . (int) ($GLOBALS['np_model_retry_used'] ?? 0)
+    . ', fallback=' . (string) ($GLOBALS['np_model_fallback_used'] ?? '') . ').');
