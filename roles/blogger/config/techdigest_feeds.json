@@ -3,13 +3,6 @@
   "feeds": [
     {
       "region": "ru",
-      "name": "Habr news",
-      "url": "https://habr.com/ru/rss/news/?fl=ru",
-      "status": "ok",
-      "note": "10.11: HTTP 200, 95 КБ; 15.12: оставляем как новостной фид, статьи-опыт режет NEWS_FILTER/DROP_NOT_NEWS"
-    },
-    {
-      "region": "ru",
       "name": "Opennet",
       "url": "https://www.opennet.ru/opennews/opennews_all.rss",
       "status": "ok",
