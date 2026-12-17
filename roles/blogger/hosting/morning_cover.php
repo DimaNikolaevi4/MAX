@@ -188,11 +188,20 @@ function mc_make_cover(string $bgFile, string $font, string $outFile,
         $gray = imagecolorallocate($im, 150, 165, 190);
 
         imagettftext($im, 48, 0, 90, 110, $gray, $font, $timeLabel);
-        imagettftext($im, 116, 0, 90, 360, $white, $font, 'Новости ИИ');
-        imagettftext($im, 116, 0, 90, 500, $white, $font, 'и технологии');
-        imagettftext($im, 56, 0, 90, 640, $green, $font, mc_ru_date($date));
-        imagettftext($im, 42, 0, 90, 730, $gray, $font, $kicker);
-        imagettftext($im, 34, 0, 90, 815, $gray, $font, 'max.ru/channel_ainow');
+        $centerX = static function (string $text, int $size) use ($font): int {
+            $box = imagettfbbox($size, 0, $font, $text);
+            $w = abs(($box[2] ?? 0) - ($box[0] ?? 0));
+            return (int) round((1600 - $w) / 2);
+        };
+        imagettftext($im, 116, 0, $centerX('Новости ИИ', 116), 360, $white, $font, 'Новости ИИ');
+        imagettftext($im, 116, 0, $centerX('и технологии', 116), 500, $white, $font, 'и технологии');
+        $dateText = mc_ru_date($date);
+        imagettftext($im, 56, 0, $centerX($dateText, 56), 640, $green, $font, $dateText);
+        imagettftext($im, 42, 0, $centerX($kicker, 42), 730, $gray, $font, $kicker);
+        $brand = 'max.ru/channel_ainow';
+        $brandBox = imagettfbbox(34, 0, $font, $brand);
+        $brandW = abs(($brandBox[2] ?? 0) - ($brandBox[0] ?? 0));
+        imagettftext($im, 34, 0, 1520 - $brandW, 815, $gray, $font, $brand);
         imagepng($im, $outFile);
         imagedestroy($im);
         return;
