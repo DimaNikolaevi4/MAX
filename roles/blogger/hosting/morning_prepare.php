@@ -553,13 +553,58 @@ function mp_primary_source(array $it): string
     return $parts[0] !== '' ? $parts[0] : 'unknown';
 }
 
+/** Региональные квоты утреннего выпуска. */
+function mp_quota_limits(): array
+{
+    return ['ru' => 1, 'cn' => 1, 'world' => 3];
+}
+
+/** Счётчик выбранных сюжетов по регионам. */
+function mp_quota_counts(array $selected): array
+{
+    $counts = ['ru' => 0, 'cn' => 0, 'world' => 0];
+    foreach ($selected as $s) {
+        $region = mp_region_of($s);
+        if (isset($counts[$region])) {
+            $counts[$region]++;
+        }
+    }
+    return $counts;
+}
+
+/** Строки отчёта о текущем выполнении региональных квот. */
+function mp_quota_status_lines(array $selected, int $target): array
+{
+    $lines = [];
+    $lines[] = 'QUOTA_TOTAL: ' . count($selected) . '/' . $target;
+    if (count($selected) < 4) {
+        $lines[] = 'QUOTA_MIN_VIOLATION: selected=' . count($selected) . ' < 4';
+    }
+    $counts = mp_quota_counts($selected);
+    foreach (mp_quota_limits() as $region => $need) {
+        $have = $counts[$region] ?? 0;
+        $label = strtoupper($region);
+        $lines[] = 'QUOTA_' . $label . ': selected=' . $have . '/' . $need;
+        if ($have < $need) {
+            if ($region === 'ru' && $have === 0) {
+                $lines[] = 'QUOTA_RU_EMPTY: no candidates after filters';
+            } else {
+                $lines[] = 'QUOTA_' . $label . '_SHORT: need ' . $need . ', selected ' . $have;
+            }
+        } elseif ($have > $need) {
+            $lines[] = 'QUOTA_' . $label . '_OVER: quota ' . $need . ', selected ' . $have;
+        }
+    }
+    return $lines;
+}
+
 /**
  * Отбор квот: 1 РФ + 1 Китай + 3 мира, добор по дырам РФ → мир → Китай,
  * затем общий добор до target. Не больше 2 сюжетов на primary_source.
  */
 function mp_select_quota(array $items, int $target, array &$report): array
 {
-    $quotas = ['ru' => 1, 'cn' => 1, 'world' => 3];
+    $quotas = mp_quota_limits();
     $cap = 2;
     $selected = [];
     $selectedKeys = [];
@@ -629,28 +674,8 @@ function mp_select_quota(array $items, int $target, array &$report): array
         $trySelect($it);
     }
 
-    $report[] = 'QUOTA_TOTAL: ' . count($selected) . '/' . $target;
-    if (count($selected) < 4) {
-        $report[] = 'QUOTA_MIN_VIOLATION: selected=' . count($selected) . ' < 4';
-    }
-    foreach ($quotas as $region => $need) {
-        $have = 0;
-        foreach ($selected as $s) {
-            if (mp_region_of($s) === $region) {
-                $have++;
-            }
-        }
-        $label = strtoupper($region);
-        $report[] = 'QUOTA_' . $label . ': selected=' . $have . '/' . $need;
-        if ($have < $need) {
-            if ($region === 'ru' && $have === 0) {
-                $report[] = 'QUOTA_RU_EMPTY: no candidates after filters';
-            } else {
-                $report[] = 'QUOTA_' . $label . '_SHORT: need ' . $need . ', selected ' . $have;
-            }
-        } elseif ($have > $need) {
-            $report[] = 'QUOTA_' . $label . '_OVER: quota ' . $need . ', selected ' . $have;
-        }
+    foreach (mp_quota_status_lines($selected, $target) as $line) {
+        $report[] = $line;
     }
 
     $capFeeds = [];
@@ -678,6 +703,132 @@ function mp_select_quota(array $items, int $target, array &$report): array
     }
 
     return $selected;
+}
+
+/**
+ * Восстановить региональные квоты после THIN_REPLACE/добора.
+ * Если регион недобрал, заменяет слот переполненного региона (с наименьшим
+ * total) или добавляет сюжет, если общее число меньше target. Кандидат берётся
+ * из items в порядке ранжирования; тонкий кандидат сперва обогащается через
+ * $enrich. Возвращает [selected, restored, enriched].
+ */
+function mp_restore_quotas(
+    array $selected,
+    array $items,
+    int $target,
+    int $minFacts,
+    callable $enrich,
+    array &$report
+): array {
+    $quotas = mp_quota_limits();
+    $marks = [];
+    $feedCounts = [];
+    foreach ($selected as $s) {
+        $key = mp_item_key($s);
+        if ($key !== '') {
+            $marks[$key] = true;
+        }
+        $title = (string) ($s['title'] ?? '');
+        if ($title !== '') {
+            $marks['title:' . $title] = true;
+        }
+        $f = mp_primary_source($s);
+        $feedCounts[$f] = ($feedCounts[$f] ?? 0) + 1;
+    }
+    $restored = 0;
+    $enriched = 0;
+    foreach ($quotas as $region => $need) {
+        while (true) {
+            $counts = mp_quota_counts($selected);
+            if (($counts[$region] ?? 0) >= $need) {
+                break;
+            }
+            $slotIdx = null;
+            if (count($selected) >= $target) {
+                $bestScore = null;
+                foreach ($selected as $i => $s) {
+                    $sr = mp_region_of($s);
+                    if (($counts[$sr] ?? 0) <= ($quotas[$sr] ?? 0)) {
+                        continue;
+                    }
+                    $score = (float) ($s['total'] ?? 0);
+                    if ($bestScore === null || $score < $bestScore) {
+                        $bestScore = $score;
+                        $slotIdx = $i;
+                    }
+                }
+                if ($slotIdx === null) {
+                    break;
+                }
+            }
+            $old = $slotIdx !== null ? $selected[$slotIdx] : null;
+            $oldFeed = $old !== null ? mp_primary_source($old) : '';
+            $found = null;
+            foreach ($items as $cand) {
+                if (mp_region_of($cand) !== $region) {
+                    continue;
+                }
+                $ct = (string) ($cand['title'] ?? '');
+                $ckey = mp_item_key($cand);
+                if (($ckey !== '' && isset($marks[$ckey]))
+                    || ($ct !== '' && isset($marks['title:' . $ct]))) {
+                    continue;
+                }
+                if (mb_strlen((string) ($cand['facts'] ?? ''), 'UTF-8') < $minFacts) {
+                    [$cand, $ok] = $enrich($cand);
+                    if ($ok) {
+                        $enriched++;
+                    }
+                }
+                if (mb_strlen((string) ($cand['facts'] ?? ''), 'UTF-8') < $minFacts) {
+                    continue;
+                }
+                $newFeed = mp_primary_source($cand);
+                if ($old !== null && $newFeed === $oldFeed) {
+                    // Замена внутри того же фида не меняет счётчик cap.
+                } elseif (($feedCounts[$newFeed] ?? 0) >= 2) {
+                    $report[] = 'QUOTA_SOURCE_CAP ' . $newFeed . ' cap=2 | ' . mp_title60($ct);
+                    continue;
+                }
+                $found = $cand;
+                break;
+            }
+            if ($found === null) {
+                break;
+            }
+            $newTitle = (string) ($found['title'] ?? '');
+            if ($old !== null) {
+                $oldKey = mp_item_key($old);
+                if ($oldKey !== '') {
+                    unset($marks[$oldKey]);
+                }
+                $oldTitle = (string) ($old['title'] ?? '');
+                if ($oldTitle !== '') {
+                    unset($marks['title:' . $oldTitle]);
+                }
+                $selected[$slotIdx] = $found;
+                $feedCounts[$oldFeed] = max(0, ($feedCounts[$oldFeed] ?? 1) - 1);
+                $report[] = 'QUOTA_BACKFILL region=' . $region
+                          . ' old=' . mp_title60((string) ($old['title'] ?? ''))
+                          . ' new=' . mp_title60($newTitle);
+            } else {
+                $selected[] = $found;
+                $report[] = 'QUOTA_BACKFILL region=' . $region
+                          . ' add=' . mp_title60($newTitle);
+            }
+            $newKey = mp_item_key($found);
+            if ($newKey !== '') {
+                $marks[$newKey] = true;
+            }
+            if ($newTitle !== '') {
+                $marks['title:' . $newTitle] = true;
+            }
+            $newFeed = mp_primary_source($found);
+            $feedCounts[$newFeed] = ($feedCounts[$newFeed] ?? 0) + 1;
+            $restored++;
+        }
+    }
+    return [$selected, $restored, $enriched];
 }
 
 /**
@@ -1096,6 +1247,7 @@ foreach (($argv ?? []) as $i => $arg) {
 $suffix = $label === '' ? '' : '-' . $label;
 $now = ['ts' => time(), 'date' => date('Y-m-d')];
 $report = [];
+$promptVersion = 5;
 
 $feedsRaw = @file_get_contents($cfg['feeds_file']);
 $feeds = $feedsRaw ? json_decode($feedsRaw, true) : null;
@@ -1387,51 +1539,112 @@ foreach ($selected as $i => $it) {
 $report[] = 'VOLUMES=' . implode(',', $volumes) . ' MIN=' . $minFacts;
 if (!$frozenUsed && $thinIdx) {
     $thinCount = count($thinIdx);
-    $titles = array_column($selected, 'title');
     $backfilled = 0;
+    $quotas = mp_quota_limits();
+    $marks = [];
     $feedCounts = [];
     foreach ($selected as $s) {
+        $key = mp_item_key($s);
+        if ($key !== '') {
+            $marks[$key] = true;
+        }
+        $title = (string) ($s['title'] ?? '');
+        if ($title !== '') {
+            $marks['title:' . $title] = true;
+        }
         $f = mp_primary_source($s);
         $feedCounts[$f] = ($feedCounts[$f] ?? 0) + 1;
     }
-    foreach ($items as $cand) {
-        if ($backfilled >= $thinCount) {
-            break;
-        }
-        $ct = (string) ($cand['title'] ?? '');
-        if (in_array($ct, $titles, true)) {
+    while ($thinIdx) {
+        $idx = array_shift($thinIdx);
+        if (!isset($selected[$idx])) {
             continue;
-        }
-        if (mb_strlen((string) ($cand['facts'] ?? ''), 'UTF-8') < $minFacts) {
-            [$cand, $ok] = mp_enrich_item($cand);
-            if ($ok) {
-                $enriched++;
-            }
-        }
-        if (mb_strlen((string) ($cand['facts'] ?? ''), 'UTF-8') < $minFacts) {
-            continue;
-        }
-        $idx = $thinIdx[0] ?? null;
-        if ($idx === null) {
-            break;
         }
         $old = $selected[$idx];
+        $oldRegion = mp_region_of($old);
         $oldFeed = mp_primary_source($old);
-        $newFeed = mp_primary_source($cand);
-        if ($newFeed !== $oldFeed && ($feedCounts[$newFeed] ?? 0) >= 2) {
-            $report[] = 'QUOTA_SOURCE_CAP ' . $newFeed . ' cap=2 | ' . mp_title60($ct);
+        $counts = mp_quota_counts($selected);
+        // Другим регионом заменяем только избыточный слот сверх квоты;
+        // иначе ищем замену в том же регионе, чтобы не терять квоту молча.
+        $allowOtherRegion = ($counts[$oldRegion] ?? 0) > ($quotas[$oldRegion] ?? 0);
+        $found = null;
+        foreach ($items as $cand) {
+            if (!$allowOtherRegion && mp_region_of($cand) !== $oldRegion) {
+                continue;
+            }
+            $ct = (string) ($cand['title'] ?? '');
+            $ckey = mp_item_key($cand);
+            if (($ckey !== '' && isset($marks[$ckey]))
+                || ($ct !== '' && isset($marks['title:' . $ct]))) {
+                continue;
+            }
+            if (mb_strlen((string) ($cand['facts'] ?? ''), 'UTF-8') < $minFacts) {
+                [$cand, $ok] = mp_enrich_item($cand);
+                if ($ok) {
+                    $enriched++;
+                }
+            }
+            if (mb_strlen((string) ($cand['facts'] ?? ''), 'UTF-8') < $minFacts) {
+                continue;
+            }
+            $newFeed = mp_primary_source($cand);
+            if ($newFeed !== $oldFeed && ($feedCounts[$newFeed] ?? 0) >= 2) {
+                $report[] = 'QUOTA_SOURCE_CAP ' . $newFeed . ' cap=2 | ' . mp_title60($ct);
+                continue;
+            }
+            $found = $cand;
+            break;
+        }
+        if ($found === null) {
+            $report[] = 'THIN_KEEP old=' . mp_title60((string) ($old['title'] ?? ''))
+                      . ' region=' . $oldRegion;
             continue;
         }
-        array_shift($thinIdx);
-        $selected[$idx] = $cand;
-        $titles[] = $ct;
+        $oldKey = mp_item_key($old);
+        if ($oldKey !== '') {
+            unset($marks[$oldKey]);
+        }
+        $oldTitle = (string) ($old['title'] ?? '');
+        if ($oldTitle !== '') {
+            unset($marks['title:' . $oldTitle]);
+        }
+        $newTitle = (string) ($found['title'] ?? '');
+        $newKey = mp_item_key($found);
+        if ($newKey !== '') {
+            $marks[$newKey] = true;
+        }
+        if ($newTitle !== '') {
+            $marks['title:' . $newTitle] = true;
+        }
+        $selected[$idx] = $found;
+        $newFeed = mp_primary_source($found);
         $feedCounts[$oldFeed] = max(0, ($feedCounts[$oldFeed] ?? 1) - 1);
         $feedCounts[$newFeed] = ($feedCounts[$newFeed] ?? 0) + 1;
-        $report[] = 'THIN_REPLACE old=' . mp_title60((string) ($old['title'] ?? ''))
-                  . ' new=' . mp_title60($ct);
+        $report[] = 'THIN_REPLACE old=' . mp_title60($oldTitle)
+                  . ' new=' . mp_title60($newTitle);
         $backfilled++;
     }
     $report[] = 'THIN_DROPPED=' . $thinCount . ' BACKFILLED=' . $backfilled;
+}
+
+if (!$frozenUsed) {
+    [$selected, $quotaRestored, $quotaEnriched] = mp_restore_quotas(
+        $selected, $items, 5, $minFacts, 'mp_enrich_item', $report);
+    $enriched += $quotaEnriched;
+    if ($quotaRestored > 0) {
+        $report[] = 'QUOTA_RESTORED=' . $quotaRestored;
+    }
+    // Финальный статус квот — после всех замен и доборов: иначе отчёт
+    // показывает 1/1 по РФ, когда в финальном выпуске РФ-сюжета уже нет.
+    $report = array_values(array_filter($report, static function (string $line): bool {
+        return !preg_match(
+            '/^QUOTA_(?:TOTAL:|MIN_VIOLATION:|RU:|CN:|WORLD:|(?:RU|CN|WORLD)_(?:SHORT|OVER|EMPTY):)/',
+            $line
+        );
+    }));
+    foreach (mp_quota_status_lines($selected, 5) as $line) {
+        $report[] = $line;
+    }
 }
 // Deep Dive: файл главной темы дня для слота 12:00.
 // status=draft: слот 12:00 не блокируется, пока пост не сгенерирован.
@@ -1489,7 +1702,7 @@ if ($N < 1) {
         'status' => 'failed',
         'created_at' => date('c'),
         'model' => $cfg['cloudflare_model'],
-        'prompt_version' => 4,
+        'prompt_version' => $promptVersion,
         'sources' => $selected,
         'cta_target' => 'self',
         'validation_errors' => ['NO_STORIES'],
@@ -1707,7 +1920,7 @@ if ($text === '') {
         'status' => 'failed',
         'created_at' => date('c'),
         'model' => $cfg['cloudflare_model'],
-        'prompt_version' => 4,
+        'prompt_version' => $promptVersion,
         'sources' => $selected,
         'cta_target' => 'self',
         'validation_errors' => $validationErrors,
@@ -1763,7 +1976,7 @@ $queue = [
     'status' => 'prepared',
     'created_at' => date('c'),
     'model' => $cfg['cloudflare_model'],
-    'prompt_version' => 4,
+    'prompt_version' => $promptVersion,
     'sources' => $selected,
     'cta_target' => 'self',
     'cta_label' => 'AI',
@@ -1795,6 +2008,6 @@ if ($validationWarnings) {
 mp_atomic_write($cfg['queue_dir'] . '/report-' . $now['date'] . $suffix . '.txt',
                 implode("\n", $report) . "\n");
 $logReport = array_values(array_filter($report, static function (string $line): bool {
-    return !preg_match('/^(?:DROP_|QUOTA_SKIP|THIN_REPLACE|CLUSTER_SOURCE_WARN|SHORT_FALLBACK_RAW|TRANSLATION_FALLBACK_RAW |TRANSLATION_WARN )/', $line);
+    return !preg_match('/^(?:DROP_|QUOTA_SKIP|THIN_REPLACE|THIN_KEEP|CLUSTER_SOURCE_WARN|SHORT_FALLBACK_RAW|TRANSLATION_FALLBACK_RAW |TRANSLATION_WARN )/', $line);
 }));
 mp_log('OK: ' . implode(' | ', $logReport));
