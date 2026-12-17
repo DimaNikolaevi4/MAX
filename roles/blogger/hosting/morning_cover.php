@@ -181,40 +181,18 @@ function mc_make_cover(string $bgFile, string $font, string $outFile,
     $bright = mc_brightness($im) > 110;
 
     if ($layout === 'full') {
-        mc_overlay($im, 0, 0, 1600, 900, $bright ? 68 : 52);
+        // Полноширинная общая обложка без правого поля «РАЗБОР» и списка тем.
+        mc_overlay($im, 0, 0, 1600, 900, $bright ? 62 : 45);
         $white = imagecolorallocate($im, 245, 248, 255);
         $green = imagecolorallocate($im, 64, 230, 160);
         $gray = imagecolorallocate($im, 150, 165, 190);
-        $line = imagecolorallocate($im, 70, 90, 120);
 
-        imagettftext($im, 42, 0, 80, 110, $white, $font, $section);
-        $timeBox = imagettfbbox(38, 0, $font, $timeLabel);
-        $timeW = abs(($timeBox[2] ?? 0) - ($timeBox[0] ?? 0));
-        imagettftext($im, 38, 0, 1520 - $timeW, 110, $gray, $font, $timeLabel);
-        imageline($im, 80, 155, 1520, 155, $line);
-
-        $src = $sources[0] ?? null;
-        if (is_array($src)) {
-            $raw = (string) ($titles['01'] ?? '');
-            if ($raw === '') {
-                $raw = (string) ($src['title'] ?? '');
-            }
-            [$size, $lines] = mc_fit_lines($raw, $font, 1290, 2, [68, 60, 56, 52, 48, 44]);
-            $lineHeight = (int) round($size * 1.28);
-            $blockH = count($lines) * $lineHeight;
-            $firstBaseline = (int) round(460 - $blockH / 2 + $size * 0.85);
-            imagettftext($im, 72, 0, 80, $firstBaseline, $green, $font, '01');
-            foreach ($lines as $j => $lineText) {
-                imagettftext($im, $size, 0, 230, $firstBaseline + $j * $lineHeight,
-                             $white, $font, $lineText);
-            }
-        }
-
-        imagettftext($im, 36, 0, 80, 825, $green, $font, mc_ru_date($date));
-        $brand = 'max.ru/channel_ainow';
-        $brandBox = imagettfbbox(28, 0, $font, $brand);
-        $brandW = abs(($brandBox[2] ?? 0) - ($brandBox[0] ?? 0));
-        imagettftext($im, 28, 0, 1520 - $brandW, 825, $gray, $font, $brand);
+        imagettftext($im, 48, 0, 90, 110, $gray, $font, $timeLabel);
+        imagettftext($im, 116, 0, 90, 360, $white, $font, 'Новости ИИ');
+        imagettftext($im, 116, 0, 90, 500, $white, $font, 'и технологии');
+        imagettftext($im, 56, 0, 90, 640, $green, $font, mc_ru_date($date));
+        imagettftext($im, 42, 0, 90, 730, $gray, $font, $kicker);
+        imagettftext($im, 34, 0, 90, 815, $gray, $font, 'max.ru/channel_ainow');
         imagepng($im, $outFile);
         imagedestroy($im);
         return;

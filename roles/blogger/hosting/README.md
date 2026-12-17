@@ -43,10 +43,10 @@ ENRICHED/VOLUMES/THIN_DROPPED/BACKFILLED. Вызов несуществующе�
 - `morning_cover.php` / `noon_prepare.php`: надписи слота вынесены в опции.
   Утренний выпуск остаётся `7:00` / «Ежедневный утренний обзор» / «ФОРМАТ»,
   дневной Deep Dive получает `12:00` / «Дневной разбор главной темы» /
-  «Р А З Б О Р» и `layout=full`: без левого поля, «РАЗБОР» сверху, заголовок
-  главной темы на всю ширину (до 2 строк), дата и `max.ru/channel_ainow` внизу.
-  `morning_cover.php` и `noon_prepare.php` выкладывать вместе: старый
-  `mc_make_cover` просто проигнорирует новые опции.
+  «Р А З Б О Р» и `layout=full`: без правого поля и «РАЗБОР», на всю ширину
+  остаются `12:00`, «Новости ИИ / и технологии», дата, «Дневной разбор главной
+  темы» и `max.ru/channel_ainow`. `morning_cover.php` и `noon_prepare.php`
+  выкладывать вместе: старый `mc_make_cover` просто проигнорирует новые опции.
 - Ручной повтор после `failed`:
   `php morning_publish.php --channel ainow` (утро) и
   `php morning_publish.php --label noon --channel ainow` (день).
