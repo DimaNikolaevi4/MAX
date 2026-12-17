@@ -394,7 +394,7 @@ $bgFile = $backgrounds[abs(crc32($today . '-noon')) % count($backgrounds)];
 $font = $cfg['data_dir'] . '/fonts/segoeuib.ttf';
 mc_make_cover($bgFile, $font, $dir . '/' . $coverFile, [$story], $today, [],
               ['time' => '12:00', 'kicker' => 'Дневной разбор главной темы',
-               'section' => 'Р А З Б О Р']);
+               'section' => 'Р А З Б О Р', 'layout' => 'full']);
 
 // Финальная запись очереди на публикацию в 12:00
 $queue = [

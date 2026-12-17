@@ -174,10 +174,52 @@ function mc_make_cover(string $bgFile, string $font, string $outFile,
     $timeLabel = (string) ($opts['time'] ?? '7:00');
     $kicker = (string) ($opts['kicker'] ?? 'Ежедневный утренний обзор');
     $section = (string) ($opts['section'] ?? 'Ф О Р М А Т');
+    $layout = (string) ($opts['layout'] ?? 'split');
 
     $im = mc_crop_16x9($bgFile);
     imagealphablending($im, true);
     $bright = mc_brightness($im) > 110;
+
+    if ($layout === 'full') {
+        mc_overlay($im, 0, 0, 1600, 900, $bright ? 68 : 52);
+        $white = imagecolorallocate($im, 245, 248, 255);
+        $green = imagecolorallocate($im, 64, 230, 160);
+        $gray = imagecolorallocate($im, 150, 165, 190);
+        $line = imagecolorallocate($im, 70, 90, 120);
+
+        imagettftext($im, 42, 0, 80, 110, $white, $font, $section);
+        $timeBox = imagettfbbox(38, 0, $font, $timeLabel);
+        $timeW = abs(($timeBox[2] ?? 0) - ($timeBox[0] ?? 0));
+        imagettftext($im, 38, 0, 1520 - $timeW, 110, $gray, $font, $timeLabel);
+        imageline($im, 80, 155, 1520, 155, $line);
+
+        $src = $sources[0] ?? null;
+        if (is_array($src)) {
+            $raw = (string) ($titles['01'] ?? '');
+            if ($raw === '') {
+                $raw = (string) ($src['title'] ?? '');
+            }
+            [$size, $lines] = mc_fit_lines($raw, $font, 1290, 2, [68, 60, 56, 52, 48, 44]);
+            $lineHeight = (int) round($size * 1.28);
+            $blockH = count($lines) * $lineHeight;
+            $firstBaseline = (int) round(460 - $blockH / 2 + $size * 0.85);
+            imagettftext($im, 72, 0, 80, $firstBaseline, $green, $font, '01');
+            foreach ($lines as $j => $lineText) {
+                imagettftext($im, $size, 0, 230, $firstBaseline + $j * $lineHeight,
+                             $white, $font, $lineText);
+            }
+        }
+
+        imagettftext($im, 36, 0, 80, 825, $green, $font, mc_ru_date($date));
+        $brand = 'max.ru/channel_ainow';
+        $brandBox = imagettfbbox(28, 0, $font, $brand);
+        $brandW = abs(($brandBox[2] ?? 0) - ($brandBox[0] ?? 0));
+        imagettftext($im, 28, 0, 1520 - $brandW, 825, $gray, $font, $brand);
+        imagepng($im, $outFile);
+        imagedestroy($im);
+        return;
+    }
+
     mc_overlay($im, 0, 0, 900, 900, $bright ? 65 : 45);
     mc_overlay($im, 900, 0, 700, 900, $bright ? 70 : 55);
 
