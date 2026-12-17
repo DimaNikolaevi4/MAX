@@ -202,18 +202,19 @@ function np_fix_headline(string $text): string
     if (!isset($lines[0])) {
         return $text;
     }
-    $h = trim($lines[0]);
-    if (mb_strpos($h, '**') !== 0 || mb_strrpos($h, '**') !== mb_strlen($h, 'UTF-8') - 2) {
-        $h = preg_replace('/^\*+|\*+$/u', '', $h);
-        $h = '**' . trim($h ?? '') . '**';
+    $title = trim($lines[0]);
+    $title = preg_replace('/^\*+|\*+$/u', '', $title) ?? $title;
+    $title = trim($title);
+    $title = rtrim($title, " .\t");
+    if (mb_strlen($title, 'UTF-8') > 60) {
+        $cut = mb_substr($title, 0, 60, 'UTF-8');
+        $pos = mb_strrpos($cut, ' ', 0, 'UTF-8');
+        if ($pos !== false && $pos > 30) {
+            $cut = mb_substr($cut, 0, $pos, 'UTF-8');
+        }
+        $title = rtrim($cut, " .\t");
     }
-    $raw = strip_tags($h);
-    if (mb_strlen($raw, 'UTF-8') > 60) {
-        $raw = mb_substr($raw, 0, 57, 'UTF-8') . '...';
-        $h = '**' . $raw . '**';
-    }
-    $h = rtrim($h, '.');
-    $lines[0] = $h;
+    $lines[0] = '**' . $title . '**';
     return implode("\n", $lines);
 }
 
@@ -292,6 +293,7 @@ $promptTemplate = <<<'PROMPT'
 {{FULL_TEXT}}
 
 СТРУКТУРА (интенция, не шаблон):
+- Первая строка — жирный заголовок **...** до 60 знаков, без точки в конце. После него пустая строка.
 - Первые 1-2 предложения должны сразу давать суть новости: что случилось и главный факт или цифра. Без вводных фраз и раскачки.
 - Далее пиши так, как подсказывает материал: контекст, предыстория, последствия, оценки рынка, что это значит для читателя — в том порядке, который даёт живой разбор.
 - Последний абзац должен содержать вывод: практический итог или твоя авторская оценка с иронией, но опирающаяся на факты из текста.
@@ -325,6 +327,7 @@ $prompt = str_replace(
 [$text, $modelError] = np_call_model_retry($prompt, $cfg);
 $attempts = 1;
 $validationErrors = [];
+$lastOutput = '';
 $minLen = 2500;
 
 while ($text !== '') {
@@ -339,18 +342,39 @@ while ($text !== '') {
         break;
     }
     $validationErrors = $errors;
+    $lastOutput = $text;
     if ($attempts >= 5) {
         $text = '';
         break;
     }
     $attempts++;
     $fix = "\nПРЕДЫДУЩИЙ ВЫВОД НЕ ПРОШЕЛ ПРОВЕРКУ: " . implode('; ', $errors)
-         . "\nМинимум 2500 знаков, максимум 3900. Исправь и верни готовый текст.\n";
+         . "\nМинимум 2500 знаков, максимум 3900. Первая строка — **Заголовок** до 60 знаков без точки, после неё пустая строка. Исправь и верни готовый текст.\n";
     [$text, $modelError] = np_call_model_retry($prompt . $fix, $cfg);
 }
 
 if ($text === '') {
-    np_log('FAIL: не удалось сгенерировать дневной пост (' . ($modelError ?: 'VALIDATION_FAILED') . ')');
+    $reportFile = $cfg['queue_dir'] . '/report-' . $today . '-noon.txt';
+    $failReport = [
+        'FAIL=noon_prepare',
+        'DATE=' . $today,
+        'ATTEMPTS=' . $attempts,
+        'MODEL_ERROR=' . ($modelError ?: ''),
+        'VALIDATION_ERRORS=' . implode('; ', $validationErrors),
+        'LAST_OUTPUT_LEN=' . mb_strlen($lastOutput, 'UTF-8'),
+        'MODEL_NEURONS=' . round((float) ($GLOBALS['np_model_neurons'] ?? 0), 3),
+        'MODEL_TOKENS=' . (int) ($GLOBALS['np_model_tokens'] ?? 0),
+        'MODEL_BACKUP=' . (int) ($GLOBALS['np_model_backup_used'] ?? 0),
+        'MODEL_RETRY=' . (int) ($GLOBALS['np_model_retry_used'] ?? 0),
+        'MODEL_FALLBACK=' . (string) ($GLOBALS['np_model_fallback_used'] ?? ''),
+    ];
+    np_atomic_write($reportFile, implode("\n", $failReport) . "\n");
+    if ($lastOutput !== '') {
+        np_atomic_write($cfg['queue_dir'] . '/noon-fail-' . $today . '.txt', $lastOutput);
+    }
+    np_log('FAIL: не удалось сгенерировать дневной пост ('
+        . ($modelError ?: 'VALIDATION_FAILED') . ')'
+        . ($validationErrors ? ': ' . implode('; ', $validationErrors) : ''));
     exit(1);
 }
 
@@ -380,7 +404,7 @@ $queue = [
     'status' => 'prepared',
     'created_at' => date('c'),
     'model' => $cfg['cloudflare_model'],
-    'prompt_version' => 3,
+    'prompt_version' => 4,
     'sources' => [$story],
     'cta_target' => 'self',
     'cta_label' => 'AI',
