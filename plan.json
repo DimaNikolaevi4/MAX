@@ -1,46 +1,6 @@
 {
   "tasks": [
     {
-      "id": "max-2026-11-13-random-AaBx64qmOCI",
-      "title": "[Забавное] Исчезновение",
-      "when": "2026-11-16",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/zabava/posts/2026-11-13-random-AaBx64qmOCI.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-16-004-71-letnyaya-zhenschina-dokazala-chto-nikogda-ne-img1",
-      "title": "[Коты, кошки и котята] Подробности завтра",
-      "when": "2026-11-16",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/catden/posts/2026-11-16-004-71-letnyaya-zhenschina-dokazala-chto-nikogda-ne-img1.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-16-kak-neyroset-spoet-vashu-pesnyu-suno",
-      "title": "[AI] Как нейросеть споёт вашу песню: 5 фактов о Suno",
-      "when": "2026-11-16",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-11-16-kak-neyroset-spoet-vashu-pesnyu-suno.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-16-pyaterka-tehnologij",
-      "title": "[Новости технологий ИИ, нейросетей и инноваций] Apple пускает ИИ в здоровье, поставщиков памяти — под суд",
-      "when": "2026-11-16",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/na100/posts/2026-11-16-pyaterka-tehnologij.md",
-      "source": "auto"
-    },
-    {
       "id": "max-2026-11-13-random-AaBjKuaED2A",
       "title": "[Забавное] Верни детей, бессовестная!",
       "when": "2026-11-17",
@@ -1401,6 +1361,16 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-17-rossiyskie-agregatory-vitrina-v-rublyah",
+      "title": "[AI] Российские ИИ-агрегаторы: витрина в рублях 🏪",
+      "when": "2026-12-17",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-17-rossiyskie-agregatory-vitrina-v-rublyah.md",
+      "source": "auto"
+    },
+    {
       "id": "orch-habr-article-publish",
       "title": "Опубликовать статью «Автопилот каналов в MAX» на Хабре/VC и анонсировать в канале AI",
       "when": "2026-12-17",
@@ -2508,16 +2478,6 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
       "link": "roles/blogger/channels/catden/posts/2027-06-19-078-eto-pushistoe-chudo-p1.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-12-17-rossiyskie-agregatory-vitrina-v-rublyah",
-      "title": "[AI] Российские ИИ-агрегаторы: витрина в рублях 🏪",
-      "when": null,
-      "time": null,
-      "status": "backlog",
-      "why": "черновик, ждёт «ок» владельца",
-      "link": "roles/blogger/channels/ainow/posts/2026-12-17-rossiyskie-agregatory-vitrina-v-rublyah.md",
       "source": "auto"
     },
     {
