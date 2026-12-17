@@ -119,11 +119,11 @@ function mp_strip_page_chrome(string $html): string
 
 function mp_extract_article_facts(string $html): string
 {
-    $parts = [];
+    $meta = [];
     preg_match_all('/<meta[^>]+(?:name|property)=["\x27](?:description|og:description)["\x27][^>]+content=["\x27]([^"\x27]+)["\x27]/i',
                    $html, $m);
     foreach (($m[1] ?? []) as $v) {
-        $parts[] = $v;
+        $meta[] = $v;
     }
     $clean = mp_strip_page_chrome($html);
     $body = $clean;
@@ -131,9 +131,23 @@ function mp_extract_article_facts(string $html): string
         $body = $section[2];
     }
     preg_match_all('/<p[^>]*>(.*?)<\/p>/is', $body, $p);
-    foreach (array_slice(($p[1] ?? []), 0, 8) as $v) {
-        $parts[] = $v;
+    $bodyParts = [];
+    $skip = '/^(?:sign up|subscribe|follow .*google news|read more|you may like|share this|image credit|advertisement|подписывайтесь|читайте также|реклама)/iu';
+    $chrome = '/share this article|subscribe to our newsletter|add us as a preferred source/iu';
+    foreach (($p[1] ?? []) as $v) {
+        $t = mp_plain((string) $v);
+        if (mb_strlen($t, 'UTF-8') < 40 || preg_match($skip, $t) || preg_match($chrome, $t)) {
+            continue;
+        }
+        $bodyParts[] = $t;
+        if (count($bodyParts) >= 18) {
+            break;
+        }
     }
+    // Если в статье есть нормальные абзацы, берём их, а meta description
+    // добавляем только как запасной вариант: в RSS/meta часто бывает
+    // обобщённый тизер, который расходится с деталями статьи.
+    $parts = count($bodyParts) >= 3 ? $bodyParts : array_merge($bodyParts, $meta);
     $out = [];
     foreach ($parts as $v) {
         $t = mp_plain((string) $v);
@@ -1491,7 +1505,7 @@ if (!$frozenUsed) {
 }
 $enriched = 0;
 $enrichedTop = 0;
-$minFacts = (int) ($cfg['min_story_facts_chars'] ?? 300);
+$minFacts = (int) ($cfg['min_story_facts_chars'] ?? 700);
 // Главный сюжет — максимальный total по ранжированию, а не просто первый
 // в списке квот (там первый — лучший по РФ).
 $topIdx = -1;
@@ -1518,7 +1532,6 @@ foreach ($selected as $i => $it) {
         }
     }
 }
-$report[] = 'ENRICHED=' . $enriched . ' ENRICHED_TOP=' . $enrichedTop;
 
 // Deep Dive: снимок главной темы дня до возможного backfill.
 $mainStory = null;
@@ -1578,8 +1591,15 @@ if (!$frozenUsed && $thinIdx) {
                 || ($ct !== '' && isset($marks['title:' . $ct]))) {
                 continue;
             }
+            $newFeed = mp_primary_source($cand);
+            if ($newFeed !== $oldFeed && ($feedCounts[$newFeed] ?? 0) >= 2) {
+                $report[] = 'QUOTA_SOURCE_CAP ' . $newFeed . ' cap=2 | ' . mp_title60($ct);
+                continue;
+            }
+            $didEnrich = false;
             if (mb_strlen((string) ($cand['facts'] ?? ''), 'UTF-8') < $minFacts) {
                 [$cand, $ok] = mp_enrich_item($cand);
+                $didEnrich = true;
                 if ($ok) {
                     $enriched++;
                 }
@@ -1587,10 +1607,14 @@ if (!$frozenUsed && $thinIdx) {
             if (mb_strlen((string) ($cand['facts'] ?? ''), 'UTF-8') < $minFacts) {
                 continue;
             }
-            $newFeed = mp_primary_source($cand);
-            if ($newFeed !== $oldFeed && ($feedCounts[$newFeed] ?? 0) >= 2) {
-                $report[] = 'QUOTA_SOURCE_CAP ' . $newFeed . ' cap=2 | ' . mp_title60($ct);
-                continue;
+            // Кандидат, попадающий в выпуск через THIN_REPLACE, обязан пройти
+            // обогащение, даже если RSS-факты формально длиннее порога.
+            if (!$didEnrich) {
+                [$enrichedCand, $ok] = mp_enrich_item($cand);
+                if ($ok) {
+                    $cand = $enrichedCand;
+                    $enriched++;
+                }
             }
             $found = $cand;
             break;
@@ -1646,6 +1670,7 @@ if (!$frozenUsed) {
         $report[] = $line;
     }
 }
+$report[] = 'ENRICHED=' . $enriched . ' ENRICHED_TOP=' . $enrichedTop;
 // Deep Dive: файл главной темы дня для слота 12:00.
 // status=draft: слот 12:00 не блокируется, пока пост не сгенерирован.
 if ($label === '' && is_array($mainStory)) {
