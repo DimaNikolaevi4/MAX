@@ -186,7 +186,8 @@ Fallback: если файла нет или генерация не удалас
 | `morning_image.php` | подбор фонового изображения |
 | `morning_telegram_mirror.php` | ручной/служебный проход зеркала |
 | `noon_prepare.php` | дневной Deep Dive (12:00) из `main_story.full_text` |
-| `post_cron.php` | автопилот плана (12:00 / 19:30 / 20:00, administrator), хук noon |
+| `post_cron.php` | автопилот плана (12:00 / 19:30 / 20:00, administrator), хук noon, автоповтор zabava при отсутствии поста плана |
+| `zabava_autorepost.php` | старая схема zabava на 19:30: случайный старый пост без CTA → новый пост с призывом → удаление старого |
 | `stats_cron.php` | снимки статистики 4 каналов (02:00) |
 | `tg_mirror_lib.php` / `tg_mirror_backfill.php` | зеркало ainow → Telegram (текст, до 4000); fresh — по событию, backfill — 16:00, 1 пост/день |
 | `tg-relay.php` | релей Telegram, живёт на `0s3.ru/tg-relay/` |
@@ -202,11 +203,38 @@ Fallback: если файла нет или генерация не удалас
 | 06:30 | `morning_prepare.php` |
 | 07:00 | `morning_publish.php --channel ainow` |
 | 12:00 | `post_cron.php` (Format 1 + хук дневного Deep Dive) |
-| 19:30 | `post_cron.php` (посты плана ainow, zabava) |
+| 19:30 | `post_cron.php` (посты плана ainow, zabava; для zabava без поста плана — `zabava_autorepost.php`) |
 | 20:00 | `post_cron.php` (catden) |
 | вт/чт 09:00 | `post_cron.php` (administrator) |
 
 Таблица времён — `docs/scheduled-tasks.md`.
+
+## Автоповтор zabava (старая схема)
+
+В 19:30 `post_cron.php` после обычной попытки публикации плана вызывает
+`zabava_maybe_autorepost()` из `zabava_autorepost.php`, если на сегодня в state
+нет опубликованного поста плана и в `state/zabava_autorepost.json` нет отметки
+`last_date` за сегодня. Окно реального запуска — 19:30–19:59; в 20:00 повтор не
+будет.
+
+Что делает `zabava_autorepost_run()`:
+
+- читает последние 100 сообщений канала через MAX API;
+- отбирает старые посты с текстом и только фото/видео, без призыва
+  (`подпишись` / `подписывайтесь`), без `http` / `max.ru/`, без `**` и `](`,
+  текст ≤ 800 знаков, исключая источники из `used_sources`;
+- случайно выбирает один источник и случайную фразу призыва из
+  `/0s3/blogger-data/zabava_cta.json` (пул `pool`, окно без повтора 6 по
+  `recent`), подставляет жирную ссылку `**[Забавное](https://max.ru/channel_zabava)**`;
+- скачивает вложения старого поста, загружает их в MAX, публикует новый пост
+  с призывом (`notify=true`), затем удаляет старый пост;
+- обновляет `recent`, `used_sources`, `last_date` и `history`; при сбое до
+  публикации старый пост не удаляется.
+
+State: `/0s3/blogger-data/state/zabava_autorepost.json`.
+Ручная сухая проверка на хостинге:
+`/usr/local/bin/php8.3 /home/m/mitiba/0s3/blogger-cron/zabava_autorepost.php --dry-run`
+(реальная публикация — только `--run`).
 
 ## История
 

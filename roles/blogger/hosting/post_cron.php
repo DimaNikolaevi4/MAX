@@ -10,8 +10,10 @@
  *
  * Режимы:
  *   CLI (cron): php post_cron.php            — крон запускает в минуты публикаций
- *              (crontab: 09:00 вт — administrator; 12:00 — Format 1; 19:30 — zabava;
- *              20:00 — catden; 19:30 — посты плана ainow; статистика — task stats_cron, 02:00);
+ *              (crontab: 09:00 вт — administrator; 12:00 — Format 1; 19:30 — zabava
+ *               (пост плана, а если его нет — случайный старый пост без CTA:
+ *               копия с призывом публикуется, исходник удаляется); 19:30 — посты
+ *               плана ainow; 20:00 — catden; статистика — task stats_cron, 02:00);
  *              gate: gate_time (ранний слот) и publish_time поста/канала
  *   web (обёртка post_web.php, секрет):      ?s=<секрет>       — DRY: сводка без отправок
  *                                            ?s=<секрет>&go=1  — реальный запуск вне расписания
@@ -23,6 +25,8 @@
  */
 
 declare(strict_types=1);
+
+require_once __DIR__ . '/zabava_autorepost.php';
 
 date_default_timezone_set('Europe/Moscow');
 
@@ -126,6 +130,9 @@ foreach ($CHANNELS as $slug => $conf) {
         }
     }
     runChannel($slug, $conf, $isDry, $DATA_DIR);
+    if ($slug === 'zabava') {
+        zabava_maybe_autorepost($slug, $conf, $isDry, $DATA_DIR);
+    }
 }
 
 logLine('=== конец запуска каналов');
