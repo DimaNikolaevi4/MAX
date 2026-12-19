@@ -186,8 +186,9 @@ Fallback: если файла нет или генерация не удалас
 | `morning_image.php` | подбор фонового изображения |
 | `morning_telegram_mirror.php` | ручной/служебный проход зеркала |
 | `noon_prepare.php` | дневной Deep Dive (12:00) из `main_story.full_text` |
-| `post_cron.php` | автопилот плана (12:00 / 19:30 / 20:00, administrator), хук noon, автоповтор zabava при отсутствии поста плана |
-| `zabava_autorepost.php` | старая схема zabava на 19:30: случайный старый пост без CTA → новый пост с призывом → удаление старого |
+| `post_cron.php` | автопилот плана (12:00 / 19:30 / 20:00, administrator), хук noon, вызов пул-автоповтора zabava при отсутствии поста плана |
+| `zabava_autorepost.php` | пул-автоповтор zabava: все посты канала, курсор, интервал 180 дней, сверка и двухпроходный стоп |
+| `zabava_pool_web.php` | защищённая web-обёртка только для zabava (`?s=<секрет>`, `&go=1`), не трогает другие каналы |
 | `stats_cron.php` | снимки статистики 4 каналов (02:00) |
 | `tg_mirror_lib.php` / `tg_mirror_backfill.php` | зеркало ainow → Telegram (текст, до 4000); fresh — по событию, backfill — 16:00, 1 пост/день |
 | `tg-relay.php` | релей Telegram, живёт на `0s3.ru/tg-relay/` |
@@ -203,38 +204,52 @@ Fallback: если файла нет или генерация не удалас
 | 06:30 | `morning_prepare.php` |
 | 07:00 | `morning_publish.php --channel ainow` |
 | 12:00 | `post_cron.php` (Format 1 + хук дневного Deep Dive) |
-| 19:30 | `post_cron.php` (посты плана ainow, zabava; для zabava без поста плана — `zabava_autorepost.php`) |
+| 19:30 | `post_cron.php` (посты плана ainow, zabava; для zabava без поста плана — пул-автоповтор `zabava_autorepost.php`) |
 | 20:00 | `post_cron.php` (catden) |
 | вт/чт 09:00 | `post_cron.php` (administrator) |
 
 Таблица времён — `docs/scheduled-tasks.md`.
 
-## Автоповтор zabava (старая схема)
+## Пул-автоповтор zabava (с 19.12.2026)
 
-В 19:30 `post_cron.php` после обычной попытки публикации плана вызывает
-`zabava_maybe_autorepost()` из `zabava_autorepost.php`, если на сегодня в state
-нет опубликованного поста плана и в `state/zabava_autorepost.json` нет отметки
-`last_date` за сегодня. Окно реального запуска — 19:30–19:59; в 20:00 повтор не
-будет.
+В 19:30 `post_cron.php` после попытки публикации плана вызывает
+`zabava_maybe_autorepost()`: если на сегодня нет поста плана и пул ещё не
+работал (`last_date != сегодня`), запускается `zabava_autorepost_run()`.
+Окно — 19:30–19:59; web-запуск через `zabava_pool_web.php` окно не проверяет.
 
-Что делает `zabava_autorepost_run()`:
+Пул — **все посты канала**, собранные постранично через `from=<timestamp_ms>`
+(лимит `count` — 100): 166 записей на 19.12.2026. Состояние —
+`/0s3/blogger-data/state/zabava_pool.json` (курсор, `pass`, теги, `body_clean`,
+медиа, `last_used_at`). Теги: `media` (только медиа), `text` (медиа+текст),
+`text_cta` (медиа+текст+CTA). Кандидат — `text` или `text_cta`, у которого
+`last_used_at` старше 180 дней; для уже существующих CTA-постов `last_used_at`
+равен дате их публикации.
 
-- читает последние 100 сообщений канала через MAX API;
-- отбирает старые посты с текстом и только фото/видео, без призыва
-  (`подпишись` / `подписывайтесь`), без `http` / `max.ru/`, без `**` и `](`,
-  текст ≤ 800 знаков, исключая источники из `used_sources`;
-- случайно выбирает один источник и случайную фразу призыва из
-  `/0s3/blogger-data/zabava_cta.json` (пул `pool`, окно без повтора 6 по
-  `recent`), подставляет жирную ссылку `**[Забавное](https://max.ru/channel_zabava)**`;
-- скачивает вложения старого поста, загружает их в MAX, публикует новый пост
-  с призывом (`notify=true`), затем удаляет старый пост;
-- обновляет `recent`, `used_sources`, `last_date` и `history`; при сбое до
-  публикации старый пост не удаляется.
+Алгоритм: обход от самого старого поста к newest. Найденный кандидат
+публикуется копией со свежей CTA-фразой из `/0s3/blogger-data/zabava_cta.json`
+(окно 6) и жирной ссылкой на канал, затем исходник удаляется, а запись в пуле
+заменяется новой (размер пула не меняется). Публикация всегда до удаления;
+при ошибке загрузки/публикации исходник остаётся и курсор не двигается.
+Гейт `forbidden_orgs.json` — fail-closed.
 
-State: `/0s3/blogger-data/state/zabava_autorepost.json`.
-Ручная сухая проверка на хостинге:
-`/usr/local/bin/php8.3 /home/m/mitiba/0s3/blogger-cron/zabava_autorepost.php --dry-run`
-(реальная публикация — только `--run`).
+Дойдя до конца пула, скрипт делает полную сверку с каналом (пропавшие —
+`deleted`, новые посты владельца — добавляются) и второй проход с начала.
+Если кандидатов нет и после второго прохода — запуск останавливается без
+публикации, чтобы не уйти в цикл. При 130 кандидатах и интервале 180 дней
+пропуски ожидаются примерно с марта 2027 (≈1 день из 4) — это норма, не авария.
+
+Дополнительный state: `/0s3/blogger-data/state/zabava_autorepost.json`
+(совместимость со старыми отчётами: `last_date`, `used_sources`, `history`).
+Бэкап прежнего скрипта — `zabava_autorepost.backup-2026-12-19-pool.php`.
+
+Ручные проверки:
+- `/usr/local/bin/php8.3 /home/m/mitiba/0s3/blogger-cron/zabava_autorepost.php` — DRY;
+- с `--run` — реальный проход;
+- `https://0s3.ru/blogger/zabava_pool_web.php?s=<секрет>` — DRY только zabava;
+- `...&go=1` — реальный проход только zabava.
+
+Первый реальный проход: 19.12.2026 10:47 МСК,
+https://max.ru/channel_zabava/AaKNRMgSLpg (источник удалён, курсор → 7).
 
 ## История
 
