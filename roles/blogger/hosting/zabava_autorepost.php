@@ -1,15 +1,24 @@
 <?php
 /**
- * zabava_autorepost.php — старая схема автопубликации «Забавного» на хостинге.
+ * zabava_autorepost.php — пул-автоповтор «Забавного» на хостинге.
  *
- * По слоту 19:30 (если на сегодня нет approved-поста плана и ещё не было
- * автоповтора): берёт историю канала MAX, выбирает случайный старый пост
- * с текстом и медиа (видео/фото) без призыва подписаться и без ссылок,
- * скачивает медиа, добавляет случайный призыв из пула (окно 6), публикует
- * новый пост, удаляет старый и запоминает источник, чтобы не повторяться.
+ * Пул = ВСЕ посты канала, собранные постранично (from=<timestamp>), с тегами:
+ *   media       — только медиа, без текста (не кандидат);
+ *   text        — медиа + текст без призыва;
+ *   text_cta    — медиа + текст + призыв.
  *
- * CLI: php zabava_autorepost.php [--dry-run] [--run]
- *   по умолчанию dry-run; реальная публикация только с --run.
+ * Обход от самого старого поста к newest, курсор и pass сохраняются в
+ * /0s3/blogger-data/state/zabava_pool.json. Кандидат — text/text_cta, у которого
+ * last_used_at старше 180 дней. Найденный кандидат публикуется заново со свежей
+ * CTA-фразой, исходник удаляется, запись в пуле заменяется новой.
+ * Дойдя до конца пула, скрипт полностью сверяет пул с каналом и делает второй
+ * проход с начала. Если и во второй раз кандидатов нет — останавливается
+ * (без публикации), чтобы не уйти в бесконечный цикл.
+ *
+ * CLI:  php zabava_autorepost.php             — DRY (по умолчанию)
+ *       php zabava_autorepost.php --run       — реальный проход
+ * WEB:  zabava_pool_web.php?s=<секрет>        — DRY
+ *       zabava_pool_web.php?s=<секрет>&go=1   — реальный проход
  */
 declare(strict_types=1);
 
@@ -19,6 +28,9 @@ const ZAR_API = 'https://platform-api2.max.ru';
 const ZAR_CA = '/home/m/mitiba/0s3/blogger-data/russian_ca_bundle.pem';
 const ZAR_CTA_FILE = 'zabava_cta.json';
 const ZAR_STATE_FILE = 'state/zabava_autorepost.json';
+const ZAR_POOL_FILE = 'state/zabava_pool.json';
+const ZAR_INTERVAL_DAYS = 180;
+const ZAR_BODY_MAX = 800;
 
 /** HTTP-запрос к MAX API. Возвращает [code, body, err, content-type]. */
 function zar_http(string $url, string $method = 'GET', array $headers = [],
@@ -51,10 +63,7 @@ function zar_http(string $url, string $method = 'GET', array $headers = [],
 /** JSON-запрос к MAX API. Возвращает [code, data|null, raw, err]. */
 function zar_api_json(string $token, string $method, string $path, ?array $payload = null): array
 {
-    $headers = [
-        'Authorization: ' . $token,
-        'User-Agent: MAX-blogger-cron/1.0',
-    ];
+    $headers = ['Authorization: ' . $token, 'User-Agent: MAX-blogger-cron/2.0'];
     $body = null;
     if ($payload !== null) {
         $headers[] = 'Content-Type: application/json';
@@ -77,72 +86,13 @@ function zar_load_json(string $path, array $default): array
 function zar_write_json(string $path, array $data): void
 {
     $dir = dirname($path);
-    if (!is_dir($dir)) {
-        mkdir($dir, 0700, true);
+    if (!is_dir($dir) && !mkdir($dir, 0700, true)) {
+        return;
     }
     $tmp = $path . '.tmp.' . getmypid() . '.' . bin2hex(random_bytes(3));
     file_put_contents($tmp, json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) . "\n", LOCK_EX);
     chmod($tmp, 0600);
     rename($tmp, $path);
-}
-
-/** Кандидаты из истории канала: текст + только фото/видео, без CTA и ссылок. */
-function zar_candidates(array $messages, array $state): array
-{
-    $used = (array) ($state['used_sources'] ?? []);
-    $out = [];
-    foreach ($messages as $m) {
-        $body = (array) ($m['body'] ?? []);
-        $mid = trim((string) ($body['mid'] ?? ''));
-        $url = trim((string) ($m['url'] ?? ''));
-        $slug = $url !== '' ? basename(rtrim($url, '/')) : '';
-        if ($mid === '' || isset($used[$mid]) || ($slug !== '' && isset($used[$slug]))) {
-            continue;
-        }
-        $text = trim((string) ($body['text'] ?? ''));
-        if ($text === '') {
-            continue;
-        }
-        $atts = (array) ($body['attachments'] ?? []);
-        if (!$atts) {
-            continue;
-        }
-        $media = [];
-        $ok = true;
-        foreach ($atts as $a) {
-            $type = (string) ($a['type'] ?? '');
-            $u = (string) ($a['payload']['url'] ?? '');
-            if (!in_array($type, ['image', 'video'], true) || $u === '') {
-                $ok = false;
-                break;
-            }
-            $media[] = ['type' => $type, 'url' => $u];
-        }
-        if (!$ok || !$media) {
-            continue;
-        }
-        $low = mb_strtolower($text, 'UTF-8');
-        if (str_contains($low, 'подпишись') || str_contains($low, 'подписывайтесь')) {
-            continue;
-        }
-        if (str_contains($low, 'http') || str_contains($low, 'max.ru/')) {
-            continue;
-        }
-        if (str_contains($text, '**') || str_contains($text, '](')) {
-            continue;
-        }
-        if (mb_strlen($text, 'UTF-8') > 800) {
-            continue;
-        }
-        $out[] = [
-            'mid' => $mid,
-            'url' => $url,
-            'slug' => $slug,
-            'text' => $text,
-            'attachments' => $media,
-        ];
-    }
-    return $out;
 }
 
 /** Выбрать призыв из пула вне последних 6 использованных. */
@@ -152,7 +102,7 @@ function zar_pick_cta(string $ctaFile): array
     $pool = array_values(array_filter((array) ($data['pool'] ?? []),
         static fn($p): bool => is_string($p) && trim($p) !== ''));
     if (!$pool) {
-        return ['', []];
+        return ['', $data];
     }
     $recent = array_values(array_filter((array) ($data['recent'] ?? []),
         static fn($p): bool => is_string($p) && trim($p) !== ''));
@@ -197,7 +147,6 @@ function zar_forbidden_hit(string $text, string $dataDir): string
     return '';
 }
 
-/** Скачать вложение во временный файл. Возвращает путь или null. */
 function zar_download_media(string $url, string $type, string $dir, int $index): ?string
 {
     $tmp = $dir . '/media-' . $index . '.bin';
@@ -211,7 +160,7 @@ function zar_download_media(string $url, string $type, string $dir, int $index):
         CURLOPT_FOLLOWLOCATION => true,
         CURLOPT_CONNECTTIMEOUT => 15,
         CURLOPT_TIMEOUT => 300,
-        CURLOPT_USERAGENT => 'MAX-blogger-cron/1.0',
+        CURLOPT_USERAGENT => 'MAX-blogger-cron/2.0',
     ];
     if (is_file(ZAR_CA)) {
         $opts[CURLOPT_CAINFO] = ZAR_CA;
@@ -220,7 +169,6 @@ function zar_download_media(string $url, string $type, string $dir, int $index):
     $ok = curl_exec($ch);
     $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
     $ctype = strtolower((string) curl_getinfo($ch, CURLINFO_CONTENT_TYPE));
-    $err = curl_error($ch);
     curl_close($ch);
     fclose($fp);
     if ($ok === false || $code < 200 || $code >= 300 || !is_file($tmp) || filesize($tmp) <= 0) {
@@ -246,7 +194,6 @@ function zar_download_media(string $url, string $type, string $dir, int $index):
     return $dest;
 }
 
-/** Загрузить медиа в MAX: POST /uploads?type=... -> POST файла -> token. */
 function zar_upload_media(string $token, string $path): ?array
 {
     $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
@@ -286,21 +233,15 @@ function zar_upload_media(string $token, string $path): ?array
     return $mediaToken ? ['kind' => $kind, 'token' => (string) $mediaToken] : null;
 }
 
-/** Опубликовать новый пост с вложениями. */
 function zar_publish(string $token, int $chatId, string $text, array $attachments): array
 {
-    $payload = [
-        'text' => $text,
-        'format' => 'markdown',
-        'notify' => true,
-    ];
+    $payload = ['text' => $text, 'format' => 'markdown', 'notify' => true];
     if ($attachments) {
         $payload['attachments'] = $attachments;
     }
     $delays = [3, 6, 10, 15];
     for ($try = 0; ; $try++) {
-        [$code, $data, $raw] = zar_api_json($token, 'POST',
-            '/messages?chat_id=' . $chatId, $payload);
+        [$code, $data, $raw] = zar_api_json($token, 'POST', '/messages?chat_id=' . $chatId, $payload);
         $mid = (string) ($data['message']['body']['mid'] ?? '');
         if ($code === 200 && $mid !== '') {
             return ['ok' => true, 'mid' => $mid,
@@ -314,11 +255,9 @@ function zar_publish(string $token, int $chatId, string $text, array $attachment
     }
 }
 
-/** Удалить исходный пост. Возвращает [ok, сообщение]. */
 function zar_delete_source(string $token, string $mid): array
 {
-    [$code, $raw] = zar_api_json($token, 'DELETE',
-        '/messages?message_id=' . rawurlencode($mid));
+    [$code, $raw] = zar_api_json($token, 'DELETE', '/messages?message_id=' . rawurlencode($mid));
     if ($code === 200 || $code === 404) {
         return [true, 'HTTP ' . $code];
     }
@@ -336,9 +275,237 @@ function zar_cleanup_dir(string $dir): void
     @rmdir($dir);
 }
 
+/* -------------------------- пул постов -------------------------- */
+
+function zar_msg_ts(array $m): int
+{
+    return (int) ($m['timestamp'] ?? ($m['body']['timestamp'] ?? 0));
+}
+
+/** Чистый текст без призыва подписаться. */
+function zar_body_clean(string $text): string
+{
+    $t = preg_replace('/\s*Подписывайтесь на\b.*$/us', '', $text) ?? $text;
+    $t = preg_replace('/\s*Подпишись на\b.*$/us', '', $t) ?? $t;
+    return trim($t);
+}
+
+function zar_has_cta(string $text): bool
+{
+    return str_contains($text, 'Подпишись на') || str_contains($text, 'Подписывайтесь на');
+}
+
+/** Тег поста: media / text / text_cta. */
+function zar_kind(string $text, array $media): string
+{
+    if (!$media) {
+        return 'media';
+    }
+    if ($text === '') {
+        return 'media';
+    }
+    return zar_has_cta($text) ? 'text_cta' : 'text';
+}
+
+/** Запись пула из сообщения MAX. */
+function zar_entry_from_message(array $m): array
+{
+    $b = (array) ($m['body'] ?? []);
+    $text = trim((string) ($b['text'] ?? ''));
+    $media = [];
+    foreach ((array) ($b['attachments'] ?? []) as $a) {
+        $type = (string) ($a['type'] ?? '');
+        $url = (string) ($a['payload']['url'] ?? '');
+        if (in_array($type, ['image', 'video'], true) && $url !== '') {
+            $media[] = ['type' => $type, 'url' => $url];
+        }
+    }
+    $clean = zar_body_clean($text);
+    // Тег определяется по ОРИГИНАЛЬному тексту: CTA срезается только для body_clean.
+    $kind = zar_kind($text, $media);
+    $ts = zar_msg_ts($m);
+    $date = $ts > 0 ? date('Y-m-d', (int) ($ts / 1000)) : '';
+    $url = (string) ($m['url'] ?? '');
+    return [
+        'mid' => (string) ($b['mid'] ?? ''),
+        'url' => $url,
+        'slug' => $url !== '' ? basename(rtrim($url, '/')) : '',
+        'date' => $date,
+        'timestamp' => $ts,
+        'kind' => $kind,
+        'body_clean' => $clean,
+        'media' => $media,
+        // Для уже существующих CTA-постов считаем, что они использованы в день публикации.
+        'last_used_at' => $kind === 'text_cta' ? $date : null,
+        'status' => 'active',
+    ];
+}
+
+/** Все сообщения канала: count <= 100, обход назад через from=<timestamp>. */
+function zar_fetch_all_messages(string $token, int $chatId): array
+{
+    $all = [];
+    $seen = [];
+    $cursor = null;
+    for ($page = 0; $page < 30; $page++) {
+        $path = '/messages?chat_id=' . $chatId . '&count=100';
+        if ($cursor !== null) {
+            $path .= '&from=' . $cursor;
+        }
+        [$code, $data] = zar_api_json($token, 'GET', $path);
+        if ($code !== 200 || !is_array($data) || empty($data['messages'])) {
+            break;
+        }
+        $batch = (array) $data['messages'];
+        foreach ($batch as $m) {
+            $bodyArr = (array) ($m['body'] ?? []);
+            $mid = (string) ($bodyArr['mid'] ?? '');
+            if ($mid !== '' && !isset($seen[$mid])) {
+                $seen[$mid] = true;
+                $all[] = $m;
+            }
+        }
+        $times = [];
+        foreach ($batch as $m) {
+            $ts = zar_msg_ts($m);
+            if ($ts > 0) {
+                $times[] = $ts;
+            }
+        }
+        if (!$times || count($batch) < 100) {
+            break;
+        }
+        $oldest = min($times);
+        if ($cursor !== null && $oldest >= $cursor) {
+            break;
+        }
+        $cursor = $oldest - 1;
+    }
+    usort($all, static fn(array $a, array $b): int => zar_msg_ts($a) <=> zar_msg_ts($b));
+    return $all;
+}
+
+/** Построить пул из канала (если файла ещё нет). */
+function zar_build_pool(string $token, int $chatId, string $today): array
+{
+    $entries = [];
+    foreach (zar_fetch_all_messages($token, $chatId) as $m) {
+        $e = zar_entry_from_message($m);
+        if ($e['mid'] !== '') {
+            $entries[] = $e;
+        }
+    }
+    return [
+        'cursor' => 0,
+        'pass' => 1,
+        'interval_days' => ZAR_INTERVAL_DAYS,
+        'last_run' => '',
+        'last_stop' => '',
+        'last_date' => '',
+        'used_sources' => [],
+        'history' => [],
+        'posts' => $entries,
+    ];
+}
+
+function zar_pool_load(string $path, string $token, int $chatId, string $today): array
+{
+    if (is_file($path)) {
+        $pool = zar_load_json($path, []);
+        if (!empty($pool['posts']) && is_array($pool['posts'])) {
+            return $pool;
+        }
+    }
+    $pool = zar_build_pool($token, $chatId, $today);
+    zar_write_json($path, $pool);
+    return $pool;
+}
+
+function zar_pool_save(string $path, array $pool): void
+{
+    zar_write_json($path, $pool);
+}
+
+/** Можно ли использовать запись как источник. */
+function zar_pool_is_candidate(array $e, string $today, int $interval): bool
+{
+    if (($e['status'] ?? 'active') !== 'active') {
+        return false;
+    }
+    if (!in_array((string) ($e['kind'] ?? ''), ['text', 'text_cta'], true)) {
+        return false;
+    }
+    $body = trim((string) ($e['body_clean'] ?? ''));
+    if ($body === '' || mb_strlen($body, 'UTF-8') > ZAR_BODY_MAX) {
+        return false;
+    }
+    if (empty($e['media'])) {
+        return false;
+    }
+    $used = (string) ($e['last_used_at'] ?? '');
+    if ($used === '') {
+        return true;
+    }
+    $cutoff = date('Y-m-d', strtotime($today . ' -' . $interval . ' days'));
+    return strcmp($used, $cutoff) < 0;
+}
+
+/** Первый кандидат, начиная с индекса $from. */
+function zar_pool_find(array $pool, int $from, string $today, int $interval): ?int
+{
+    $posts = (array) ($pool['posts'] ?? []);
+    $n = count($posts);
+    for ($i = max(0, $from); $i < $n; $i++) {
+        if (zar_pool_is_candidate((array) $posts[$i], $today, $interval)) {
+            return $i;
+        }
+    }
+    return null;
+}
+
 /**
- * Один проход старой схемы. Возвращает отчёт; при dry ничего не меняет.
+ * Полная сверка пула с каналом: пропавшие помечаем deleted, новые добавляем.
+ * Возвращает [pool, добавлено, удалено].
  */
+function zar_pool_reconcile(string $path, string $token, int $chatId, array $pool): array
+{
+    $actual = [];
+    foreach (zar_fetch_all_messages($token, $chatId) as $m) {
+        $e = zar_entry_from_message($m);
+        if ($e['mid'] !== '') {
+            $actual[$e['mid']] = $e;
+        }
+    }
+    $posts = (array) ($pool['posts'] ?? []);
+    $seen = [];
+    $removed = 0;
+    foreach ($posts as $i => $e) {
+        $mid = (string) ($e['mid'] ?? '');
+        if ($mid !== '' && isset($actual[$mid])) {
+            $seen[$mid] = true;
+            // Тег и медиа мог измениться — подтягиваем к факту.
+            $posts[$i]['kind'] = $actual[$mid]['kind'];
+            $posts[$i]['body_clean'] = $actual[$mid]['body_clean'];
+            $posts[$i]['media'] = $actual[$mid]['media'];
+            $posts[$i]['status'] = 'active';
+        } elseif (($e['status'] ?? 'active') !== 'deleted') {
+            $posts[$i]['status'] = 'deleted';
+            $removed++;
+        }
+    }
+    $added = 0;
+    foreach ($actual as $mid => $e) {
+        if (!isset($seen[$mid])) {
+            $posts[] = $e;
+            $added++;
+        }
+    }
+    $pool['posts'] = $posts;
+    zar_pool_save($path, $pool);
+    return [$pool, $added, $removed];
+}
+
+/** Один проход пул-автоповтора. При $dry ничего не меняет. */
 function zabava_autorepost_run(array $conf, string $dataDir, bool $dry = false,
                                ?callable $log = null): array
 {
@@ -364,123 +531,149 @@ function zabava_autorepost_run(array $conf, string $dataDir, bool $dry = false,
         return ['ok' => false, 'error' => 'locked'];
     }
     try {
-        $stateFile = $dataDir . '/' . ZAR_STATE_FILE;
-        $state = zar_load_json($stateFile, ['used_sources' => [], 'last_date' => '', 'history' => []]);
         $today = date('Y-m-d');
+        $poolFile = $dataDir . '/' . ZAR_POOL_FILE;
+        $pool = zar_pool_load($poolFile, $token, $chatId, $today);
+        $n = count((array) ($pool['posts'] ?? []));
+        $interval = (int) ($pool['interval_days'] ?? ZAR_INTERVAL_DAYS);
+        $cursor = (int) ($pool['cursor'] ?? 0);
+        $pass = (int) ($pool['pass'] ?? 1);
+        $log("$tag pool: записей=$n курсор=$cursor проход=$pass интервал=$interval дн.");
 
-        [$code, $data, $raw, $err] = zar_api_json($token, 'GET',
-            '/messages?chat_id=' . $chatId . '&count=100');
-        if ($code !== 200 || !is_array($data) || !isset($data['messages'])) {
-            $log("$tag FAIL autorepost: GET /messages HTTP $code " . substr($raw, 0, 160));
-            return ['ok' => false, 'error' => 'GET messages HTTP ' . $code];
+        $idx = zar_pool_find($pool, $cursor, $today, $interval);
+        if ($idx === null && $pass === 1) {
+            $log("$tag pool: конец пула — полная сверка с каналом");
+            [$pool, $added, $removed] = zar_pool_reconcile($poolFile, $token, $chatId, $pool);
+            $log("$tag pool: сверка добавлено=$added помечено_удалёнными=$removed");
+            $pass = 2;
+            $cursor = 0;
+            $pool['pass'] = $pass;
+            $pool['cursor'] = $cursor;
+            $idx = zar_pool_find($pool, $cursor, $today, $interval);
         }
-        $messages = (array) $data['messages'];
-        $cands = zar_candidates($messages, $state);
-        $log("$tag autorepost: история=" . count($messages) . " кандидатов=" . count($cands));
-        if (!$cands) {
-            $log("$tag FAIL autorepost: подходящих старых постов без призыва нет");
-            return ['ok' => false, 'error' => 'no candidates'];
+        if ($idx === null) {
+            $pool['pass'] = 1;
+            $pool['cursor'] = 0;
+            $pool['last_stop'] = $today;
+            $pool['last_run'] = date('c');
+            zar_pool_save($poolFile, $pool);
+            $log("$tag STOP: кандидатов нет и после второго прохода — публикации нет (зацикливание предотвращено)");
+            return ['ok' => true, 'stopped' => true, 'reason' => 'no candidates after 2 passes'];
         }
-        $source = $cands[random_int(0, count($cands) - 1)];
 
-        $ctaFile = $dataDir . '/' . ZAR_CTA_FILE;
-        [$phrase, $ctaData] = zar_pick_cta($ctaFile);
-        if ($phrase === '' || !str_contains($phrase, 'Забавное')) {
-            $log("$tag FAIL autorepost: нет подходящей фразы в $ctaFile");
-            return ['ok' => false, 'error' => 'no cta phrase'];
-        }
-        $cta = zar_format_cta($phrase);
-        $body = trim($source['text']);
+        $posts = (array) $pool['posts'];
+        $source = (array) $posts[$idx];
+        $body = trim((string) ($source['body_clean'] ?? ''));
         $body = preg_replace('/\.+\s*$/u', '', $body) ?? $body;
         $body = trim($body);
         if ($body === '') {
-            $log("$tag FAIL autorepost: пустой текст после чистки");
+            $log("$tag FAIL: пустой текст после чистки (запись $idx)");
             return ['ok' => false, 'error' => 'empty body'];
         }
-        $newText = $body . "\n\n" . $cta;
+        $ctaFile = $dataDir . '/' . ZAR_CTA_FILE;
+        [$phrase, $ctaData] = zar_pick_cta($ctaFile);
+        if ($phrase === '' || !str_contains($phrase, 'Забавное')) {
+            $log("$tag FAIL: нет подходящей фразы в $ctaFile");
+            return ['ok' => false, 'error' => 'no cta phrase'];
+        }
+        $newText = $body . "\n\n" . zar_format_cta($phrase);
         if (mb_strlen($newText, 'UTF-8') > 4000) {
-            $log("$tag FAIL autorepost: текст длиннее 4000 знаков");
+            $log("$tag FAIL: текст длиннее 4000 знаков");
             return ['ok' => false, 'error' => 'text too long'];
         }
         $forbidden = zar_forbidden_hit($newText, $dataDir);
         if ($forbidden !== '') {
-            $log("$tag FAIL autorepost: запрещённая организация $forbidden");
+            $log("$tag FAIL: запрещённая организация $forbidden");
             return ['ok' => false, 'error' => 'forbidden: ' . $forbidden];
         }
-        $types = array_values(array_unique(array_column($source['attachments'], 'type')));
         $brief = mb_substr($body, 0, 90, 'UTF-8');
-        $log("$tag autorepost выбран источник: " . ($source['slug'] ?: $source['mid'])
-            . " mid=" . $source['mid'] . " media=" . count($source['attachments'])
-            . " (" . implode(',', $types) . ") текст=\"" . $brief . "\" cta=\"" . $phrase . "\"");
+        $log("$tag выбран источник #$idx " . ($source['slug'] ?: $source['mid'])
+            . " mid=" . $source['mid'] . " media=" . count((array) ($source['media'] ?? []))
+            . " текст=\"$brief\" cta=\"$phrase\"");
         if ($dry) {
-            $log("$tag autorepost WOULD publish новый пост и удалить старый (" . $source['mid'] . ")");
-            return ['ok' => true, 'dry' => true, 'source_mid' => $source['mid'],
-                    'source_slug' => $source['slug'], 'cta' => $phrase];
+            $log("$tag WOULD: опубликовать копию с CTA и удалить исходник " . $source['mid']);
+            return ['ok' => true, 'dry' => true, 'index' => $idx,
+                    'source_mid' => $source['mid'], 'cta' => $phrase, 'text' => $newText];
         }
 
         $tempDir = $dataDir . '/tmp/zabava-autorepost-' . $today . '-' . bin2hex(random_bytes(3));
         if (!is_dir($tempDir) && !mkdir($tempDir, 0700, true)) {
-            $log("$tag FAIL autorepost: не создан временный каталог");
+            $log("$tag FAIL: не создан временный каталог");
             return ['ok' => false, 'error' => 'temp dir'];
         }
         try {
             $attachments = [];
-            foreach ($source['attachments'] as $i => $att) {
-                $file = zar_download_media((string) $att['url'], (string) $att['type'], $tempDir, $i + 1);
+            foreach ((array) ($source['media'] ?? []) as $i => $att) {
+                $file = zar_download_media((string) ($att['url'] ?? ''), (string) ($att['type'] ?? ''),
+                    $tempDir, $i + 1);
                 if ($file === null) {
-                    $log("$tag FAIL autorepost: не скачалось вложение #" . ($i + 1));
+                    $log("$tag FAIL: не скачалось вложение #" . ($i + 1));
                     return ['ok' => false, 'error' => 'download media'];
                 }
                 $up = zar_upload_media($token, $file);
                 if ($up === null) {
-                    $log("$tag FAIL autorepost: не загрузилось вложение #" . ($i + 1));
+                    $log("$tag FAIL: не загрузилось вложение #" . ($i + 1));
                     return ['ok' => false, 'error' => 'upload media'];
                 }
                 $attachments[] = ['type' => $up['kind'], 'payload' => ['token' => $up['token']]];
             }
             $pub = zar_publish($token, $chatId, $newText, $attachments);
             if (!$pub['ok']) {
-                $log("$tag FAIL autorepost: публикация: " . $pub['error']);
+                $log("$tag FAIL публикация: " . $pub['error']);
                 return ['ok' => false, 'error' => $pub['error']];
             }
             $newMid = (string) $pub['mid'];
             $newUrl = (string) $pub['url'];
-            $log("$tag autorepost OK: новый пост mid=" . $newMid
-                . ($newUrl !== '' ? " url=" . $newUrl : '')
-                . " (источник " . ($source['slug'] ?: $source['mid']) . ")");
+            $log("$tag OK: новый пост mid=$newMid url=$newUrl (источник #$idx " . ($source['slug'] ?: $source['mid']) . ")");
 
-            [$deleted, $delMsg] = zar_delete_source($token, $source['mid']);
-            if ($deleted) {
-                $log("$tag autorepost: старый пост удалён mid=" . $source['mid'] . " (" . $delMsg . ")");
-            } else {
-                $log("$tag WARN autorepost: старый пост не удалён mid=" . $source['mid'] . " (" . $delMsg . ")");
-            }
+            $oldMid = (string) ($source['mid'] ?? '');
+            $oldSlug = (string) ($source['slug'] ?? '');
+            [$deleted, $delMsg] = zar_delete_source($token, $oldMid);
+            $log($deleted
+                ? "$tag исходник удалён mid=" . $oldMid . " ($delMsg)"
+                : "$tag WARN исходник не удалён mid=" . $oldMid . " ($delMsg)");
 
-            // Обновить окно CTA (последние 6) и использованные источники.
+            // Обновляем пул: старую запись заменяем новой (размер пула не меняется).
+            $source['mid'] = $newMid;
+            $source['url'] = $newUrl;
+            $source['slug'] = $newUrl !== '' ? basename(rtrim($newUrl, '/')) : '';
+            $source['date'] = $today;
+            $source['timestamp'] = time() * 1000;
+            $source['kind'] = 'text_cta';
+            $source['last_used_at'] = $today;
+            $source['status'] = 'active';
+            $posts[$idx] = $source;
+            $pool['posts'] = $posts;
+            $pool['cursor'] = $idx + 1 >= count($posts) ? 0 : $idx + 1;
+            $pool['pass'] = 1;
+            $pool['last_run'] = date('c');
+            $pool['last_stop'] = '';
+            $pool['last_date'] = $today;
+            zar_pool_save($poolFile, $pool);
+
+            // Окно CTA и Legacy-state — для совместимости со старым хуком/отчётами.
             $recent = array_values((array) ($ctaData['recent'] ?? []));
             $recent[] = $phrase;
             $ctaData['recent'] = array_slice($recent, -6);
             zar_write_json($ctaFile, $ctaData);
-            $state['used_sources'][$source['mid']] = $today;
-            if ($source['slug'] !== '') {
-                $state['used_sources'][$source['slug']] = $today;
+
+            $stateFile = $dataDir . '/' . ZAR_STATE_FILE;
+            $state = zar_load_json($stateFile, ['used_sources' => [], 'last_date' => '', 'history' => []]);
+            $state['used_sources'][$oldMid] = $today;
+            if ($oldSlug !== '') {
+                $state['used_sources'][$oldSlug] = $today;
             }
             $state['last_date'] = $today;
             $history = (array) ($state['history'] ?? []);
-            $history[] = [
-                'date' => $today,
-                'at' => date('c'),
-                'source_mid' => $source['mid'],
-                'source_slug' => $source['slug'],
-                'new_mid' => $newMid,
-                'new_url' => $newUrl,
-                'cta' => $phrase,
-                'source_deleted' => $deleted,
-            ];
+            $history[] = ['date' => $today, 'at' => date('c'),
+                          'source_mid' => $oldMid,
+                          'new_mid' => $newMid, 'new_url' => $newUrl,
+                          'cta' => $phrase, 'source_deleted' => $deleted];
             $state['history'] = array_slice($history, -40);
             zar_write_json($stateFile, $state);
+
             return ['ok' => true, 'mid' => $newMid, 'url' => $newUrl,
-                    'source_mid' => $source['mid'], 'source_slug' => $source['slug'],
+                    'source_mid' => (string) ($source['mid'] ?? ''),
                     'cta' => $phrase, 'deleted' => $deleted];
         } finally {
             zar_cleanup_dir($tempDir);
@@ -492,8 +685,8 @@ function zabava_autorepost_run(array $conf, string $dataDir, bool $dry = false,
 }
 
 /**
- * Хук из post_cron.php: автоповтор только в окне 19:30–19:59, если на сегодня
- * не было обычного поста плана и автоповтор ещё не выполнялся.
+ * Хук из post_cron.php: автоповтор, если на сегодня нет поста плана.
+ * Web-запуск (post_web.php / zabava_pool_web.php) не проверяет окно 19:30–19:59.
  */
 function zabava_maybe_autorepost(string $slug, array $conf, bool $isDry, string $dataDir): void
 {
@@ -512,11 +705,14 @@ function zabava_maybe_autorepost(string $slug, array $conf, bool $isDry, string 
             return; // на сегодня уже был пост плана
         }
     }
-    $auto = zar_load_json($dataDir . '/' . ZAR_STATE_FILE, []);
-    if ((string) ($auto['last_date'] ?? '') === $today) {
+    $poolFile = $dataDir . '/' . ZAR_POOL_FILE;
+    $pool = zar_load_json($poolFile, []);
+    if ((string) ($pool['last_date'] ?? '') === $today) {
         return; // автоповтор сегодня уже был
     }
-    if (!$isDry) {
+    if (!$isDry && PHP_SAPI !== 'cli') {
+        // web-запуск: окно не проверяем (вызов защищён секретом).
+    } elseif (!$isDry) {
         $hm = date('H:i');
         if ($hm < '19:30' || $hm >= '20:00') {
             logLine('[zabava] autorepost skip: окно 19:30–19:59, сейчас ' . $hm);
@@ -526,8 +722,8 @@ function zabava_maybe_autorepost(string $slug, array $conf, bool $isDry, string 
     zabava_autorepost_run($conf, $dataDir, $isDry, 'logLine');
 }
 
-if (PHP_SAPI === 'cli' && realpath($argv[0] ?? '') === __FILE__) {
-    $dry = !in_array('--run', $argv ?? [], true);
+if ((PHP_SAPI === 'cli' && realpath($argv[0] ?? '') === __FILE__) || defined('ZABAVA_WEB_RUN')) {
+    $dry = defined('ZABAVA_WEB_RUN') ? !isset($_GET['go']) : !in_array('--run', $argv ?? [], true);
     $dataDir = '/home/m/mitiba/0s3/blogger-data';
     $conf = [
         'token_file' => $dataDir . '/zabava_token.txt',
