@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Сверка зеркала roles/newsbot/hosting/ с боевыми файлами /0s3/blogger-cron/.
+Сверка зеркала roles/blogger/hosting/ с боевыми файлами /0s3/blogger-cron/.
 
 Правило проекта: локальные копии должны быть побайтно равны боевым (кроме
 файлов из DRAFTS, например noon_prepare.php, который помечен как черновик).
 
 Запуск:
-    python roles/newsbot/hosting/sync_check.py
+    py roles/blogger/hosting/sync_check.py
 
 Креды FTP берутся из E:/github/cross-autoposting/local/ftp-creds.json
 (вне репозитория, не коммитятся).
@@ -26,7 +26,7 @@ CREDS = pathlib.Path("E:/github/cross-autoposting/local/ftp-creds.json")
 DRAFTS = set()
 
 # Локальные файлы, которых нет и не должно быть на хостинге.
-LOCAL_ONLY = {"bot1_webhook_template.php", "tg-relay.php"}
+LOCAL_ONLY = {"bot1_webhook_template.php", "tg-relay.php", "zabava_pool_web.php"}
 
 
 def sha(data: bytes) -> str:
