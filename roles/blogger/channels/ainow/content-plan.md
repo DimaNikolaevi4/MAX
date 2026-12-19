@@ -1,4 +1,4 @@
-# Контент-план ainow: 13.12–18.12.2026
+# Контент-план ainow: 13.12–19.12.2026
 
 > Сверено с репозиторием, логом `post_cron.log` и API MAX 16.12.2026, 06:45 МСК.
 > Статусы — фактические: у каждого поста проверены `status`, `published_at`, `url`,
@@ -16,8 +16,9 @@
 | 14.12 (пн) | 19:30 | OpenCode Go: где экономия, а где вы платите данными | `posts/2026-12-14-opencode-go-ekonomiya-i-dannye.md` | **published** | `published_at` 2026-12-14T19:30:04, https://max.ru/channel_ainow/AaJ1Y8qvDT4, TG-зеркало OK |
 | 15.12 (вт) | 19:30 | GigaChat Сбера — русский без теста на русский | `posts/2026-12-15-gigachat-russkiy-bez-testa.md` | **published** | `published_at` 2026-12-15T19:30:02, https://max.ru/channel_ainow/AaJ6iiEfd6k, TG-зеркало OK |
 | 16.12 (ср) | 19:30 | Технический разбор: шлюз GigaChat по шагам | `posts/2026-12-16-gigachat-shlyuz-razbor.md`, 3361 зн. | **published** | `published_at` 2026-12-16T19:30:02, https://max.ru/channel_ainow/AaJ_sH5UM_I; TG-зеркало FAIL (ссылка `http://127.0.0.1:8090/v1` в тексте) |
-| 17.12 (чт) | 19:30 | Российские ИИ-агрегаторы — витрина в рублях | `posts/2026-12-17-rossiyskie-agregatory-vitrina-v-rublyah.md`, 3466 зн. | **approved** | утверждён владельцем 17.12; ссылка на 16.12 подставлена (`AaJ_sH5UM_I`); выйдет сегодня в 19:30 через `post_cron` |
+| 17.12 (чт) | 19:30 | Российские ИИ-агрегаторы — витрина в рублях | `posts/2026-12-17-rossiyskie-agregatory-vitrina-v-rublyah.md`, 3466 зн. | **published** | `published_at` 2026-12-17T19:30:03, https://max.ru/channel_ainow/AaKE1tvSHx8 |
 | 18.12 (пт) | 19:30 | Локальный ИИ — 0 ₽ в месяц, 0 запросов в облако | нет | **текста нет** | материалы `materials/local-ai` на месте |
+| 19.12 (сб) | 19:00 | Внутри Go: fast против стандартного - замер в бою | `posts/2026-12-19-vnutri-go-fast-protiv-standartnogo-zamer-v-boyu.md`, 3205 зн. | **approved** | утверждён владельцем 19.12; ссылки на 17.12 (`AaKE1tvSHx8`) и 13.12 (`AaJwPWrUdFo`); выйдет 19.12 в 19:00 через `post_cron`; обложка 1980×1010 (1,960) |
 
 ## Открытый дефект: битые ссылки в опубликованных 14.12 и 15.12
 
@@ -44,6 +45,7 @@
 - 16.12 вышел в 19:30; TG-зеркало не отправилось (`FAIL LINK=http://127.0.0.1:8090/v1` — ссылка
   из схемы в тексте); в MAX пост на месте.
 - 18.12: текста нет; `materials/local-ai` (research-1..3, drafts 00–09, rewrite 07–10).
+- 19.12: `approved` (утверждён владельцем 19.12, слот 19:00); CTA-фраза «меряем на своих логах, а не на рекламных страницах!» внесена в `cta-phrases.json`. Проверки: `check_post --core` и `ainow_polish --check` — 0 ошибок (WARN слоёв читаемости и лексики не блокируют); обложка 1980×1010 (1,960).
 
 ## Технические требования (не менялись)
 

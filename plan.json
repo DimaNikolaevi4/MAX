@@ -1,76 +1,6 @@
 {
   "tasks": [
     {
-      "id": "max-2026-11-13-random-AaBjKuaED2A",
-      "title": "[Забавное] Верни детей, бессовестная!",
-      "when": "2026-11-17",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/zabava/posts/2026-11-13-random-AaBjKuaED2A.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-17-004-71-letnyaya-zhenschina-dokazala-chto-nikogda-ne-p1",
-      "title": "[Коты, кошки и котята] 71-летняя женщина доказала, что никогда не поздно получить татуировку",
-      "when": "2026-11-17",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/catden/posts/2026-11-17-004-71-letnyaya-zhenschina-dokazala-chto-nikogda-ne-p1.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-17-dipsik-ne-rabotaet-pochemu-i-chto-delat",
-      "title": "[AI] Эфемерность цифрового разума: хроника одного молчания DeepSeek",
-      "when": "2026-11-17",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-11-17-dipsik-ne-rabotaet-pochemu-i-chto-delat.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-17-pyaterka-tehnologij",
-      "title": "[Новости технологий ИИ, нейросетей и инноваций] США закручивают чиповые гайки, Альтман успокаивает индустрию",
-      "when": "2026-11-17",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/na100/posts/2026-11-17-pyaterka-tehnologij.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-18-pyaterka-tehnologij",
-      "title": "[Новости технологий ИИ, нейросетей и инноваций] GPT-6.2 дешевле Claude, Apple лежит, Nvidia уходит из Китая",
-      "when": "2026-11-18",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/na100/posts/2026-11-18-pyaterka-tehnologij.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-18-random-AaBZQbBWJBk",
-      "title": "[Забавное] Созерцатель",
-      "when": "2026-11-18",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/zabava/posts/2026-11-18-random-AaBZQbBWJBk.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-18-svoy-ii-bot-bez-programmista-5-putey",
-      "title": "[AI] Свой ИИ-бот без программиста: 5 путей",
-      "when": "2026-11-18",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-11-18-svoy-ii-bot-bez-programmista-5-putey.md",
-      "source": "auto"
-    },
-    {
       "id": "max-2026-11-19-005-8-samyh-krasivyh-dlinnosherstnyh-porod-koshek-p1",
       "title": "[Коты, кошки и котята] 8 самых красивых длинношерстных пород кошек",
       "when": "2026-11-19",
@@ -1175,8 +1105,8 @@
       "title": "[Забавное] Гроза кошек",
       "when": "2026-12-12",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
+      "status": "done",
+      "why": "",
       "link": "roles/blogger/channels/zabava/posts/2026-12-12-random-AaEqb50WdgU.md",
       "source": "auto"
     },
@@ -1225,8 +1155,8 @@
       "title": "[Забавное] Дайте таблеток от жадности и побольше",
       "when": "2026-12-13",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
+      "status": "done",
+      "why": "",
       "link": "roles/blogger/channels/zabava/posts/2026-12-13-random-AaEp91UKR44.md",
       "source": "auto"
     },
@@ -1275,8 +1205,8 @@
       "title": "[Забавное] Обед",
       "when": "2026-12-14",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
+      "status": "done",
+      "why": "",
       "link": "roles/blogger/channels/zabava/posts/2026-12-14-random-AaDipILTDzs.md",
       "source": "auto"
     },
@@ -1305,8 +1235,8 @@
       "title": "[Забавное] Акробатика",
       "when": "2026-12-15",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Забавное»",
+      "status": "done",
+      "why": "",
       "link": "roles/blogger/channels/zabava/posts/2026-12-15-random-AaDmvOyDWiA.md",
       "source": "auto"
     },
@@ -1398,6 +1328,16 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
       "link": "roles/blogger/channels/catden/posts/2026-12-19-018-timoha-p1.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-19-vnutri-go-fast-protiv-standartnogo-zamer-v-boyu",
+      "title": "[AI] Внутри Go: fast против стандартного - замер в бою ⚡",
+      "when": "2026-12-19",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-19-vnutri-go-fast-protiv-standartnogo-zamer-v-boyu.md",
       "source": "auto"
     },
     {
