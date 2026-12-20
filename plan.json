@@ -1371,6 +1371,16 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-23-mcp-usb-c-dlya-agenta",
+      "title": "[AI] MCP: USB-C для агента 🔌",
+      "when": "2026-12-23",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-23-mcp-usb-c-dlya-agenta.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-24-021-dohod-na-burmancah-p1",
       "title": "[Коты, кошки и котята] Доход на бурманцах",
       "when": "2026-12-24",
