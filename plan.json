@@ -1421,6 +1421,16 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-26-dipsik-ne-rabotaet-server-zanyat",
+      "title": "[AI] Дипсик не работает: сервер занят и что делать 🔧",
+      "when": "2026-12-26",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-26-dipsik-ne-rabotaet-server-zanyat.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-27-023-druzhba-sobak-i-koshek-img1",
       "title": "[Коты, кошки и котята] На фото — герои завтрашней статьи",
       "when": "2026-12-27",
@@ -2438,16 +2448,6 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
       "link": "roles/blogger/channels/catden/posts/2027-06-19-078-eto-pushistoe-chudo-p1.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-12-26-dipsik-ne-rabotaet-server-zanyat",
-      "title": "[AI] Дипсик не работает: сервер занят и что делать 🔧",
-      "when": null,
-      "time": null,
-      "status": "backlog",
-      "why": "черновик, ждёт «ок» владельца",
-      "link": "roles/blogger/channels/ainow/posts/2026-12-26-dipsik-ne-rabotaet-server-zanyat.md",
       "source": "auto"
     },
     {
