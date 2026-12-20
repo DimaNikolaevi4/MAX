@@ -1441,6 +1441,16 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-27-prompt-chto-eto-i-shpargalka-iz-konveyera",
+      "title": "[AI] Промпт: что это и шпаргалка из конвейера 📝",
+      "when": "2026-12-27",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-27-prompt-chto-eto-i-shpargalka-iz-konveyera.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-28-023-druzhba-sobak-i-koshek-p1",
       "title": "[Коты, кошки и котята] Дружба собак и кошек.",
       "when": "2026-12-28",
@@ -2448,16 +2458,6 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
       "link": "roles/blogger/channels/catden/posts/2027-06-19-078-eto-pushistoe-chudo-p1.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-12-27-prompt-chto-eto-i-shpargalka-iz-konveyera",
-      "title": "[AI] Промпт: что это и шпаргалка из конвейера 📝",
-      "when": null,
-      "time": null,
-      "status": "backlog",
-      "why": "черновик, ждёт «ок» владельца",
-      "link": "roles/blogger/channels/ainow/posts/2026-12-27-prompt-chto-eto-i-shpargalka-iz-konveyera.md",
       "source": "auto"
     },
     {

@@ -1,6 +1,6 @@
 ---
 channel: ainow
-status: draft
+status: approved
 format: markdown
 notify: true
 format_core: 1
@@ -8,7 +8,7 @@ tail_mode: free
 publish_time: 19:30
 topic: Промпт - что это и шпаргалка из конвейера
 image_file: 2026-12-27-1930-cover.png
-media_note: "27.12.2026: изображение ещё не предоставлено - ожидается от владельца; после получения уменьшить до ширины 1980, проверить media_aspect.py (≥1,50), сохранить PNG; на хостинге covers/ainow/2026-12-27-1930-cover.png."
+media_note: "27.12.2026: изображение предоставлено владельцем (Загрузки Яндекс/ec747e97ba2203d5dfecf32eddb814b3.png), 1344x668 (соотношение 2,012 ≥1,50), без масштабирования, сохранено PNG; на хостинге covers/ainow/2026-12-27-1930-cover.png."
 cta_target: self
 spell_ignore: "недоверенный, PyGPT, MIT, RAG, vision, веб-поиск, промпт"
 ---
