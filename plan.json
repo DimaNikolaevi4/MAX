@@ -1391,6 +1391,16 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-24-agent-na-avtopilote",
+      "title": "[AI] Агент на автопилоте: как я это собрал 🤖",
+      "when": "2026-12-24",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-24-agent-na-avtopilote.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-25-019-statya-solopov-p1",
       "title": "[Коты, кошки и котята] Статья солопов",
       "when": "2026-12-25",
@@ -2418,6 +2428,46 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
       "link": "roles/blogger/channels/catden/posts/2027-06-19-078-eto-pushistoe-chudo-p1.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-25-bezopasnost-agenta",
+      "title": "[AI] Безопасность: агенту даны диск, git и ключи 🔐",
+      "when": null,
+      "time": null,
+      "status": "backlog",
+      "why": "черновик, ждёт «ок» владельца",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-25-bezopasnost-agenta.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-26-dipsik-ne-rabotaet-server-zanyat",
+      "title": "[AI] Дипсик не работает: сервер занят и что делать 🔧",
+      "when": null,
+      "time": null,
+      "status": "backlog",
+      "why": "черновик, ждёт «ок» владельца",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-26-dipsik-ne-rabotaet-server-zanyat.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-27-prompt-chto-eto-i-shpargalka-iz-konveyera",
+      "title": "[AI] Промпт: что это и шпаргалка из конвейера 📝",
+      "when": null,
+      "time": null,
+      "status": "backlog",
+      "why": "черновик, ждёт «ок» владельца",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-27-prompt-chto-eto-i-shpargalka-iz-konveyera.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-28-prezentacii-gamma-sokratik-slidy",
+      "title": "[AI] Презентации: Gamma, Сократик, Slidy 🎞️",
+      "when": null,
+      "time": null,
+      "status": "backlog",
+      "why": "черновик, ждёт «ок» владельца",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-28-prezentacii-gamma-sokratik-slidy.md",
       "source": "auto"
     },
     {

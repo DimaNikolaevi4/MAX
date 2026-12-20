@@ -1,6 +1,6 @@
 ---
 channel: ainow
-status: draft
+status: approved
 format: markdown
 notify: true
 format_core: 1
@@ -8,7 +8,7 @@ tail_mode: free
 publish_time: 19:30
 topic: Агент на автопилоте - как я это собрал
 image_file: 2026-12-24-1930-cover.png
-media_note: "24.12.2026: изображение ещё не предоставлено - владелец создаст позже; после получения уменьшить до ширины 1980, проверить media_aspect.py (≥1,50), сохранить PNG; на хостинге covers/ainow/2026-12-24-1930-cover.png."
+media_note: "24.12.2026: изображение предоставлено владельцем (Загрузки Яндекс/10168bd9d45ec5d710f0ef6495962a27.png), 1344x668 (соотношение 2,012 ≥1,50), без масштабирования, сохранено PNG; на хостинге covers/ainow/2026-12-24-1930-cover.png."
 cta_target: self
 spell_ignore: "RSS, OpenCode, MCP, API, git, IDE, ретрай, фолбэки, недоверенный"
 ---
