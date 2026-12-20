@@ -1,6 +1,6 @@
 ---
 channel: ainow
-status: draft
+status: approved
 format: markdown
 notify: true
 format_core: 1
@@ -8,7 +8,7 @@ tail_mode: free
 publish_time: 19:30
 topic: Безопасность - агенту даны диск, git и ключи
 image_file: 2026-12-25-1930-cover.png
-media_note: "25.12.2026: изображение ещё не предоставлено - ожидается от владельца; после получения уменьшить до ширины 1980, проверить media_aspect.py (≥1,50), сохранить PNG; на хостинге covers/ainow/2026-12-25-1930-cover.png."
+media_note: "25.12.2026: изображение предоставлено владельцем (Загрузки Яндекс/9037134b5da8b55172dbf14eb96af933.png), уменьшено до 1980x1012 (соотношение 1,957 ≥1,50), сохранено PNG; на хостинге covers/ainow/2026-12-25-1930-cover.png."
 cta_target: self
 spell_ignore: "коммитить, недоверенный, конфигах, MCP, git, API, RSS, prompt injection, AnythingLLM, PrivateGPT, Chat2Local, exec_command, A2A, text-to-SQL, RAG"
 ---
