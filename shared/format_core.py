@@ -1602,7 +1602,10 @@ def check_post(path: str | Path | None = None, *, channel: str | None = None,
         if extras:
             if channel == "ainow":
                 check_ainow_extras(body, result)
-            elif channel == "na100":
+            elif channel == "na100" and as_bool(ch.get("digest_checks", True)):
+                # С 20.12.2026 канал переформатирован в одно тематические посты
+                # (style.md na100): дайджест-структура «Пятёрки» выключается
+                # полем digest_checks: false в channels.json.
                 check_digest_extras(body, result, fm=fm_read, require_question=True)
     elif profile == "zabava":
         check_zabava(body, fm_read, ch, result, mode=mode)
