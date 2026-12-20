@@ -1,46 +1,6 @@
 {
   "tasks": [
     {
-      "id": "max-2026-11-19-005-8-samyh-krasivyh-dlinnosherstnyh-porod-koshek-p1",
-      "title": "[Коты, кошки и котята] 8 самых красивых длинношерстных пород кошек",
-      "when": "2026-11-19",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/catden/posts/2026-11-19-005-8-samyh-krasivyh-dlinnosherstnyh-porod-koshek-p1.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-19-prezentacii-s-ii-chto-rabotaet-iz-rossii",
-      "title": "[AI] Презентации с ИИ: что работает из России",
-      "when": "2026-11-19",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-11-19-prezentacii-s-ii-chto-rabotaet-iz-rossii.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-19-pyaterka-tehnologij",
-      "title": "[Новости технологий ИИ, нейросетей и инноваций] Gemini — первая в кодинге, Anthropic — $1,5 трлн",
-      "when": "2026-11-19",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/na100/posts/2026-11-19-pyaterka-tehnologij.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-19-random-20995460762336",
-      "title": "[Забавное] Подпишись на Забавное — улыбка в ленте без лишних слов 🎬",
-      "when": "2026-11-19",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/zabava/posts/2026-11-19-random-20995460762336.md",
-      "source": "auto"
-    },
-    {
       "id": "orch-zabava-replenish-1911",
       "title": "Пополнить партию zabava (порог 7 дней, останется 6)",
       "when": "2026-11-19",
@@ -1378,6 +1338,16 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
       "link": "roles/blogger/channels/catden/posts/2026-12-22-020-6-unikalnyh-porod-koshek-p1.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-22-lokalnyy-ii-dorogoe-zhelezo",
+      "title": "[AI] Локальный ИИ: дорогое железо, слабые модели, приватность 🏠",
+      "when": "2026-12-22",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-22-lokalnyy-ii-dorogoe-zhelezo.md",
       "source": "auto"
     },
     {
