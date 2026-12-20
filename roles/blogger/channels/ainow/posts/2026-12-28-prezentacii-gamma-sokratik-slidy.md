@@ -1,6 +1,6 @@
 ---
 channel: ainow
-status: draft
+status: approved
 format: markdown
 notify: true
 format_core: 1
@@ -8,7 +8,7 @@ tail_mode: free
 publish_time: 19:30
 topic: Презентации - Gamma, Сократик, Slidy
 image_file: 2026-12-28-1930-cover.png
-media_note: "28.12.2026: изображение ещё не предоставлено - ожидается от владельца; после получения уменьшить до ширины 1980, проверить media_aspect.py (≥1,50), сохранить PNG; на хостинге covers/ainow/2026-12-28-1930-cover.png."
+media_note: "28.12.2026: изображение предоставлено владельцем (Загрузки Яндекс/ba0a9dedd2b481b58a076de516f094f4.png), 1344x671 (соотношение 2,003 ≥1,50), без масштабирования, сохранено PNG; на хостинге covers/ainow/2026-12-28-1930-cover.png."
 cta_target: self
 spell_ignore: "Gamma, Сократик, Slidy, ComfyUI, InvokeAI, Upscayl, GPL-3.0, Apache-2.0, AGPL-3.0, GPU, VRAM, PDF, PowerPoint, нодовый, пайплайн, коммиты"
 ---
