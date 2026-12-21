@@ -6,6 +6,7 @@ notify: true
 format_core: 1
 cta_target: self
 image_file: local/digest/cover-2026-12-24-subsidiya-zhku.png
+scheduled_at: 2026-12-23T08:30:00+03:00
 ---
 
 **Субсидия на ЖКУ: начнут учитывать имущество**

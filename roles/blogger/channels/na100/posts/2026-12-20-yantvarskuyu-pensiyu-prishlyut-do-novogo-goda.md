@@ -1,11 +1,16 @@
 ---
 channel: na100
-status: approved
+status: published
 format: markdown
 notify: true
 format_core: 1
 cta_target: self
 image_file: local/digest/cover-2026-12-20-yantvarskuyu-pensiyu.png
+published_at: 2026-12-21T16:50:12+03:00
+message_id: mid.ffffba08e9ee9aa301a298ddefb25eb0
+channel_id: -76927529477469
+url: https://max.ru/channel_na100/AaKY3e-yXrA
+image: https://i.oneme.ru/i?r=B0xHQN0Qr3SEKX3_pN1ts9oCPDZThSfDzomBLWpSvE6fkDKdJQD0RqGyUVd_HgEfbUSBIPOxz9tv8S0ZwA1tKG81kQpF9-Fue9Lkvo8
 ---
 
 **Январскую пенсию пришлют до Нового года**

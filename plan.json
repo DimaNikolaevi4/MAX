@@ -11,96 +11,6 @@
       "source": "orchestrator"
     },
     {
-      "id": "max-2026-11-20-008-bogi-sredi-nas-img1",
-      "title": "[Коты, кошки и котята] На фото — герои завтрашней статьи",
-      "when": "2026-11-20",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/catden/posts/2026-11-20-008-bogi-sredi-nas-img1.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-20-autoclaw-i-opencode-uzhestochayut-limity",
-      "title": "[AI] 🤖 AutoClaw и OpenCode ужесточают лимиты. Пора считать токены?",
-      "when": "2026-11-20",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-11-20-autoclaw-i-opencode-uzhestochayut-limity.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-20-cifrovye-instrumenty-na-tehdiscipline",
-      "title": "[Дмитрий Бардаков | Преподаватель и наставник] Цифровые инструменты на техдисциплине: где помогают, а где мешают",
-      "when": "2026-11-20",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/administrator/posts/2026-11-20-cifrovye-instrumenty-na-tehdiscipline.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-20-crosspost-na100",
-      "title": "[AI] Anthropic на Nasdaq: рекордное IPO и новая планка для ИИ",
-      "when": "2026-11-20",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-11-20-crosspost-na100.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-20-konkursy-profmasterstva-dlya-prepodavatelya",
-      "title": "[Дмитрий Бардаков | Преподаватель и наставник] Конкурсы профессионального мастерства: что они дают преподавателю",
-      "when": "2026-11-20",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/administrator/posts/2026-11-20-konkursy-profmasterstva-dlya-prepodavatelya.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-20-opencode-besplatnyy-gaid-po-neyrosetyam",
-      "title": "[AI] 💻 OpenCode Zen: честный обзор бесплатных нейросетей и стратегия выживания",
-      "when": "2026-11-20",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-11-20-opencode-besplatnyy-gaid-po-neyrosetyam.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-20-pyaterka-tehnologij",
-      "title": "[Новости технологий ИИ, нейросетей и инноваций] Anthropic +33% на старте, 900 тысяч чипов в Китай и агент Apple",
-      "when": "2026-11-20",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/na100/posts/2026-11-20-pyaterka-tehnologij.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-20-random-19763690080989",
-      "title": "[Забавное] Подпишись на канал Забавное — ролики, которые хочется пересматривать 🎬",
-      "when": "2026-11-20",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/zabava/posts/2026-11-20-random-19763690080989.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-20-razbor-oshibki-bez-styda",
-      "title": "[Дмитрий Бардаков | Преподаватель и наставник] Методика «разбор ошибки без стыда»",
-      "when": "2026-11-20",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/administrator/posts/2026-11-20-razbor-oshibki-bez-styda.md",
-      "source": "auto"
-    },
-    {
       "id": "max-2026-11-21-008-bogi-sredi-nas-p1",
       "title": "[Коты, кошки и котята] Боги среди нас: абиссинская кошка",
       "when": "2026-11-21",
@@ -171,16 +81,6 @@
       "source": "auto"
     },
     {
-      "id": "max-2026-11-22-pyaterka-tehnologij",
-      "title": "[Новости технологий ИИ, нейросетей и инноваций] Агенты читают экран, а Signal закрывает скриншоты",
-      "when": "2026-11-22",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/na100/posts/2026-11-22-pyaterka-tehnologij.md",
-      "source": "auto"
-    },
-    {
       "id": "max-2026-11-22-random-19750541265660",
       "title": "[Забавное] Подпишись на Забавное — если любите, когда смешно 🎬",
       "when": "2026-11-22",
@@ -218,16 +118,6 @@
       "status": "done",
       "why": "",
       "link": "roles/blogger/channels/ainow/posts/2026-11-23-ii-instrumenty-dlya-programmirovaniya.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-23-pyaterka-tehnologij",
-      "title": "[Новости технологий ИИ, нейросетей и инноваций] Что важного в технологиях за ночь: чипы, ИИ и распродажи",
-      "when": "2026-11-23",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/na100/posts/2026-11-23-pyaterka-tehnologij.md",
       "source": "auto"
     },
     {
@@ -278,16 +168,6 @@
       "status": "done",
       "why": "",
       "link": "roles/blogger/channels/ainow/posts/2026-11-24-neyroset-bez-registracii-proverili-kto-puskaet.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-24-pyaterka-tehnologij",
-      "title": "[Новости технологий ИИ, нейросетей и инноваций] Что важного в технологиях за сутки: облако, чипы и агенты",
-      "when": "2026-11-24",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/na100/posts/2026-11-24-pyaterka-tehnologij.md",
       "source": "auto"
     },
     {
@@ -351,16 +231,6 @@
       "source": "auto"
     },
     {
-      "id": "max-2026-11-25-pyaterka-tehnologij",
-      "title": "[Новости технологий ИИ, нейросетей и инноваций] Что важного в технологиях за сутки: Linux, чипы и скидки",
-      "when": "2026-11-25",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/na100/posts/2026-11-25-pyaterka-tehnologij.md",
-      "source": "auto"
-    },
-    {
       "id": "max-2026-11-25-random-18636718475791",
       "title": "[Забавное] Подпишись на канал Забавное — здесь можно улыбнуться 🎬",
       "when": "2026-11-25",
@@ -398,16 +268,6 @@
       "status": "done",
       "why": "",
       "link": "roles/blogger/channels/administrator/posts/2026-11-26-kak-obyasnyat-slozhnuyu-shemu.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-26-pyaterka-tehnologij",
-      "title": "[Новости технологий ИИ, нейросетей и инноваций] ИИ-агенты чинят ядро, а серверы дорожают на 45%",
-      "when": "2026-11-26",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/na100/posts/2026-11-26-pyaterka-tehnologij.md",
       "source": "auto"
     },
     {
@@ -451,16 +311,6 @@
       "source": "auto"
     },
     {
-      "id": "max-2026-11-27-pyaterka-tehnologij",
-      "title": "[Новости технологий ИИ, нейросетей и инноваций] Что важного в технологиях за сутки: диски, энергия и чипы",
-      "when": "2026-11-27",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/na100/posts/2026-11-27-pyaterka-tehnologij.md",
-      "source": "auto"
-    },
-    {
       "id": "max-2026-11-27-random-AaFoeGnCRXU",
       "title": "[Забавное] Интересная рыба",
       "when": "2026-11-27",
@@ -481,26 +331,6 @@
       "source": "auto"
     },
     {
-      "id": "max-2026-11-28-llama33-model-test",
-      "title": "[Новости технологий ИИ, нейросетей и инноваций] Новости AI и технологий",
-      "when": "2026-11-28",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/na100/posts/2026-11-28-llama33-model-test.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-28-pyaterka-tehnologij",
-      "title": "[Новости технологий ИИ, нейросетей и инноваций] Ubuntu зовёт ИИ в лаунчер, а BitLocker взламывают за дни",
-      "when": "2026-11-28",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/na100/posts/2026-11-28-pyaterka-tehnologij.md",
-      "source": "auto"
-    },
-    {
       "id": "max-2026-11-28-random-AZ-4SS26T7w",
       "title": "[Забавное] Панда с малышами",
       "when": "2026-11-28",
@@ -508,16 +338,6 @@
       "status": "done",
       "why": "",
       "link": "roles/blogger/channels/zabava/posts/2026-11-28-random-AZ-4SS26T7w.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-28-scout-model-test",
-      "title": "[Новости технологий ИИ, нейросетей и инноваций] Новости из мира ИИ и технологий",
-      "when": "2026-11-28",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/na100/posts/2026-11-28-scout-model-test.md",
       "source": "auto"
     },
     {
@@ -941,16 +761,6 @@
       "source": "auto"
     },
     {
-      "id": "max-2026-12-10-pyaterka-tehnologij",
-      "title": "[Новости технологий ИИ, нейросетей и инноваций] Наушники-диктофон, взвод роботов и агенты на подряде",
-      "when": "2026-12-10",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/na100/posts/2026-12-10-pyaterka-tehnologij.md",
-      "source": "auto"
-    },
-    {
       "id": "max-2026-12-10-rabota-bez-sokrascheniya",
       "title": "[AI] Кейнс обещал 15 часов, а вышло повышение зарплат директоров, в 325 раз",
       "when": "2026-12-10",
@@ -1008,16 +818,6 @@
       "status": "done",
       "why": "",
       "link": "roles/blogger/channels/ainow/posts/2026-12-11-agenty-pishut-kod-ide-stala-pultom.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-12-11-pyaterka-tehnologij",
-      "title": "[Новости технологий ИИ, нейросетей и инноваций] ИИ-агенты, аренда чипов и суд за пиратство",
-      "when": "2026-12-11",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/na100/posts/2026-12-11-pyaterka-tehnologij.md",
       "source": "auto"
     },
     {
@@ -1148,16 +948,6 @@
       "status": "done",
       "why": "",
       "link": "roles/blogger/channels/ainow/posts/2026-12-14-opencode-go-ekonomiya-i-dannye.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-12-14-pyaterka-tehnologij",
-      "title": "[Новости технологий ИИ, нейросетей и инноваций] Чипы в логах, кот на дороге и Word в шейдере",
-      "when": "2026-12-14",
-      "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Новости технологий ИИ, нейросетей и инноваций»",
-      "link": "roles/blogger/channels/na100/posts/2026-12-14-pyaterka-tehnologij.md",
       "source": "auto"
     },
     {
@@ -1311,6 +1101,16 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-20-yantvarskuyu-pensiyu-prishlyut-do-novogo-goda",
+      "title": "[Своё положено: льготы, выплаты и пособия] Январскую пенсию пришлют до Нового года",
+      "when": "2026-12-21",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/na100/posts/2026-12-20-yantvarskuyu-pensiyu-prishlyut-do-novogo-goda.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-21-020-6-unikalnyh-porod-koshek-img1",
       "title": "[Коты, кошки и котята] На фото — герои завтрашнего выпуска",
       "when": "2026-12-21",
@@ -1321,6 +1121,16 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-21-edinoe-posobie-s-yanvarya",
+      "title": "[Своё положено: льготы, выплаты и пособия] Единое пособие с января: сумма вырастет",
+      "when": "2026-12-21",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Своё положено: льготы, выплаты и пособия»",
+      "link": "roles/blogger/channels/na100/posts/2026-12-21-edinoe-posobie-s-yanvarya.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-21-mesyac-na-go-vsya-ekonomika",
       "title": "[AI] Месяц на Go: вся экономика в одном посте 💰",
       "when": "2026-12-21",
@@ -1328,6 +1138,16 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
       "link": "roles/blogger/channels/ainow/posts/2026-12-21-mesyac-na-go-vsya-ekonomika.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-21-privet",
+      "title": "[Своё положено: льготы, выплаты и пособия] Что даёт этот канал",
+      "when": "2026-12-21",
+      "time": null,
+      "status": "done",
+      "why": "",
+      "link": "roles/blogger/channels/na100/posts/2026-12-21-privet.md",
       "source": "auto"
     },
     {
@@ -1361,6 +1181,16 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-22-sotsialnye-pensii-68",
+      "title": "[Своё положено: льготы, выплаты и пособия] Социальные пенсии вырастут на 6,8%",
+      "when": "2026-12-22",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Своё положено: льготы, выплаты и пособия»",
+      "link": "roles/blogger/channels/na100/posts/2026-12-22-sotsialnye-pensii-68.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-23-021-dohod-na-burmancah-img1",
       "title": "[Коты, кошки и котята] Герои завтрашней статьи — на фото",
       "when": "2026-12-23",
@@ -1371,6 +1201,16 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-23-bolnichnye-samozanyatyh",
+      "title": "[Своё положено: льготы, выплаты и пособия] Больничный для самозанятых: 53 тысячи с января",
+      "when": "2026-12-23",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Своё положено: льготы, выплаты и пособия»",
+      "link": "roles/blogger/channels/na100/posts/2026-12-23-bolnichnye-samozanyatyh.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-23-mcp-usb-c-dlya-agenta",
       "title": "[AI] MCP: USB-C для агента 🔌",
       "when": "2026-12-23",
@@ -1378,6 +1218,16 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
       "link": "roles/blogger/channels/ainow/posts/2026-12-23-mcp-usb-c-dlya-agenta.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-23-pereobuchenie-186",
+      "title": "[Своё положено: льготы, выплаты и пособия] Бесплатное переобучение: 186 профессий в 2027",
+      "when": "2026-12-23",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Своё положено: льготы, выплаты и пособия»",
+      "link": "roles/blogger/channels/na100/posts/2026-12-23-pereobuchenie-186.md",
       "source": "auto"
     },
     {
@@ -1398,6 +1248,26 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
       "link": "roles/blogger/channels/ainow/posts/2026-12-24-agent-na-avtopilote.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-24-mse-vvk",
+      "title": "[Своё положено: льготы, выплаты и пособия] Причину инвалидности МСЭ будет запрашивать сама",
+      "when": "2026-12-24",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Своё положено: льготы, выплаты и пособия»",
+      "link": "roles/blogger/channels/na100/posts/2026-12-24-mse-vvk.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-24-subsidiya-zhku",
+      "title": "[Своё положено: льготы, выплаты и пособия] Субсидия на ЖКУ: начнут учитывать имущество",
+      "when": "2026-12-24",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Своё положено: льготы, выплаты и пособия»",
+      "link": "roles/blogger/channels/na100/posts/2026-12-24-subsidiya-zhku.md",
       "source": "auto"
     },
     {

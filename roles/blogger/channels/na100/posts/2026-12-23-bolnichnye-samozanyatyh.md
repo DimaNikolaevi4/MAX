@@ -6,6 +6,7 @@ notify: true
 format_core: 1
 cta_target: self
 image_file: local/digest/cover-2026-12-23-bolnichnye-samozanyatyh.png
+scheduled_at: 2026-12-22T18:30:00+03:00
 ---
 
 **Больничный для самозанятых: 53 тысячи с января**

@@ -6,6 +6,7 @@ notify: true
 format_core: 1
 cta_target: self
 image_file: local/digest/cover-2026-12-22-sotsialnye-pensii.png
+scheduled_at: 2026-12-22T08:30:00+03:00
 ---
 
 **Социальные пенсии вырастут на 6,8%**

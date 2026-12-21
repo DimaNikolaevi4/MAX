@@ -6,6 +6,7 @@ notify: true
 format_core: 1
 cta_target: self
 image_file: local/digest/cover-2026-12-21-edinoe-posobie.png
+scheduled_at: 2026-12-21T18:30:00+03:00
 ---
 
 **Единое пособие с января: сумма вырастет**
