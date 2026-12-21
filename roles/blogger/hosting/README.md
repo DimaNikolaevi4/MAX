@@ -63,12 +63,12 @@ ENRICHED/VOLUMES/THIN_DROPPED/BACKFILLED. Вызов несуществующе�
 ## Утренний отбор: строки отчёта
 
 `report-<дата>.txt` содержит каждый выпавший сюжет: `DROP_TOPIC`, `DROP_NOT_TECH`,
-`DROP_MARKET`, `DROP_NOT_NEWS`, `DROP_LOW_SCORE`, `DROP_SHORT`, `DROP_REPEAT`,
-`THIN_REPLACE` и `QUOTA_SKIP` (с `total`, регионом и источником). В stdout `OK:`
-уходят только агрегаты: `SAFETY_FILTER`, `TOPIC_FILTER`, `TECH_FILTER`,
-`MARKET_FILTER`, `NEWS_FILTER`, `CLUSTERS merged=… max_sim=… pairs_ge_0.5=…`,
-`REPEAT_FILTER`, `SCORE_FILTER`, `QUOTA_*`, `TRANSLATION_WARN_COUNT`,
-`SOURCES_TOTAL`, `SELECTED`.
+`DROP_MARKET`, `DROP_NOT_NEWS`, `DROP_ROUNDUP`, `DROP_LOW_SCORE`, `DROP_SHORT`,
+`DROP_REPEAT`, `THIN_REPLACE`, `THIN_DROP`, `THIN_KEEP` и `QUOTA_SKIP` (с `total`,
+регионом и источником). В stdout `OK:` уходят только агрегаты: `SAFETY_FILTER`,
+`TOPIC_FILTER`, `TECH_FILTER`, `MARKET_FILTER`, `NEWS_FILTER`, `ROUNDUP_FILTER`,
+`CLUSTERS merged=… max_sim=… pairs_ge_0.5=…`, `REPEAT_FILTER`, `SCORE_FILTER`,
+`QUOTA_*`, `TRANSLATION_WARN_COUNT`, `SOURCES_TOTAL`, `SELECTED`.
 
 `DROP_MARKET` режет по заголовку биржевые сводки (индексы, `stocks/shares +
 движение`, русские «акции/биржа/котировки + движение»), не трогая funding/IPO/
@@ -81,10 +81,18 @@ ENRICHED/VOLUMES/THIN_DROPPED/BACKFILLED. Вызов несуществующе�
 `своими руками`). Подтверждение источниками (`source_count`) считается по
 уникальным доменам, а не по именам фидов.
 
+`ROUNDUP_FILTER` режет дайджесты и подборки (`weekend reads`, `what you missed`,
+`roundup`, `digest`, `N things/reads/stories`, русские «дайджест», «подборка
+новостей», «что пропустили», «главное за неделю/день», а также roundup-URL).
+`DROP_ROUNDUP` остаётся в полном отчёте.
+
 16.12.2026 `Habr news` убран из активных фидов (как ранее `Habr AI Hub`):
 Хабр структурно смешивает новости со статьями и обзорами, а ловить обзоры
 новыми regex-паттернами — бесконечная гонка. Российская выборка — 7 новостных
 фидов: Opennet, CNews, iXBT AI, ServerNews, 3DNews, Gazeta.Ru Tech, ComNews.
+21.12.2026 пул CN расширен после проверки с хостинга: добавлены Gizmochina,
+36Kr (zh) и ITHome (zh); активных CN-фидов теперь 6: TechNode, SCMP Tech,
+Global Times, Gizmochina, 36Kr, ITHome (Xinhua остаётся `fail`).
 
 Обогащение: `min_story_facts_chars=700` (было 300). Выбранные сюжеты с `facts`
 короче порога (главный — всегда) и кандидаты в `THIN_REPLACE`/доборе добираются
@@ -99,8 +107,11 @@ ENRICHED/VOLUMES/THIN_DROPPED/BACKFILLED. Вызов несуществующе�
 Квоты: цель 5 (1 РФ + 1 Китай + 3 мира), допустимый минимум 4; добор по дырам
 РФ → мир → Китай, затем общий добор; не больше 2 сюжетов на `primary_source`.
 При `THIN_REPLACE` слот другого региона заменяется только если старый регион в
-избытке сверх квоты; иначе замена ищется в том же регионе, а при отсутствии
-подходящего кандидата тонкий слот сохраняется (`THIN_KEEP`). Информативный
+избытке сверх квоты; иначе замена ищется в том же регионе. Если для CN-слота
+(например, SCMP с обрезанным RSS-тизером) не нашлось замены, а `facts < 700`
+и `full_text` пуст, слот удаляется (`THIN_DROP reason=low_facts_no_fulltext`), а
+не сохраняется через `THIN_KEEP`; при наличии `full_text` или для других
+регионов тонкий слот может остаться (`THIN_KEEP`). Информативный
 фильтр `mp_informative` (`DROP_SHORT`) теперь идёт **до** финального
 `mp_restore_quotas`: недостающий регион добирается из оставшихся кандидатов
 заменой переполненного слота (`QUOTA_BACKFILL`, `QUOTA_RESTORED`), а кандидат
@@ -117,9 +128,25 @@ ENRICHED/VOLUMES/THIN_DROPPED/BACKFILLED. Вызов несуществующе�
 `mt_translate_sources` переводит `title`/`facts` (JSON-пара; 70b для фактов
 >1500 знаков, 8b для коротких; NMT — последний резерв), в отчёте
 `LANGUAGE_MODE=translation_fallback` и `LANGUAGE_FALLBACK=translation`.
-Промпт утренней генерации — v5 (`prompt_version=5` в очереди).
+Промпт утренней генерации — v6 (`prompt_version=6` в очереди): к прежнему
+контракту добавлена мягкая установка «не пересказывать все цифры из фактов
+подряд; цифры — только те, что работают на смысл; если материала много, выбрать
+главное и объяснить, почему это важно» (без жёсткой формулы на блок).
 Число предложений вне ±20 % — предупреждение, не отбраковка. TechNode читается
 до 24 item (`mp_http_get(..., 24)`), полный 12-МБ фид больше не скачивается.
+
+Проверка орфографии (слой LanguageTool): `text_check.php` — PHP-порт
+`shared/text_check.py` (куски ≤ 900 знаков, `ru-RU`, повторы при сбое, ошибки
+`misspelling/grammar/punctuation` блокируют/ретраятся, стилевые замечания —
+warning, недоступность сервиса — warning). Вызывается в цикле валидации
+утреннего (`morning_prepare.php`) и дневного (`noon_prepare.php`) постов:
+ошибки `SPELL:` уходят модели в фикс-промпт, при успехе в отчёте
+`SPELL_CHECK=ok`; для постов плана `post_cron.php` проверяет текст перед
+публикацией и пишет `WARN ... орфография` в лог, не блокируя уже утверждённый
+слот (редкие имена/породы дают ложные срабатывания). Игнор-слова
+берутся из `/0s3/blogger-data/spell_ignore.json` (собран из
+`roles/blogger/channels/*/spell-ignore.json`) плюс `spell_ignore` из front
+matter; фрагменты с латиницей (имена/бренды/термины) пропускаются.
 
 Утренняя генерация: транзиентная ошибка модели (HTTP 408/5xx, таймаут, пустой
 ответ) не роняет выпуск. `mp_call_model` пробует резервный аккаунт,

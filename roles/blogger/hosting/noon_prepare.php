@@ -13,6 +13,7 @@ require_once __DIR__ . '/na100_config.php';
 require_once __DIR__ . '/na100_validator.php';
 require_once __DIR__ . '/morning_cover.php';
 require_once __DIR__ . '/morning_image.php';
+require_once __DIR__ . '/text_check.php';
 
 date_default_timezone_set('Europe/Moscow');
 
@@ -329,6 +330,8 @@ $attempts = 1;
 $validationErrors = [];
 $lastOutput = '';
 $minLen = 2500;
+$spellIgnore = tc_load_ignore_words((string) $cfg['data_dir']);
+$spellStatus = 'skipped';
 
 while ($text !== '') {
     $text = np_normalize_cta($text, $cfg);
@@ -338,6 +341,22 @@ while ($text !== '') {
         'free_tail' => true, 'channel' => 'ainow', 'min_len' => $minLen,
         'max_len' => 3900, 'title' => $title,
     ]);
+    $spell = tc_check_text(tc_plain_text($text), 'ru-RU', 30, $spellIgnore, true);
+    $spellStatus = (string) $spell['status'];
+    if ($spell['status'] === 'unavailable') {
+        $warnings[] = 'SPELL_UNAVAILABLE: ' . $spell['message'];
+    } else {
+        foreach (array_slice((array) $spell['errors'], 0, 20) as $issue) {
+            $errors[] = 'SPELL: ' . tc_format_issue($issue);
+        }
+        $spellWarnCount = count((array) $spell['warnings']);
+        foreach (array_slice((array) $spell['warnings'], 0, 10) as $issue) {
+            $warnings[] = 'SPELL_WARN: ' . tc_format_issue($issue);
+        }
+        if ($spellWarnCount > 10) {
+            $warnings[] = 'SPELL_WARN: ещё ' . ($spellWarnCount - 10);
+        }
+    }
     if (!$errors) {
         break;
     }
@@ -359,6 +378,7 @@ if ($text === '') {
         'FAIL=noon_prepare',
         'DATE=' . $today,
         'ATTEMPTS=' . $attempts,
+        'SPELL_CHECK=' . $spellStatus,
         'MODEL_ERROR=' . ($modelError ?: ''),
         'VALIDATION_ERRORS=' . implode('; ', $validationErrors),
         'LAST_OUTPUT_LEN=' . mb_strlen($lastOutput, 'UTF-8'),
@@ -429,6 +449,7 @@ $finalQueueFile = $cfg['queue_dir'] . '/' . $today . '-noon.json';
 np_atomic_write($finalQueueFile, json_encode($queue, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
 np_log('OK: Дневной аналитический пост в 12:00 подготовлен (len=' . mb_strlen($text, 'UTF-8')
     . ', attempts=' . $attempts
+    . ', spell=' . $spellStatus
     . ', neurons=' . round((float) ($GLOBALS['np_model_neurons'] ?? 0), 3)
     . ', tokens=' . (int) ($GLOBALS['np_model_tokens'] ?? 0)
     . ', backup=' . (int) ($GLOBALS['np_model_backup_used'] ?? 0)

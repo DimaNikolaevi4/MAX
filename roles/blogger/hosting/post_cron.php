@@ -27,6 +27,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/zabava_autorepost.php';
+require_once __DIR__ . '/text_check.php';
 
 date_default_timezone_set('Europe/Moscow');
 
@@ -262,6 +263,33 @@ function runChannel(string $slug, array $conf, bool $isDry, string $dataDir): vo
             if ($hit !== null) {
                 logLine(sprintf('%s FAIL %s: запрещённая организация: %s — весь связанный контекст удаляется, новость заменяется (docs/forbidden-orgs.md)', $tag, $name, $hit));
                 continue;
+            }
+
+            // Слой LanguageTool: орфография/пунктуация/грамматика до публикации.
+            if (function_exists('tc_check_text')) {
+                $ignoreWords = tc_load_ignore_words($dataDir);
+                $extraIgnore = (string) ($meta['spell_ignore'] ?? '');
+                if ($extraIgnore !== '') {
+                    foreach (explode(',', $extraIgnore) as $w) {
+                        $w = trim($w);
+                        if ($w !== '') {
+                            $ignoreWords[] = $w;
+                        }
+                    }
+                }
+                $spell = tc_check_text(tc_plain_text($text), 'ru-RU', 30, $ignoreWords, true);
+                if ($spell['status'] === 'unavailable') {
+                    logLine("$tag WARN $name: проверка орфографии недоступна: " . $spell['message']);
+                } elseif ($spell['errors']) {
+                    // Посты плана уже утверждены владельцем: LanguageTool —
+                    // слой вычитки-предупреждения, не блокируем слот из-за
+                    // редких имён/пород (например, «Корат», «манчкин»).
+                    $spellErrors = (array) $spell['errors'];
+                    logLine("$tag WARN $name: орфография — ошибок " . count($spellErrors));
+                    foreach (array_slice($spellErrors, 0, 5) as $issue) {
+                        logLine("$tag WARN $name: орфография: " . tc_format_issue($issue));
+                    }
+                }
             }
 
             // 2. Медиа поста: либо image_file/image_files из FTP

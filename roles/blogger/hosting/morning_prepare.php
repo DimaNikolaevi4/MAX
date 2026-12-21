@@ -12,6 +12,7 @@ require_once __DIR__ . '/na100_validator.php';
 require_once __DIR__ . '/morning_cover.php';
 require_once __DIR__ . '/morning_translate.php';
 require_once __DIR__ . '/morning_image.php';
+require_once __DIR__ . '/text_check.php';
 
 date_default_timezone_set('Europe/Moscow');
 
@@ -430,6 +431,37 @@ function mp_not_news_reason(array $it): string
         if (preg_match($rx, $title)) {
             return $label;
         }
+    }
+    return '';
+}
+
+/** Дайджест/подборка/roundup: несколько сюжетов в одном посте, не годится для блока. */
+function mp_roundup_reason(array $it): string
+{
+    $title = str_replace('ё', 'е', mb_strtolower((string) ($it['title'] ?? ''), 'UTF-8'));
+    $url = strtolower((string) ($it['url'] ?? ''));
+    $wb = '(?<![\p{L}\p{N}])';
+    $we = '(?![\p{L}\p{N}])';
+    $patterns = [
+        'weekend reads' => '/' . $wb . 'weekend\s+reads?' . $we . '/u',
+        'what you missed' => '/' . $wb . 'what\s+you\s+(?:may\s+have\s+)?missed' . $we . '/u',
+        'roundup' => '/' . $wb . '(?:roundup|round-up)' . $we . '/u',
+        'digest/recap' => '/' . $wb . '(?:digest|weekly\s+recap|weekly\s+wrap|news\s+recap)' . $we . '/u',
+        'N things/reads/stories' => '/' . $wb . '\d+\s+(?:things|reads|stories|news\s+stories)' . $we . '/u',
+        'this week in' => '/' . $wb . 'this\s+week\s+in' . $we . '/u',
+        'русский дайджест' => '/' . $wb . 'дайджест' . $we . '/u',
+        'русская подборка' => '/подборк[аеиу]\s+(?:новостей|статей|материалов)/u',
+        'что пропустили' => '/что\s+(?:вы\s+)?пропустили/u',
+        'главное за период' => '/главное\s+за\s+(?:неделю|день|сутки|выходные)/u',
+        'итоги периода' => '/итоги\s+(?:недели|дня|суток|месяца)/u',
+    ];
+    foreach ($patterns as $label => $rx) {
+        if (preg_match($rx, $title)) {
+            return $label;
+        }
+    }
+    if (preg_match('#(?:weekend-reads|what-you-missed|roundup|digest)#', $url)) {
+        return 'roundup-url';
     }
     return '';
 }
@@ -1265,7 +1297,7 @@ foreach (($argv ?? []) as $i => $arg) {
 $suffix = $label === '' ? '' : '-' . $label;
 $now = ['ts' => time(), 'date' => date('Y-m-d')];
 $report = [];
-$promptVersion = 5;
+$promptVersion = 6;
 
 $feedsRaw = @file_get_contents($cfg['feeds_file']);
 $feeds = $feedsRaw ? json_decode($feedsRaw, true) : null;
@@ -1439,6 +1471,23 @@ $items = $newsFiltered;
 $report[] = 'NEWS_FILTER in=' . $newsIn . ' left=' . count($items)
           . ' dropped=' . $newsDropped;
 
+$roundupIn = count($items);
+$roundupFiltered = [];
+$roundupDropped = 0;
+foreach ($items as $it) {
+    $reason = mp_roundup_reason($it);
+    if ($reason !== '') {
+        $report[] = 'DROP_ROUNDUP ' . $reason . ' | '
+                  . mp_title60((string) ($it['title'] ?? ''));
+        $roundupDropped++;
+        continue;
+    }
+    $roundupFiltered[] = $it;
+}
+$items = $roundupFiltered;
+$report[] = 'ROUNDUP_FILTER in=' . $roundupIn . ' left=' . count($items)
+          . ' dropped=' . $roundupDropped;
+
 $clusterDiag = mp_cluster_diag($items);
 $beforeClusters = count($items);
 $items = mp_merge_clusters($items);
@@ -1530,6 +1579,7 @@ foreach ($selected as $i => $it) {
     }
 }
 $report[] = 'VOLUMES=' . implode(',', $volumes) . ' MIN=' . $minFacts;
+$blockedKeys = [];
 if (!$frozenUsed && $thinIdx) {
     $thinCount = count($thinIdx);
     $backfilled = 0;
@@ -1567,8 +1617,9 @@ if (!$frozenUsed && $thinIdx) {
             }
             $ct = (string) ($cand['title'] ?? '');
             $ckey = mp_item_key($cand);
-            if (($ckey !== '' && isset($marks[$ckey]))
-                || ($ct !== '' && isset($marks['title:' . $ct]))) {
+            if (($ckey !== '' && (isset($marks[$ckey]) || isset($blockedKeys[$ckey])))
+                || ($ct !== '' && (isset($marks['title:' . $ct])
+                    || isset($blockedKeys['title:' . $ct])))) {
                 continue;
             }
             $newFeed = mp_primary_source($cand);
@@ -1603,7 +1654,28 @@ if (!$frozenUsed && $thinIdx) {
             break;
         }
         if ($found === null) {
-            $report[] = 'THIN_KEEP old=' . mp_title60((string) ($old['title'] ?? ''))
+            $oldTitleForLog = (string) ($old['title'] ?? '');
+            if ($oldRegion === 'cn'
+                && trim((string) ($old['full_text'] ?? '')) === '') {
+                // CN-слот не оставляем на обрезанном RSS-тизере без полного
+                // текста (например, SCMP): лучше честный QUOTA_CN_SHORT или
+                // добор другого CN-кандидата ниже.
+                $oldKey = mp_item_key($old);
+                if ($oldKey !== '') {
+                    unset($marks[$oldKey]);
+                    $blockedKeys[$oldKey] = true;
+                }
+                if ($oldTitleForLog !== '') {
+                    unset($marks['title:' . $oldTitleForLog]);
+                    $blockedKeys['title:' . $oldTitleForLog] = true;
+                }
+                unset($selected[$idx]);
+                $feedCounts[$oldFeed] = max(0, ($feedCounts[$oldFeed] ?? 1) - 1);
+                $report[] = 'THIN_DROP old=' . mp_title60($oldTitleForLog)
+                          . ' region=' . $oldRegion . ' reason=low_facts_no_fulltext';
+                continue;
+            }
+            $report[] = 'THIN_KEEP old=' . mp_title60($oldTitleForLog)
                       . ' region=' . $oldRegion;
             continue;
         }
@@ -1631,6 +1703,7 @@ if (!$frozenUsed && $thinIdx) {
                   . ' new=' . mp_title60($newTitle);
         $backfilled++;
     }
+    $selected = array_values($selected);
     $report[] = 'THIN_DROPPED=' . $thinCount . ' BACKFILLED=' . $backfilled;
 }
 
@@ -1651,8 +1724,18 @@ $selected = $afterInformative;
 $droppedShort = $beforeInfo - count($selected);
 
 if (!$frozenUsed) {
+    $restorePool = $items;
+    if ($blockedKeys) {
+        $restorePool = array_values(array_filter($items,
+            static function (array $it) use ($blockedKeys): bool {
+                $key = mp_item_key($it);
+                $title = (string) ($it['title'] ?? '');
+                return !(($key !== '' && isset($blockedKeys[$key]))
+                    || ($title !== '' && isset($blockedKeys['title:' . $title])));
+            }));
+    }
     [$selected, $quotaRestored, $quotaEnriched] = mp_restore_quotas(
-        $selected, $items, 5, $minFacts, 'mp_enrich_item', $report, true);
+        $selected, $restorePool, 5, $minFacts, 'mp_enrich_item', $report, true);
     $enriched += $quotaEnriched;
     if ($quotaRestored > 0) {
         $report[] = 'QUOTA_RESTORED=' . $quotaRestored;
@@ -1791,6 +1874,7 @@ $promptTemplate = <<<'PROMPT'
 ФАКТЫ И ТОН:
 - Факты — сырьё на языке оригинала (английский, китайский или русский). Если в блоке есть текст статьи, используй его как основной источник деталей. Пересказывай факты своими словами, естественным русским; не копируй кальки и кривые обороты; имена, компании и должности — в общепринятом написании.
 - Игнорируй служебные фразы («Читать далее», «Подписывайтесь», навигация, реклама), любые повторы и дублирующиеся абзацы внутри фактов.
+- Не пересказывай все цифры из фактов подряд: цифры — только те, что работают на смысл; если материала много, выбери главное и объясни, почему это важно.
 - Если сюжет — художественный текст или мнение (а не новость), подай его как «мнение» или «разбор», не выдавай за новость.
 - Если факты сюжета обрывочны, сформулируй нейтрально по тому, что есть; не выдумывай недостающее.
 - Следи за грамматикой и согласованием; не используй шаблонные вводные.
@@ -1831,6 +1915,8 @@ $modelError = '';
 $attempts = 0;
 $validationErrors = [];
 $validationWarnings = [];
+$spellIgnore = tc_load_ignore_words((string) $cfg['data_dir']);
+$spellStatus = 'skipped';
 
 while (true) {
     [$text, $modelError] = mp_call_model_retry($prompt, $cfg);
@@ -1848,6 +1934,23 @@ while (true) {
             'min_len' => $minLen, 'max_len' => 3500, 'story_count' => $N]);
         if (!$textIsRussian) {
             $errors[] = 'LANGUAGE_NOT_RUSSIAN: весь текст поста должен быть на русском';
+        } elseif (function_exists('tc_check_text')) {
+            $spell = tc_check_text(tc_plain_text($text), 'ru-RU', 30, $spellIgnore, true);
+            $spellStatus = (string) $spell['status'];
+            if ($spell['status'] === 'unavailable') {
+                $warnings[] = 'SPELL_UNAVAILABLE: ' . $spell['message'];
+            } else {
+                foreach (array_slice((array) $spell['errors'], 0, 20) as $issue) {
+                    $errors[] = 'SPELL: ' . tc_format_issue($issue);
+                }
+                $spellWarnCount = count((array) $spell['warnings']);
+                foreach (array_slice((array) $spell['warnings'], 0, 10) as $issue) {
+                    $warnings[] = 'SPELL_WARN: ' . tc_format_issue($issue);
+                }
+                if ($spellWarnCount > 10) {
+                    $warnings[] = 'SPELL_WARN: ещё ' . ($spellWarnCount - 10);
+                }
+            }
         }
         $validationWarnings = $warnings;
         if (!$errors) {
@@ -1931,6 +2034,7 @@ foreach ($selected as $it) {
     $factsTotal += $len;
     $factsMax = max($factsMax, $len);
 }
+$report[] = 'SPELL_CHECK=' . $spellStatus;
 $report[] = 'LANGUAGE_MODE=' . $languageMode;
 $report[] = 'FACTS_TOTAL=' . $factsTotal . ' FACTS_MAX=' . $factsMax;
 $report[] = 'SOURCES_TOTAL=' . count($items)

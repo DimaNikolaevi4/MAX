@@ -73,6 +73,27 @@
     },
     {
       "region": "cn",
+      "name": "Gizmochina",
+      "url": "https://www.gizmochina.com/feed/",
+      "status": "ok",
+      "note": "21.12.2026: проверено с хостинга — HTTP 200, RSS, 40 items, англоязычный техно-фид с китайским уклоном"
+    },
+    {
+      "region": "cn",
+      "name": "36Kr (zh)",
+      "url": "https://www.36kr.com/feed",
+      "status": "ok",
+      "note": "21.12.2026: проверено с хостинга — HTTP 200, RSS, 30 items, китайский техно-фид; вход на китайском, работает direct-языковой контракт"
+    },
+    {
+      "region": "cn",
+      "name": "ITHome (zh)",
+      "url": "https://www.ithome.com/rss/",
+      "status": "ok",
+      "note": "21.12.2026: проверено с хостинга — HTTP 200, RSS, 60 items, китайский техно-фид; вход на китайском, работает direct-языковой контракт"
+    },
+    {
+      "region": "cn",
       "name": "Xinhua Tech",
       "url": "http://www.xinhuanet.com/english/rss/technology.xml",
       "status": "fail",
