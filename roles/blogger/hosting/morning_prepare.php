@@ -732,7 +732,8 @@ function mp_restore_quotas(
     int $target,
     int $minFacts,
     callable $enrich,
-    array &$report
+    array &$report,
+    bool $requireInformative = false
 ): array {
     $quotas = mp_quota_limits();
     $marks = [];
@@ -795,6 +796,9 @@ function mp_restore_quotas(
                     }
                 }
                 if (mb_strlen((string) ($cand['facts'] ?? ''), 'UTF-8') < $minFacts) {
+                    continue;
+                }
+                if ($requireInformative && !mp_informative($cand)) {
                     continue;
                 }
                 $newFeed = mp_primary_source($cand);
@@ -1506,38 +1510,14 @@ if (!$frozenUsed) {
 $enriched = 0;
 $enrichedTop = 0;
 $minFacts = (int) ($cfg['min_story_facts_chars'] ?? 700);
-// Главный сюжет — максимальный total по ранжированию, а не просто первый
-// в списке квот (там первый — лучший по РФ).
-$topIdx = -1;
-$topScore = -1.0;
 foreach ($selected as $i => $it) {
-    $score = (float) ($it['total'] ?? -1);
-    if ($score > $topScore) {
-        $topScore = $score;
-        $topIdx = $i;
-    }
-}
-foreach ($selected as $i => $it) {
-    $isTop = ($i === $topIdx && !$frozenUsed);
-    // Статью тянем для тонких сюжетов и для главного: ему можно дать больше деталей.
-    if (!$frozenUsed && !$isTop
-        && mb_strlen((string) ($it['facts'] ?? ''), 'UTF-8') >= $minFacts) {
+    if (!$frozenUsed && mb_strlen((string) ($it['facts'] ?? ''), 'UTF-8') >= $minFacts) {
         continue;
     }
-    [$selected[$i], $ok] = mp_enrich_item($it, $isTop);
+    [$selected[$i], $ok] = mp_enrich_item($it, false);
     if ($ok) {
         $enriched++;
-        if ($isTop) {
-            $enrichedTop++;
-        }
     }
-}
-
-// Deep Dive: снимок главной темы дня до возможного backfill.
-$mainStory = null;
-if (!$frozenUsed && $topIdx >= 0 && isset($selected[$topIdx])) {
-    $mainStory = $selected[$topIdx];
-    $mainStory['is_main_story'] = true;
 }
 
 $volumes = [];
@@ -1616,6 +1596,9 @@ if (!$frozenUsed && $thinIdx) {
                     $enriched++;
                 }
             }
+            if (!mp_informative($cand)) {
+                continue;
+            }
             $found = $cand;
             break;
         }
@@ -1651,15 +1634,30 @@ if (!$frozenUsed && $thinIdx) {
     $report[] = 'THIN_DROPPED=' . $thinCount . ' BACKFILLED=' . $backfilled;
 }
 
+// Информативный фильтр — до финальных квот и выбора главной темы дня:
+// иначе DROP_SHORT может выкинуть сюжет уже после отчёта QUOTA_*.
+$droppedShort = 0;
+$beforeInfo = count($selected);
+$afterInformative = [];
+foreach ($selected as $it) {
+    if (mp_informative($it)) {
+        $afterInformative[] = $it;
+        continue;
+    }
+    $report[] = 'DROP_SHORT len=' . mb_strlen((string) ($it['facts'] ?? ''), 'UTF-8')
+              . ' | ' . mp_title60((string) ($it['title'] ?? ''));
+}
+$selected = $afterInformative;
+$droppedShort = $beforeInfo - count($selected);
+
 if (!$frozenUsed) {
     [$selected, $quotaRestored, $quotaEnriched] = mp_restore_quotas(
-        $selected, $items, 5, $minFacts, 'mp_enrich_item', $report);
+        $selected, $items, 5, $minFacts, 'mp_enrich_item', $report, true);
     $enriched += $quotaEnriched;
     if ($quotaRestored > 0) {
         $report[] = 'QUOTA_RESTORED=' . $quotaRestored;
     }
-    // Финальный статус квот — после всех замен и доборов: иначе отчёт
-    // показывает 1/1 по РФ, когда в финальном выпуске РФ-сюжета уже нет.
+    // Финальный статус квот — после всех замен, доборов и DROP_SHORT.
     $report = array_values(array_filter($report, static function (string $line): bool {
         return !preg_match(
             '/^QUOTA_(?:TOTAL:|MIN_VIOLATION:|RU:|CN:|WORLD:|(?:RU|CN|WORLD)_(?:SHORT|OVER|EMPTY):)/',
@@ -1670,7 +1668,31 @@ if (!$frozenUsed) {
         $report[] = $line;
     }
 }
+
+// Главная тема дня — уже из финального состава (после THIN_REPLACE, квот и
+// DROP_SHORT), с полным текстом статьи для дневного Deep Dive.
+$mainStory = null;
+if (!$frozenUsed && $selected) {
+    $mainIdx = 0;
+    $mainScore = -1.0;
+    foreach ($selected as $i => $it) {
+        $score = (float) ($it['total'] ?? -1);
+        if ($score > $mainScore) {
+            $mainScore = $score;
+            $mainIdx = $i;
+        }
+    }
+    [$enrichedMain, $ok] = mp_enrich_item($selected[$mainIdx], true);
+    if ($ok) {
+        $enriched++;
+        $enrichedTop++;
+    }
+    $selected[$mainIdx] = $enrichedMain;
+    $mainStory = $enrichedMain;
+    $mainStory['is_main_story'] = true;
+}
 $report[] = 'ENRICHED=' . $enriched . ' ENRICHED_TOP=' . $enrichedTop;
+
 // Deep Dive: файл главной темы дня для слота 12:00.
 // status=draft: слот 12:00 не блокируется, пока пост не сгенерирован.
 if ($label === '' && is_array($mainStory)) {
@@ -1703,18 +1725,6 @@ $translationNeurons = 0.0;
 $languageFallbackTried = false;
 $languageMode = 'direct';
 
-$before = count($selected);
-$afterInformative = [];
-foreach ($selected as $it) {
-    if (mp_informative($it)) {
-        $afterInformative[] = $it;
-        continue;
-    }
-    $report[] = 'DROP_SHORT len=' . mb_strlen((string) ($it['facts'] ?? ''), 'UTF-8')
-              . ' | ' . mp_title60((string) ($it['title'] ?? ''));
-}
-$selected = $afterInformative;
-$droppedShort = $before - count($selected);
 $N = count($selected);
 if ($N < 1) {
     // Жёсткий стоп только при полном отсутствии сюжетов; 1–3 допускаем

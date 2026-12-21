@@ -100,12 +100,14 @@ ENRICHED/VOLUMES/THIN_DROPPED/BACKFILLED. Вызов несуществующе�
 РФ → мир → Китай, затем общий добор; не больше 2 сюжетов на `primary_source`.
 При `THIN_REPLACE` слот другого региона заменяется только если старый регион в
 избытке сверх квоты; иначе замена ищется в том же регионе, а при отсутствии
-подходящего кандидата тонкий слот сохраняется (`THIN_KEEP`). После замен работает
+подходящего кандидата тонкий слот сохраняется (`THIN_KEEP`). Информативный
+фильтр `mp_informative` (`DROP_SHORT`) теперь идёт **до** финального
 `mp_restore_quotas`: недостающий регион добирается из оставшихся кандидатов
-заменой переполненного слота (`QUOTA_BACKFILL`, `QUOTA_RESTORED`). Строки
-`QUOTA_TOTAL`/`QUOTA_RU`/`QUOTA_CN`/`QUOTA_WORLD` в отчёте — финальные, после
-всех замен и доборов. При пустой РФ-квоте в отчёте есть `QUOTA_RU_EMPTY`, при
-недоборе — `QUOTA_*_SHORT`, при сработавшем лимите — `QUOTA_SOURCE_CAP`.
+заменой переполненного слота (`QUOTA_BACKFILL`, `QUOTA_RESTORED`), а кандидат
+проверяется на информативность. Строки `QUOTA_TOTAL`/`QUOTA_RU`/`QUOTA_CN`/
+`QUOTA_WORLD` в отчёте — финальные, после всех замен, доборов и `DROP_SHORT`.
+При пустой РФ-квоте в отчёте есть `QUOTA_RU_EMPTY`, при недоборе —
+`QUOTA_*_SHORT`, при сработавшем лимите — `QUOTA_SOURCE_CAP`.
 
 Язык: основной путь — `LANGUAGE_MODE=direct`: генератору отдаются оригинальные
 `title`/`facts` (+ `full_text`, если есть) на английском/китайском/русском с
@@ -153,7 +155,8 @@ python roles/blogger/hosting/sync_check.py
 Поток целиком на хостинге, без отдельной cron-задачи:
 
 1. `06:30` `morning_prepare.php` — вместе с утренним выпуском выбирает главную
-   тему дня (макс. `total`), докачивает статью (`mp_enrich_item` с
+   тему дня из **финального** состава (после `THIN_REPLACE`, квот, `DROP_SHORT`
+   и добора; максимальный `total`), докачивает статью (`mp_enrich_item` с
    `$keepFullText=true`) и пишет `<дата>-noon.json` со `status=draft`
    и полем `main_story.full_text`.
 2. `12:00` `post_cron.php` — хук `noonTryPublish()`:
