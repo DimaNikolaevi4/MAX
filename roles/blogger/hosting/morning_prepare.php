@@ -1961,15 +1961,25 @@ while (true) {
             $needTranslationFallback = true;
             break;
         }
+        if ($attempts >= 3 && function_exists('tc_only_spell_errors')
+            && tc_only_spell_errors($errors)) {
+            // Дали модели два шанса исправить; если остались только спорные
+            // слова LanguageTool (имена/неологизмы), не роняем выпуск.
+            foreach ($errors as $spellErr) {
+                $validationWarnings[] = 'SPELL_UNRESOLVED: ' . ltrim(substr((string) $spellErr, 6));
+            }
+            break;
+        }
         if ($attempts >= 5) {
             $text = '';
             break;
         }
         $attempts++;
         $fix = "\nПРЕДЫДУЩИЙ ВЫВОД НЕ ПРОШЕЛ ПРОВЕРКУ: " . implode('; ', $errors)
-             . "\nЕсли ошибка длины — расширь уже написанные абзацы, добавив следствия "
+             . "\nЕсли длина меньше 2000 — расширь уже написанные абзацы, добавив следствия "
              . "и объяснения на основе тех же фактов, без новых сведений. "
-             . "Весь пост — только на русском языке. "
+             . "Если длина больше 3500 — сократи текст, сохранив все блоки. "
+             . "Между блоками — пустая строка. Весь пост — только на русском языке. "
              . "Минимум 2000 знаков, максимум 3500. "
              . "\nВот предыдущий текст:\n" . $text . "\nИсправь и верни готовый текст.\n";
         [$text, $modelError] = mp_call_model_retry($prompt . $fix, $cfg);

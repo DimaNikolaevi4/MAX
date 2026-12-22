@@ -362,13 +362,21 @@ while ($text !== '') {
     }
     $validationErrors = $errors;
     $lastOutput = $text;
+    if ($attempts >= 3 && function_exists('tc_only_spell_errors')
+        && tc_only_spell_errors($errors)) {
+        foreach ($errors as $spellErr) {
+            $warnings[] = 'SPELL_UNRESOLVED: ' . ltrim(substr((string) $spellErr, 6));
+        }
+        np_log('WARN SPELL_UNRESOLVED: ' . implode('; ', $errors));
+        break;
+    }
     if ($attempts >= 5) {
         $text = '';
         break;
     }
     $attempts++;
     $fix = "\nПРЕДЫДУЩИЙ ВЫВОД НЕ ПРОШЕЛ ПРОВЕРКУ: " . implode('; ', $errors)
-         . "\nМинимум 2500 знаков, максимум 3900. Первая строка — **Заголовок** до 60 знаков без точки, после неё пустая строка. Исправь и верни готовый текст.\n";
+         . "\nМинимум 2500 знаков, максимум 3900. Если длиннее 3900 — сократи. Первая строка — **Заголовок** до 60 знаков без точки, после неё пустая строка. Исправь и верни готовый текст.\n";
     [$text, $modelError] = np_call_model_retry($prompt . $fix, $cfg);
 }
 

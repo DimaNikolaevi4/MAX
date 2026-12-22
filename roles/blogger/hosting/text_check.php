@@ -23,7 +23,23 @@ function tc_plain_text(string $text): string
     $text = preg_replace('/\[([^\]]+)\]\((?:https?:\/\/)[^)]+\)/u', '$1', $text) ?? $text;
     $text = str_replace('**', '', $text);
     $text = preg_replace('/^\s*>\s?/mu', '', $text) ?? $text;
+    $text = preg_replace('/[ \t]+/u', ' ', $text) ?? $text;
+    $text = preg_replace('/ +$/mu', '', $text) ?? $text;
     return trim($text);
+}
+
+/** Остались только замечания LanguageTool (без ошибок валидатора/языка)? */
+function tc_only_spell_errors(array $errors): bool
+{
+    if (!$errors) {
+        return false;
+    }
+    foreach ($errors as $e) {
+        if (!str_starts_with((string) $e, 'SPELL:')) {
+            return false;
+        }
+    }
+    return true;
 }
 
 /** Загрузить игнор-слова из общего файла на хостинге. */
@@ -211,6 +227,10 @@ function tc_check_text(string $text, string $language = 'ru-RU', int $timeout = 
             $end = tc_u16_to_char($chunk, $u16 + $lenU16);
             $length = max(0, $end - $start);
             $fragment = mb_substr($chunk, $start, $length, 'UTF-8');
+            if (trim($fragment) === '') {
+                $ignored++;
+                continue;
+            }
             $fullOffset = $shift + $start;
             [$line, $col] = tc_line_col($text, $fullOffset);
             $rule = (array) ($match['rule'] ?? []);
