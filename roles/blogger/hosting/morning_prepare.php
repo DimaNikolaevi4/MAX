@@ -1931,7 +1931,7 @@ while (true) {
         $text = mp_insert_credit($text, $creditLine);
         $textIsRussian = mt_is_russian($text);
         [$errors, $warnings] = na100_validate($text, $cfg, ['free_tail' => true, 'digest' => true, 'channel' => 'ainow',
-            'min_len' => $minLen, 'max_len' => 3500, 'story_count' => $N]);
+            'min_len' => $minLen, 'max_len' => 4000, 'story_count' => $N]);
         if (!$textIsRussian) {
             $errors[] = 'LANGUAGE_NOT_RUSSIAN: весь текст поста должен быть на русском';
         } elseif (function_exists('tc_check_text')) {
@@ -1976,11 +1976,11 @@ while (true) {
         }
         $attempts++;
         $fix = "\nПРЕДЫДУЩИЙ ВЫВОД НЕ ПРОШЕЛ ПРОВЕРКУ: " . implode('; ', $errors)
-             . "\nЕсли длина меньше 2000 — расширь уже написанные абзацы, добавив следствия "
+             . "\nСейчас в тексте " . mb_strlen($text, 'UTF-8') . " знаков. "
+             . "Если длина меньше 2000 — расширь уже написанные абзацы, добавив следствия "
              . "и объяснения на основе тех же фактов, без новых сведений. "
-             . "Если длина больше 3500 — сократи текст, сохранив все блоки. "
+             . "Если длина больше 4000 — сократи текст, сохранив все блоки; цель 2000–3500. "
              . "Между блоками — пустая строка. Весь пост — только на русском языке. "
-             . "Минимум 2000 знаков, максимум 3500. "
              . "\nВот предыдущий текст:\n" . $text . "\nИсправь и верни готовый текст.\n";
         [$text, $modelError] = mp_call_model_retry($prompt . $fix, $cfg);
     }
