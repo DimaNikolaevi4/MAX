@@ -332,6 +332,7 @@ $lastOutput = '';
 $minLen = 2500;
 $spellIgnore = tc_load_ignore_words((string) $cfg['data_dir']);
 $spellStatus = 'skipped';
+$spellArbiter = '';
 
 while ($text !== '') {
     $text = np_normalize_cta($text, $cfg);
@@ -341,20 +342,21 @@ while ($text !== '') {
         'free_tail' => true, 'channel' => 'ainow', 'min_len' => $minLen,
         'max_len' => 3900, 'title' => $title,
     ]);
-    $spell = tc_check_text(tc_plain_text($text), 'ru-RU', 30, $spellIgnore, true);
-    $spellStatus = (string) $spell['status'];
-    if ($spell['status'] === 'unavailable') {
-        $warnings[] = 'SPELL_UNAVAILABLE: ' . $spell['message'];
-    } else {
-        foreach (array_slice((array) $spell['errors'], 0, 20) as $issue) {
-            $errors[] = 'SPELL: ' . tc_format_issue($issue);
+    if (function_exists('tc_review_text')) {
+        $spell = tc_review_text($text, $cfg, $spellIgnore);
+        $spellStatus = (string) $spell['status'];
+        if (!empty($spell['arbiter'])) {
+            $spellArbiter = (string) $spell['arbiter'];
         }
-        $spellWarnCount = count((array) $spell['warnings']);
-        foreach (array_slice((array) $spell['warnings'], 0, 10) as $issue) {
-            $warnings[] = 'SPELL_WARN: ' . tc_format_issue($issue);
+        foreach ((array) $spell['errors'] as $spellErr) {
+            $errors[] = (string) $spellErr;
         }
-        if ($spellWarnCount > 10) {
-            $warnings[] = 'SPELL_WARN: ещё ' . ($spellWarnCount - 10);
+        $spellWarnings = (array) $spell['warnings'];
+        foreach (array_slice($spellWarnings, 0, 10) as $spellWarn) {
+            $warnings[] = (string) $spellWarn;
+        }
+        if (count($spellWarnings) > 10) {
+            $warnings[] = 'SPELL_WARN: ещё ' . (count($spellWarnings) - 10);
         }
     }
     if (!$errors) {
@@ -458,6 +460,7 @@ np_atomic_write($finalQueueFile, json_encode($queue, JSON_UNESCAPED_UNICODE | JS
 np_log('OK: Дневной аналитический пост в 12:00 подготовлен (len=' . mb_strlen($text, 'UTF-8')
     . ', attempts=' . $attempts
     . ', spell=' . $spellStatus
+    . ($spellArbiter !== '' ? ', arbiter=' . $spellArbiter : '')
     . ', neurons=' . round((float) ($GLOBALS['np_model_neurons'] ?? 0), 3)
     . ', tokens=' . (int) ($GLOBALS['np_model_tokens'] ?? 0)
     . ', backup=' . (int) ($GLOBALS['np_model_backup_used'] ?? 0)

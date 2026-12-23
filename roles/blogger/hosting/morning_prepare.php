@@ -1917,6 +1917,7 @@ $validationErrors = [];
 $validationWarnings = [];
 $spellIgnore = tc_load_ignore_words((string) $cfg['data_dir']);
 $spellStatus = 'skipped';
+$spellArbiter = '';
 
 while (true) {
     [$text, $modelError] = mp_call_model_retry($prompt, $cfg);
@@ -1934,22 +1935,21 @@ while (true) {
             'min_len' => $minLen, 'max_len' => 4000, 'story_count' => $N]);
         if (!$textIsRussian) {
             $errors[] = 'LANGUAGE_NOT_RUSSIAN: весь текст поста должен быть на русском';
-        } elseif (function_exists('tc_check_text')) {
-            $spell = tc_check_text(tc_plain_text($text), 'ru-RU', 30, $spellIgnore, true);
+        } elseif (function_exists('tc_review_text')) {
+            $spell = tc_review_text($text, $cfg, $spellIgnore);
             $spellStatus = (string) $spell['status'];
-            if ($spell['status'] === 'unavailable') {
-                $warnings[] = 'SPELL_UNAVAILABLE: ' . $spell['message'];
-            } else {
-                foreach (array_slice((array) $spell['errors'], 0, 20) as $issue) {
-                    $errors[] = 'SPELL: ' . tc_format_issue($issue);
-                }
-                $spellWarnCount = count((array) $spell['warnings']);
-                foreach (array_slice((array) $spell['warnings'], 0, 10) as $issue) {
-                    $warnings[] = 'SPELL_WARN: ' . tc_format_issue($issue);
-                }
-                if ($spellWarnCount > 10) {
-                    $warnings[] = 'SPELL_WARN: ещё ' . ($spellWarnCount - 10);
-                }
+            if (!empty($spell['arbiter'])) {
+                $spellArbiter = (string) $spell['arbiter'];
+            }
+            foreach ((array) $spell['errors'] as $spellErr) {
+                $errors[] = (string) $spellErr;
+            }
+            $spellWarnings = (array) $spell['warnings'];
+            foreach (array_slice($spellWarnings, 0, 10) as $spellWarn) {
+                $warnings[] = (string) $spellWarn;
+            }
+            if (count($spellWarnings) > 10) {
+                $warnings[] = 'SPELL_WARN: ещё ' . (count($spellWarnings) - 10);
             }
         }
         $validationWarnings = $warnings;
@@ -2045,6 +2045,9 @@ foreach ($selected as $it) {
     $factsMax = max($factsMax, $len);
 }
 $report[] = 'SPELL_CHECK=' . $spellStatus;
+if ($spellArbiter !== '') {
+    $report[] = 'SPELL_ARBITER=' . $spellArbiter;
+}
 $report[] = 'LANGUAGE_MODE=' . $languageMode;
 $report[] = 'FACTS_TOTAL=' . $factsTotal . ' FACTS_MAX=' . $factsMax;
 $report[] = 'SOURCES_TOTAL=' . count($items)

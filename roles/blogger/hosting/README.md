@@ -138,20 +138,24 @@ Global Times, Gizmochina, 36Kr, ITHome (Xinhua остаётся `fail`).
 Число предложений вне ±20 % — предупреждение, не отбраковка. TechNode читается
 до 24 item (`mp_http_get(..., 24)`), полный 12-МБ фид больше не скачивается.
 
-Проверка орфографии (слой LanguageTool): `text_check.php` — PHP-порт
+Проверка орфографии (слой LanguageTool + LLM-арбитр): `text_check.php` — PHP-порт
 `shared/text_check.py` (куски ≤ 900 знаков, `ru-RU`, повторы при сбое, ошибки
-`misspelling/grammar/punctuation` блокируют/ретраятся, стилевые замечания —
-warning, недоступность сервиса — warning). Вызывается в цикле валидации
-утреннего (`morning_prepare.php`) и дневного (`noon_prepare.php`) постов:
-ошибки `SPELL:` уходят модели в фикс-промпт, при успехе в отчёте
-`SPELL_CHECK=ok`; если после трёх попыток остались только `SPELL:`-замечания
-(спорные имена/неологизмы), выпуск не блокируется, а получает warning
-`SPELL_UNRESOLVED`. Для постов плана `post_cron.php` проверяет текст перед
-публикацией и пишет `WARN ... орфография` в лог, не блокируя уже утверждённый
-слот (редкие имена/породы дают ложные срабатывания). Игнор-слова
+`misspelling/grammar/punctuation`, стилевые замечания — warning, недоступность
+сервиса — warning). Вызывается в цикле валидации утреннего
+(`morning_prepare.php`) и дневного (`noon_prepare.php`) постов. Спорные
+`SPELL`-фрагменты LanguageTool отправляются одним батч-запросом сильному
+LLM-арбитру (`cloudflare_model` qwen3.8-27b → gpt-oss-120b → llama-3.3-70b,
+без 8b): `ok` — слово нормальное и автоматически попадает в
+`spell_ignore_auto.json`; `typo` — минимальная замена уходит в фикс-промпт
+(`SPELL:`); `unsure`/недоступность — warning `SPELL_UNVERIFIED` без блокировки.
+В отчёте — `SPELL_CHECK=` и `SPELL_ARBITER=`. Если после трёх попыток остались
+только `SPELL:`-замечания, выпуск не блокируется (`SPELL_UNRESOLVED`). Для
+постов плана `post_cron.php` проверяет текст перед публикацией и пишет
+`WARN ... орфография` в лог, не блокируя уже утверждённый слот. Игнор-слова
 берутся из `/0s3/blogger-data/spell_ignore.json` (собран из
-`roles/blogger/channels/*/spell-ignore.json`) плюс `spell_ignore` из front
-matter; фрагменты с латиницей (имена/бренды/термины) пропускаются.
+`roles/blogger/channels/*/spell-ignore.json`), `/0s3/blogger-data/spell_ignore_auto.json`
+(кэш арбитра) плюс `spell_ignore` из front matter; фрагменты с латиницей
+(имена/бренды/термины) пропускаются.
 
 Утренняя генерация: транзиентная ошибка модели (HTTP 408/5xx, таймаут, пустой
 ответ) не роняет выпуск. `mp_call_model` пробует резервный аккаунт,
