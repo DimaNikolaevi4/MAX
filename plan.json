@@ -11,56 +11,6 @@
       "source": "orchestrator"
     },
     {
-      "id": "max-2026-11-21-008-bogi-sredi-nas-p1",
-      "title": "[Коты, кошки и котята] Боги среди нас: абиссинская кошка",
-      "when": "2026-11-21",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/catden/posts/2026-11-21-008-bogi-sredi-nas-p1.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-21-chto-takoe-promt-6-shablonov",
-      "title": "[AI] Что такое промпт: 6 шаблонов на каждый день",
-      "when": "2026-11-21",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-11-21-chto-takoe-promt-6-shablonov.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-21-ot-10-minut-do-15-sekund",
-      "title": "[AI] От 10 минут до 15 секунд: как ускорить ИИ-агента",
-      "when": "2026-11-21",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-11-21-ot-10-minut-do-15-sekund.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-21-random-20758878292603",
-      "title": "[Забавное] Подпишись на канал Забавное — забавные ролики для хорошего настроения 🎬",
-      "when": "2026-11-21",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/zabava/posts/2026-11-21-random-20758878292603.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-21-tencent-workbuddy-tarify",
-      "title": "[AI] 🔥 Tencent WorkBuddy: рабочее место будущего и его цена",
-      "when": "2026-11-21",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-11-21-tencent-workbuddy-tarify.md",
-      "source": "auto"
-    },
-    {
       "id": "orch-admin-rename",
       "title": "Канал administrator: переименовать в «Каналы в MAX: рост и автопилот» и обновить описание",
       "when": "2026-11-21",
@@ -69,36 +19,6 @@
       "why": "перезапуск канала: тексты названия/описания готовы в docs/methodology/admin-channel-strategy.md; ник не меняем (в MAX не гарантирован)",
       "link": "docs/methodology/admin-channel-strategy.md",
       "source": "owner"
-    },
-    {
-      "id": "max-2026-11-22-novostnaya-za-nedelyu",
-      "title": "[AI] Новостная за неделю: Nvidia без Хуанга, чиповые гайки и подорожавшая память",
-      "when": "2026-11-22",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-11-22-novostnaya-za-nedelyu.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-22-random-19750541265660",
-      "title": "[Забавное] Подпишись на Забавное — если любите, когда смешно 🎬",
-      "when": "2026-11-22",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/zabava/posts/2026-11-22-random-19750541265660.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-22-random-seal-penguin",
-      "title": "[Забавное] Тюлень решил, что пингвинёнок — это его новый друг",
-      "when": "2026-11-22",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/zabava/posts/2026-11-22-random-seal-penguin.md",
-      "source": "auto"
     },
     {
       "id": "max-2026-11-23-003-6-unikalnyh-porod-koshek-img1",
@@ -1045,8 +965,8 @@
       "title": "[AI] Российские ИИ-агрегаторы: витрина в рублях 🏪",
       "when": "2026-12-17",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
+      "status": "done",
+      "why": "",
       "link": "roles/blogger/channels/ainow/posts/2026-12-17-rossiyskie-agregatory-vitrina-v-rublyah.md",
       "source": "auto"
     },
@@ -1085,8 +1005,8 @@
       "title": "[AI] Внутри Go: fast против стандартного - замер в бою ⚡",
       "when": "2026-12-19",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
+      "status": "done",
+      "why": "",
       "link": "roles/blogger/channels/ainow/posts/2026-12-19-vnutri-go-fast-protiv-standartnogo-zamer-v-boyu.md",
       "source": "auto"
     },
@@ -1095,8 +1015,8 @@
       "title": "[AI] Beget: я смотрел, как утекают деньги - и остановился 💸",
       "when": "2026-12-20",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
+      "status": "done",
+      "why": "",
       "link": "roles/blogger/channels/ainow/posts/2026-12-20-beget-kak-utekayut-dengi.md",
       "source": "auto"
     },
@@ -1135,8 +1055,8 @@
       "title": "[AI] Месяц на Go: вся экономика в одном посте 💰",
       "when": "2026-12-21",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
+      "status": "done",
+      "why": "",
       "link": "roles/blogger/channels/ainow/posts/2026-12-21-mesyac-na-go-vsya-ekonomika.md",
       "source": "auto"
     },
@@ -1165,8 +1085,8 @@
       "title": "[AI] Локальный ИИ: дорогое железо, слабые модели, приватность 🏠",
       "when": "2026-12-22",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
+      "status": "done",
+      "why": "",
       "link": "roles/blogger/channels/ainow/posts/2026-12-22-lokalnyy-ii-dorogoe-zhelezo.md",
       "source": "auto"
     },
@@ -1215,8 +1135,8 @@
       "title": "[AI] MCP: USB-C для агента 🔌",
       "when": "2026-12-23",
       "time": null,
-      "status": "scheduled",
-      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
+      "status": "done",
+      "why": "",
       "link": "roles/blogger/channels/ainow/posts/2026-12-23-mcp-usb-c-dlya-agenta.md",
       "source": "auto"
     },
@@ -1261,6 +1181,16 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-24-oboroty-schetov",
+      "title": "[Своё положено: льготы, выплаты и пособия] Единое пособие: с 1 апреля проверят счета",
+      "when": "2026-12-24",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Своё положено: льготы, выплаты и пособия»",
+      "link": "roles/blogger/channels/na100/posts/2026-12-24-oboroty-schetov.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-24-subsidiya-zhku",
       "title": "[Своё положено: льготы, выплаты и пособия] Субсидия на ЖКУ: начнут учитывать имущество",
       "when": "2026-12-24",
@@ -1291,6 +1221,26 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-25-selskaya-nadbavka",
+      "title": "[Своё положено: льготы, выплаты и пособия] Сельская надбавка к пенсии: +25% за 30 лет",
+      "when": "2026-12-25",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Своё положено: льготы, выплаты и пособия»",
+      "link": "roles/blogger/channels/na100/posts/2026-12-25-selskaya-nadbavka.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-25-sockontakt",
+      "title": "[Своё положено: льготы, выплаты и пособия] Соцконтракт 2027: кому направят федеральные деньги",
+      "when": "2026-12-25",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Своё положено: льготы, выплаты и пособия»",
+      "link": "roles/blogger/channels/na100/posts/2026-12-25-sockontakt.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-26-dipsik-ne-rabotaet-server-zanyat",
       "title": "[AI] Дипсик не работает: сервер занят и что делать 🔧",
       "when": "2026-12-26",
@@ -1298,6 +1248,26 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
       "link": "roles/blogger/channels/ainow/posts/2026-12-26-dipsik-ne-rabotaet-server-zanyat.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-26-matkapital-mln",
+      "title": "[Своё положено: льготы, выплаты и пособия] Маткапитал впервые превысит 1 млн рублей",
+      "when": "2026-12-26",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Своё положено: льготы, выплаты и пособия»",
+      "link": "roles/blogger/channels/na100/posts/2026-12-26-matkapital-mln.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-26-veteran-qr",
+      "title": "[Своё положено: льготы, выплаты и пособия] Ветераны труда подтвердят льготу QR-кодом",
+      "when": "2026-12-26",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Своё положено: льготы, выплаты и пособия»",
+      "link": "roles/blogger/channels/na100/posts/2026-12-26-veteran-qr.md",
       "source": "auto"
     },
     {
@@ -1321,6 +1291,26 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-27-semejnaya-vyplata",
+      "title": "[Своё положено: льготы, выплаты и пособия] Семейная налоговая выплата: как вернуть НДФЛ",
+      "when": "2026-12-27",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Своё положено: льготы, выплаты и пособия»",
+      "link": "roles/blogger/channels/na100/posts/2026-12-27-semejnaya-vyplata.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-27-vychet-detey",
+      "title": "[Своё положено: льготы, выплаты и пособия] Налоговый вычет на детей: сколько вернут",
+      "when": "2026-12-27",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Своё положено: льготы, выплаты и пособия»",
+      "link": "roles/blogger/channels/na100/posts/2026-12-27-vychet-detey.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-28-023-druzhba-sobak-i-koshek-p1",
       "title": "[Коты, кошки и котята] Дружба собак и кошек.",
       "when": "2026-12-28",
@@ -1328,6 +1318,16 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
       "link": "roles/blogger/channels/catden/posts/2026-12-28-023-druzhba-sobak-i-koshek-p1.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-28-pensia-80",
+      "title": "[Своё положено: льготы, выплаты и пособия] Пенсия после 80 лет: выплата удвоится сама",
+      "when": "2026-12-28",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Своё положено: льготы, выплаты и пособия»",
+      "link": "roles/blogger/channels/na100/posts/2026-12-28-pensia-80.md",
       "source": "auto"
     },
     {
@@ -1341,6 +1341,16 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-28-sankur-svo",
+      "title": "[Своё положено: льготы, выплаты и пособия] Ветераны СВО будут лечиться до 42 дней",
+      "when": "2026-12-28",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Своё положено: льготы, выплаты и пособия»",
+      "link": "roles/blogger/channels/na100/posts/2026-12-28-sankur-svo.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-29-022-drevnie-ritualy-s-koshkami-img1",
       "title": "[Коты, кошки и котята] Фото героев завтрашней статьи",
       "when": "2026-12-29",
@@ -1351,6 +1361,36 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-29-imuschestvennyy-vychet",
+      "title": "[Своё положено: льготы, выплаты и пособия] Имущественный вычет: верните 260 тысяч за жильё",
+      "when": "2026-12-29",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Своё положено: льготы, выплаты и пособия»",
+      "link": "roles/blogger/channels/na100/posts/2026-12-29-imuschestvennyy-vychet.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-29-socvychet-uchenie",
+      "title": "[Своё положено: льготы, выплаты и пособия] Социальный вычет: 110 тысяч за обучение ребёнка",
+      "when": "2026-12-29",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Своё положено: льготы, выплаты и пособия»",
+      "link": "roles/blogger/channels/na100/posts/2026-12-29-socvychet-uchenie.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-29-spet-svoyu-pesnyu-neyroseti-dlya-muzyki",
+      "title": "[AI] Спеть свою песню: нейросети для музыки 🎤",
+      "when": "2026-12-29",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-29-spet-svoyu-pesnyu-neyroseti-dlya-muzyki.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-30-022-drevnie-ritualy-s-koshkami-p1",
       "title": "[Коты, кошки и котята] Древние ритуалы с кошками",
       "when": "2026-12-30",
@@ -1358,6 +1398,16 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Коты, кошки и котята»",
       "link": "roles/blogger/channels/catden/posts/2026-12-30-022-drevnie-ritualy-s-koshkami-p1.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-30-dve-indeksacii",
+      "title": "[Своё положено: льготы, выплаты и пособия] Две индексации пенсий в 2027 году",
+      "when": "2026-12-30",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Своё положено: льготы, выплаты и пособия»",
+      "link": "roles/blogger/channels/na100/posts/2026-12-30-dve-indeksacii.md",
       "source": "auto"
     },
     {
