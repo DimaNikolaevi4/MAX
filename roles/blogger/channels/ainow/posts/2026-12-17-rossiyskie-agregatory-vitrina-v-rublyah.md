@@ -1,6 +1,6 @@
 ---
 channel: ainow
-status: approved
+status: published
 format: markdown
 notify: true
 format_core: 1
@@ -11,6 +11,9 @@ image_file: 2026-12-17-1930-cover.png
 media_note: "17.12.2026: изображение предоставлено владельцем (Загрузки Яндекс/1862d6514987942dd87bff122cec4232.png), уменьшено до 1980x949 (соотношение 2,086 ≥1,50), сохранено PNG; на хостинге covers/ainow/2026-12-17-1930-cover.png."
 cta_target: self
 spell_ignore: "ProxyAPI, Polza, Hubris, VseGPT, AITUNNEL, AI-Ping, OpenRouter, ЭДО, УПД, мета-агрегатор, автокэш, фичей, юрлица"
+published_at: 2026-12-17T19:30:03+03:00
+message_id: mid.ffffba0066fb9aa301a284d6dbd21f1f
+url: https://max.ru/channel_ainow/AaKE1tvSHx8
 ---
 
 **Российские ИИ-агрегаторы: витрина в рублях 🏪**

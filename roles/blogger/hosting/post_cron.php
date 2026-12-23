@@ -13,7 +13,8 @@
  *              (crontab: 09:00 вт — administrator; 12:00 — Format 1; 19:30 — zabava
  *               (пост плана, а если его нет — пул-автоповтор из state/zabava_pool.json:
  *               копия с CTA публикуется, исходник удаляется); 19:30 — посты
- *               плана ainow; 20:00 — catden; статистика — task stats_cron, 02:00);
+ *               плана ainow; 21:01 — серия ainow (publish_time: 21:00 в посте);
+ *               20:00 — catden; статистика — task stats_cron, 02:00);
  *              gate: gate_time (ранний слот) и publish_time поста/канала
  *   web (обёртка post_web.php, секрет):      ?s=<секрет>       — DRY: сводка без отправок
  *                                            ?s=<секрет>&go=1  — реальный запуск вне расписания

@@ -1,6 +1,6 @@
 ---
 channel: ainow
-status: approved
+status: published
 format: markdown
 notify: true
 format_core: 1
@@ -11,6 +11,9 @@ image_file: 2026-12-22-1930-cover.png
 media_note: "22.12.2026: изображение предоставлено владельцем (Загрузки Яндекс/15c7cfbe70c6e45bfe46ee4526af1e9d.png), уменьшено до 1980x1006 (соотношение 1,968 ≥1,50), сохранено PNG; на хостинге covers/ainow/2026-12-22-1930-cover.png."
 cta_target: self
 spell_ignore: "Ollama, LM Studio, GigaChat, Go, OpenCode, tool calling, passthrough, Локал, 8B-модель, fast"
+published_at: 2026-12-22T19:30:09+03:00
+message_id: mid.ffffba0066fb9aa301a29e96c2367e7b
+url: https://max.ru/channel_ainow/AaKelsI2fns
 ---
 
 **Локальный ИИ: дорогое железо, слабые модели, приватность 🏠**

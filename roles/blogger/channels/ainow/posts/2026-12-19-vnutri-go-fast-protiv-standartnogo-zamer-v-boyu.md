@@ -1,6 +1,6 @@
 ---
 channel: ainow
-status: approved
+status: published
 format: markdown
 notify: true
 format_core: 1
@@ -10,6 +10,9 @@ topic: Внутри Go: fast против стандартного - замер 
 image_file: 2026-12-19-1900-cover.png
 media_note: "19.12.2026: изображение предоставлено владельцем (Загрузки Яндекс/033783db87382fdd486594a87bc318a5.png), уменьшено до 1980x1010 (соотношение 1,960 ≥1,50), сохранено PNG; на хостинге covers/ainow/2026-12-19-1900-cover.png."
 cta_target: self
+published_at: 2026-12-19T19:30:05+03:00
+message_id: mid.ffffba0066fb9aa301a28f239b53192a
+url: https://max.ru/channel_ainow/AaKPI5tTGSo
 ---
 
 **Внутри Go: fast против стандартного - замер в бою ⚡**

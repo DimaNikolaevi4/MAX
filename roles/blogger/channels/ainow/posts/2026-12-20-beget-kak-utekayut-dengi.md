@@ -1,6 +1,6 @@
 ---
 channel: ainow
-status: approved
+status: published
 format: markdown
 notify: true
 format_core: 1
@@ -11,6 +11,9 @@ image_file: 2026-12-20-1930-cover.png
 media_note: "20.12.2026: изображение предоставлено владельцем (Загрузки Яндекс/4c0f5bb8619e83b2f698b7bb04047647.png), уменьшено до 1980x1016 (соотношение 1,949 ≥1,50), сохранено PNG; на хостинге covers/ainow/2026-12-20-1930-cover.png."
 cta_target: self
 spell_ignore: "Beget, OpenCode, base_url, OpenAI, OpenRouter, DeepSeek, Go, хостера, кэш-чтение, кэш-доля, кэш-долей, кэш-долю, дозагрузку, сверхлимит"
+published_at: 2026-12-20T19:30:05+03:00
+message_id: mid.ffffba0066fb9aa301a29449fa874c3c
+url: https://max.ru/channel_ainow/AaKUSfqHTDw
 ---
 
 **Beget: я смотрел, как утекают деньги - и остановился 💸**

@@ -1,6 +1,6 @@
 ---
 channel: ainow
-status: approved
+status: published
 format: markdown
 notify: true
 format_core: 1
@@ -11,6 +11,9 @@ image_file: 2026-12-21-1930-cover.png
 media_note: "21.12.2026: изображение предоставлено владельцем (Загрузки Яндекс/8bee018ca3cb01058eb8211a9331a035.png), уменьшено до 1980x1012 (соотношение 1,957 ≥1,50), сохранено PNG; на хостинге covers/ainow/2026-12-21-1930-cover.png."
 cta_target: self
 spell_ignore: "OpenCode, Beget, DeepSeek, API, Go, Extra Usage, hy4-flash, fast-модель, free-модели, дозагрузку"
+published_at: 2026-12-21T19:30:11+03:00
+message_id: mid.ffffba0066fb9aa301a299706a8a2f1c
+url: https://max.ru/channel_ainow/AaKZcGqKLxw
 ---
 
 **Месяц на Go: вся экономика в одном посте 💰**

@@ -1,6 +1,6 @@
 ---
 channel: ainow
-status: approved
+status: published
 format: markdown
 notify: true
 format_core: 1
@@ -11,6 +11,9 @@ image_file: 2026-12-23-1930-cover.png
 media_note: "23.12.2026: изображение предоставлено владельцем (Загрузки Яндекс/ceea5d593912161909d81786e2f0c2bc.png), уменьшено до 1980x1012 (соотношение 1,957 ≥1,50), сохранено PNG; на хостинге covers/ainow/2026-12-23-1930-cover.png."
 cta_target: self
 spell_ignore: "MCP, USB-C, AI-клиент, Model Context Protocol, Anthropic, Linux Foundation, API, OpenCode, OAuth, git, контринтуитивно"
+published_at: 2026-12-23T19:30:09+03:00
+message_id: mid.ffffba0066fb9aa301a2a3bd1b1906a0
+url: https://max.ru/channel_ainow/AaKjvRsZBqA
 ---
 
 **MCP: USB-C для агента 🔌**
