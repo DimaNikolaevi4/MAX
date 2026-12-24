@@ -333,6 +333,8 @@ $minLen = 2500;
 $spellIgnore = tc_load_ignore_words((string) $cfg['data_dir']);
 $spellStatus = 'skipped';
 $spellArbiter = '';
+$spellAutofixTried = false;
+$spellFixes = [];
 
 while ($text !== '') {
     $text = np_normalize_cta($text, $cfg);
@@ -342,9 +344,11 @@ while ($text !== '') {
         'free_tail' => true, 'channel' => 'ainow', 'min_len' => $minLen,
         'max_len' => 3900, 'title' => $title,
     ]);
+    $spellFixes = [];
     if (function_exists('tc_review_text')) {
         $spell = tc_review_text($text, $cfg, $spellIgnore);
         $spellStatus = (string) $spell['status'];
+        $spellFixes = (array) ($spell['fixes'] ?? []);
         if (!empty($spell['arbiter'])) {
             $spellArbiter = (string) $spell['arbiter'];
         }
@@ -363,6 +367,20 @@ while ($text !== '') {
         break;
     }
     $validationErrors = $errors;
+    // Подтверждённую арбитром опечатку правим точечно в готовом тексте,
+    // не перегенерируя весь пост.
+    if (function_exists('tc_apply_spell_fixes') && function_exists('tc_only_spell_errors')
+        && !$spellAutofixTried && $spellFixes && tc_only_spell_errors($errors)) {
+        [$fixedText, $applied] = tc_apply_spell_fixes($text, $spellFixes);
+        if ($applied && $fixedText !== $text) {
+            $text = $fixedText;
+            $spellAutofixTried = true;
+            $spellFixes = [];
+            $validationErrors = [];
+            np_log('SPELL_AUTOFIX: ' . implode('; ', $applied));
+            continue;
+        }
+    }
     $lastOutput = $text;
     if ($attempts >= 3 && function_exists('tc_only_spell_errors')
         && tc_only_spell_errors($errors)) {
@@ -378,8 +396,11 @@ while ($text !== '') {
     }
     $attempts++;
     $fix = "\nПРЕДЫДУЩИЙ ВЫВОД НЕ ПРОШЕЛ ПРОВЕРКУ: " . implode('; ', $errors)
-         . "\nМинимум 2500 знаков, максимум 3900. Если длиннее 3900 — сократи. Первая строка — **Заголовок** до 60 знаков без точки, после неё пустая строка. Исправь и верни готовый текст.\n";
+         . "\nМинимум 2500 знаков, максимум 3900. Если длиннее 3900 — сократи. Первая строка — **Заголовок** до 60 знаков без точки, после неё пустая строка. "
+         . "Вноси только минимальные правки для устранения перечисленных ошибок: не переписывай текст заново, сохрани формулировки, порядок и содержание остальных частей."
+         . "\nВот предыдущий текст:\n" . $text . "\nИсправь и верни готовый текст.\n";
     [$text, $modelError] = np_call_model_retry($prompt . $fix, $cfg);
+    $spellAutofixTried = false;
 }
 
 if ($text === '') {

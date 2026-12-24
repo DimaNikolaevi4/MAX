@@ -568,6 +568,7 @@ function tc_arbitrate_issues(array $issues, string $text, array $cfg): array
                                     array_unshift($reps, $corr);
                                 }
                                 $issue['replacements'] = array_slice($reps, 0, 5);
+                                $issue['arbiter_correction'] = $corr;
                             }
                             $errs[] = $issue;
                             continue;
@@ -611,11 +612,11 @@ function tc_review_text(string $markdownText, array $cfg, array $ignoreWords): a
     if ($lt['status'] === 'unavailable') {
         $outWarn[] = 'SPELL_UNAVAILABLE: ' . $lt['message'];
         return ['status' => 'unavailable', 'errors' => [], 'warnings' => $outWarn,
-                'arbiter' => '', 'message' => $lt['message']];
+                'fixes' => [], 'arbiter' => '', 'message' => $lt['message']];
     }
     if ($lt['status'] !== 'errors' || !$lt['errors']) {
         return ['status' => 'ok', 'errors' => [], 'warnings' => $outWarn,
-                'arbiter' => '', 'message' => $lt['message']];
+                'fixes' => [], 'arbiter' => '', 'message' => $lt['message']];
     }
     $arb = tc_arbitrate_issues((array) $lt['errors'], $plain, $cfg);
     if ($arb['status'] === 'unavailable') {
@@ -623,15 +624,45 @@ function tc_review_text(string $markdownText, array $cfg, array $ignoreWords): a
             $outWarn[] = 'SPELL_UNVERIFIED: ' . tc_format_issue($issue);
         }
         return ['status' => 'unverified', 'errors' => [], 'warnings' => $outWarn,
-                'arbiter' => 'unavailable', 'message' => $arb['message']];
+                'fixes' => [], 'arbiter' => 'unavailable', 'message' => $arb['message']];
     }
     $errs = [];
+    $fixes = [];
     foreach ((array) $arb['errors'] as $issue) {
         $errs[] = 'SPELL: ' . tc_format_issue($issue);
+        $frag = trim((string) ($issue['fragment'] ?? ''));
+        $corr = trim((string) ($issue['arbiter_correction'] ?? ''));
+        if ($frag !== '' && $corr !== '' && $frag !== $corr) {
+            $fixes[] = ['fragment' => $frag, 'replacement' => $corr];
+        }
     }
     foreach ((array) $arb['warnings'] as $issue) {
         $outWarn[] = 'SPELL_UNVERIFIED: ' . tc_format_issue($issue);
     }
     return ['status' => $errs ? 'errors' : 'ok', 'errors' => $errs, 'warnings' => $outWarn,
-            'arbiter' => (string) $arb['model'], 'message' => $arb['message']];
+            'fixes' => $fixes, 'arbiter' => (string) $arb['model'], 'message' => $arb['message']];
+}
+
+/**
+ * Точечно применить подтверждённые арбитром замены к готовому markdown-тексту,
+ * не перегенерируя весь пост (сохраняет авторский стиль и формулировки).
+ * Возвращает [новый текст, список применённых замен].
+ */
+function tc_apply_spell_fixes(string $markdownText, array $fixes): array
+{
+    $applied = [];
+    foreach ($fixes as $fix) {
+        $frag = (string) ($fix['fragment'] ?? '');
+        $repl = (string) ($fix['replacement'] ?? '');
+        if ($frag === '' || $repl === '' || $frag === $repl) {
+            continue;
+        }
+        $count = 0;
+        $next = str_replace($frag, $repl, $markdownText, $count);
+        if ($count > 0) {
+            $markdownText = $next;
+            $applied[] = $frag . ' -> ' . $repl . ($count > 1 ? ' (x' . $count . ')' : '');
+        }
+    }
+    return [$markdownText, $applied];
 }

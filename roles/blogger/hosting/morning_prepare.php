@@ -454,6 +454,12 @@ function mp_roundup_reason(array $it): string
         'что пропустили' => '/что\s+(?:вы\s+)?пропустили/u',
         'главное за период' => '/главное\s+за\s+(?:неделю|день|сутки|выходные)/u',
         'итоги периода' => '/итоги\s+(?:недели|дня|суток|месяца)/u',
+        'китайский 8点1氪' => '/8\s*点\s*1\s*氪/u',
+        'китайские 36氪早报/晚报' => '/36\s*氪\s*(?:早报|晚报|午报|晨报|夜报|日报|周报)/u',
+        'китайские 早报/晚报' => '/(?:早报|晚报|午报|晨报|夜报|日报|周报)\s*[丨|｜:：]/u',
+        'китайские 早报/晚报 (заголовок)' => '/^(?:(?:IT|AI|科技|数码|互联网|财经|汽车|游戏|手机)\s*)?(?:早报|晚报|午报|晨报|夜报|日报|周报)$/u',
+        'китайская подборка' => '/(?:盘点|汇总|速览|一览|简报|要闻回顾|热点回顾|一周回顾|本周回顾|周末精选|每日精选)/u',
+        'китайская неделя' => '/(?:一周|本周|每周|周末)(?:要闻|热点|新闻|科技|AI|回顾|盘点|速递|精选|大事|观察)/u',
     ];
     foreach ($patterns as $label => $rx) {
         if (preg_match($rx, $title)) {
@@ -1836,16 +1842,34 @@ if ($N < 1) {
 }
 $minLen = 2000;
 
-$buildSources = static function (array $items, bool $includeFullText): string {
+$truncateForPrompt = static function (string $s, int $max): string {
+    if (mb_strlen($s, 'UTF-8') <= $max) {
+        return $s;
+    }
+    $cut = mb_substr($s, 0, $max, 'UTF-8');
+    $pos = 0;
+    foreach (['. ', ".\n", '。', '! ', '? '] as $sep) {
+        $p = mb_strrpos($cut, $sep, 0, 'UTF-8');
+        if ($p !== false) {
+            $pos = max($pos, (int) $p + 1);
+        }
+    }
+    if ($pos > (int) ($max * 0.6)) {
+        $cut = mb_substr($cut, 0, $pos, 'UTF-8');
+    }
+    return rtrim($cut) . '…';
+};
+$buildSources = static function (array $items, bool $includeFullText) use ($truncateForPrompt): string {
     $out = '';
     foreach ($items as $i => $it) {
         $out .= "=== ИСТОЧНИК " . ($i + 1) . " ===\n";
         $out .= 'подзаголовок: ' . $it['title'] . "\n";
         $out .= 'источник: ' . $it['source'] . "\n";
-        $out .= 'факты: ' . $it['facts'] . "\n";
+        $facts = $truncateForPrompt((string) $it['facts'], 6000);
+        $out .= 'факты: ' . $facts . "\n";
         $full = trim((string) ($it['full_text'] ?? ''));
         if ($includeFullText && $full !== '' && $full !== (string) $it['facts']) {
-            $out .= "текст статьи (оригинал):\n" . $full . "\n";
+            $out .= "текст статьи (оригинал):\n" . $truncateForPrompt($full, 8000) . "\n";
         }
         $out .= "=== КОНЕЦ ИСТОЧНИКА " . ($i + 1) . " ===\n";
     }
@@ -1925,6 +1949,8 @@ while (true) {
     $needTranslationFallback = false;
     $validationErrors = [];
     $validationWarnings = [];
+    $spellAutofixTried = false;
+    $spellFixes = [];
     while ($text !== '') {
         $text = mp_normalize_cta($text, $cfg);
         $text = mp_fix_headline($text);
@@ -1933,11 +1959,13 @@ while (true) {
         $textIsRussian = mt_is_russian($text);
         [$errors, $warnings] = na100_validate($text, $cfg, ['free_tail' => true, 'digest' => true, 'channel' => 'ainow',
             'min_len' => $minLen, 'max_len' => 4000, 'story_count' => $N]);
+        $spellFixes = [];
         if (!$textIsRussian) {
             $errors[] = 'LANGUAGE_NOT_RUSSIAN: весь текст поста должен быть на русском';
         } elseif (function_exists('tc_review_text')) {
             $spell = tc_review_text($text, $cfg, $spellIgnore);
             $spellStatus = (string) $spell['status'];
+            $spellFixes = (array) ($spell['fixes'] ?? []);
             if (!empty($spell['arbiter'])) {
                 $spellArbiter = (string) $spell['arbiter'];
             }
@@ -1957,6 +1985,21 @@ while (true) {
             break;
         }
         $validationErrors = $errors;
+        // Подтверждённую арбитром опечатку правим точечно в готовом тексте,
+        // не перегенерируя весь пост (иначе модель переписывает стиль и детали).
+        if (function_exists('tc_apply_spell_fixes') && function_exists('tc_only_spell_errors')
+            && !$spellAutofixTried && $spellFixes && tc_only_spell_errors($errors)) {
+            [$fixedText, $applied] = tc_apply_spell_fixes($text, $spellFixes);
+            if ($applied && $fixedText !== $text) {
+                $text = $fixedText;
+                $spellAutofixTried = true;
+                $spellFixes = [];
+                $validationErrors = [];
+                $validationWarnings[] = 'SPELL_AUTOFIX: ' . implode('; ', $applied);
+                $report[] = 'SPELL_AUTOFIX ' . implode('; ', $applied);
+                continue;
+            }
+        }
         if (!$textIsRussian && !$languageFallbackTried) {
             $needTranslationFallback = true;
             break;
@@ -1981,8 +2024,11 @@ while (true) {
              . "и объяснения на основе тех же фактов, без новых сведений. "
              . "Если длина больше 4000 — сократи текст, сохранив все блоки; цель 2000–3500. "
              . "Между блоками — пустая строка. Весь пост — только на русском языке. "
+             . "Вноси только минимальные правки для устранения перечисленных ошибок: "
+             . "не переписывай текст заново, сохрани формулировки, порядок и содержание остальных частей. "
              . "\nВот предыдущий текст:\n" . $text . "\nИсправь и верни готовый текст.\n";
         [$text, $modelError] = mp_call_model_retry($prompt . $fix, $cfg);
+        $spellAutofixTried = false;
     }
     if ($needTranslationFallback) {
         $languageFallbackTried = true;
