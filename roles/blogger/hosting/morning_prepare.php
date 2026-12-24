@@ -1865,11 +1865,13 @@ $buildSources = static function (array $items, bool $includeFullText) use ($trun
         $out .= "=== ИСТОЧНИК " . ($i + 1) . " ===\n";
         $out .= 'подзаголовок: ' . $it['title'] . "\n";
         $out .= 'источник: ' . $it['source'] . "\n";
-        $facts = $truncateForPrompt((string) $it['facts'], 6000);
-        $out .= 'факты: ' . $facts . "\n";
         $full = trim((string) ($it['full_text'] ?? ''));
-        if ($includeFullText && $full !== '' && $full !== (string) $it['facts']) {
+        if ($includeFullText && $full !== '') {
+            // Главный сюжет: в промпт идёт только полный текст статьи,
+            // без дублирования теми же фактами.
             $out .= "текст статьи (оригинал):\n" . $truncateForPrompt($full, 8000) . "\n";
+        } else {
+            $out .= 'факты: ' . $truncateForPrompt((string) $it['facts'], 6000) . "\n";
         }
         $out .= "=== КОНЕЦ ИСТОЧНИКА " . ($i + 1) . " ===\n";
     }
