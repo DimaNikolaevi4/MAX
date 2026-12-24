@@ -21,46 +21,6 @@
       "source": "owner"
     },
     {
-      "id": "max-2026-11-23-003-6-unikalnyh-porod-koshek-img1",
-      "title": "[Коты, кошки и котята] На фото — герои завтрашнего выпуска",
-      "when": "2026-11-23",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/catden/posts/2026-11-23-003-6-unikalnyh-porod-koshek-img1.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-23-ii-instrumenty-dlya-programmirovaniya",
-      "title": "[AI] ИИ-инструменты для программирования: что попробовать бесплатно",
-      "when": "2026-11-23",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/ainow/posts/2026-11-23-ii-instrumenty-dlya-programmirovaniya.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-23-random-19265728809544",
-      "title": "[Забавное] Подпишись на Забавное, чтобы не пропустить свежие ролики 🎬",
-      "when": "2026-11-23",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/zabava/posts/2026-11-23-random-19265728809544.md",
-      "source": "auto"
-    },
-    {
-      "id": "max-2026-11-24-iz-telegram-v-max",
-      "title": "[Избранное | AI Практик] 🎬 Почему я переношу мультстудию в MAX",
-      "when": "2026-11-23",
-      "time": null,
-      "status": "done",
-      "why": "",
-      "link": "roles/blogger/channels/tg_neuro/posts/2026-11-24-iz-telegram-v-max.md",
-      "source": "auto"
-    },
-    {
       "id": "max-2026-11-24-003-6-unikalnyh-porod-koshek-p1",
       "title": "[Коты, кошки и котята] 6 уникальных пород кошек",
       "when": "2026-11-24",
@@ -1201,6 +1161,16 @@
       "source": "auto"
     },
     {
+      "id": "orch-vk-mirror-hosting",
+      "title": "Перенести VK-зеркало ainow на хостинг (текст: свежие + старые 1/день, существующие окна крона)",
+      "when": "2026-12-24",
+      "time": null,
+      "status": "done",
+      "why": "Полный протокол: E:\\github\\kalendar\\docs\\ai-orchestration\\prompts\\06-vk-mirror-hosting.md. Цель: текстовое зеркало ainow -> VK (group_id 244506301) на хостинге Beget по образцу tg_mirror; свежие — через существующие хуки post_cron.php/morning_publish.php, старые 1/день — через существующее окно 16:00 (tg_mirror_backfill.php), новых cron не добавлять. Токен VK — /0s3/blogger-data/vk_ainow_token.txt; состояние — /0s3/blogger-data/vk-mirror-state.json с засиженными mid постов /wall-244506301_2 и /wall-244506301_3. Референс: roles/blogger/tools/vk_mirror_sync.py, docs/methodology/vk-mirror.md. Локальные автоматизации OpenCode удалены.",
+      "link": "docs/methodology/vk-mirror.md",
+      "source": "owner"
+    },
+    {
       "id": "max-2026-12-25-019-statya-solopov-p1",
       "title": "[Коты, кошки и котята] Статья солопов",
       "when": "2026-12-25",
@@ -1418,6 +1388,16 @@
       "status": "scheduled",
       "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «Своё положено: льготы, выплаты и пособия»",
       "link": "roles/blogger/channels/na100/posts/2026-12-30-dve-indeksacii.md",
+      "source": "auto"
+    },
+    {
+      "id": "max-2026-12-31-itogi-goda-chto-postroil-i-chto-uznal",
+      "title": "[AI] Итоги года: что построил и что узнал 🎄",
+      "when": "2026-12-31",
+      "time": null,
+      "status": "scheduled",
+      "why": "публикация только через хостинг-крон; локальные задачи Windows не используются, канал «AI»",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-31-itogi-goda-chto-postroil-i-chto-uznal.md",
       "source": "auto"
     },
     {
@@ -2401,6 +2381,16 @@
       "source": "auto"
     },
     {
+      "id": "max-2026-12-30-karta-kak-ustroena-seriey",
+      "title": "[AI] Карта локального ИИ: не замена облаку, а свой контур",
+      "when": null,
+      "time": null,
+      "status": "backlog",
+      "why": "черновик, ждёт «ок» владельца",
+      "link": "roles/blogger/channels/ainow/posts/2026-12-30-karta-kak-ustroena-seriey.md",
+      "source": "auto"
+    },
+    {
       "id": "max-2026-12-31-holiday-ny-eve-p1",
       "title": "[Коты, кошки и котята] Кот, ёлка и последняя ночь года",
       "when": null,
@@ -2459,16 +2449,6 @@
       "why": "оформили ТЗ коллеги (20.11): na100→ainow (форматы 1-2, формат 3 отвергнут), administrator→B2B, tg_neuro→миграция; +4h через cron; перенос ainow на лучшее вечернее время. Чек-лист: 1) оформить задачу; 2) коммит plan.json + push; 3) kalendar drop/sync; 4) реализация кросс-постинга (Format 1 — тест на na100 20.11). Дополнения от пользователя: Format 2 рабочий, но другая философия (сухая выжимка в ainow, глубина в na100; конфликт со служебным статусом na100 — как воронка норм); administrator: добавить в «Цифру недели» блок B2B-продажи «Как заказать такое же решение для вас»; перенос основного канала на более комфортный слот — не увидел результата. 20.11: Format 1 остаётся (crosspost + авт. адаптация ИИ-агентом); LLM-адаптация Qwen/Alice убрана; draft crosspost восстановлен; медиа пилота для republish — в работе. 20.11: задачи серии завершены — Format 1 остаётся, LLM-адаптация убрана, draft восстановлен, B2B republish пилота OK, слот ainow 21:30.",
       "link": "docs/methodology/channels-classification.md",
       "source": "orchestrator"
-    },
-    {
-      "id": "orch-vk-mirror-hosting",
-      "title": "Перенести VK-зеркало ainow на хостинг (текст: свежие + старые 1/день, существующие окна крона)",
-      "when": "2026-12-24",
-      "time": null,
-      "status": "done",
-      "why": "Полный протокол: E:\\github\\kalendar\\docs\\ai-orchestration\\prompts\\06-vk-mirror-hosting.md. Цель: текстовое зеркало ainow -> VK (group_id 244506301) на хостинге Beget по образцу tg_mirror; свежие — через существующие хуки post_cron.php/morning_publish.php, старые 1/день — через существующее окно 16:00 (tg_mirror_backfill.php), новых cron не добавлять. Токен VK — /0s3/blogger-data/vk_ainow_token.txt; состояние — /0s3/blogger-data/vk-mirror-state.json с засиженными mid постов /wall-244506301_2 и /wall-244506301_3. Референс: roles/blogger/tools/vk_mirror_sync.py, docs/methodology/vk-mirror.md. Локальные автоматизации OpenCode удалены.",
-      "link": "docs/methodology/vk-mirror.md",
-      "source": "owner"
     }
   ]
 }
