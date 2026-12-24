@@ -1868,10 +1868,10 @@ $buildSources = static function (array $items, bool $includeFullText) use ($trun
         $full = trim((string) ($it['full_text'] ?? ''));
         if ($includeFullText && $full !== '') {
             // Главный сюжет: в промпт идёт только полный текст статьи,
-            // без дублирования теми же фактами.
-            $out .= "текст статьи (оригинал):\n" . $truncateForPrompt($full, 8000) . "\n";
+            // без дублирования теми же фактами и без обрезки по 8000.
+            $out .= "текст статьи (оригинал):\n" . $truncateForPrompt($full, 20000) . "\n";
         } else {
-            $out .= 'факты: ' . $truncateForPrompt((string) $it['facts'], 6000) . "\n";
+            $out .= 'факты: ' . $truncateForPrompt((string) $it['facts'], 20000) . "\n";
         }
         $out .= "=== КОНЕЦ ИСТОЧНИКА " . ($i + 1) . " ===\n";
     }
