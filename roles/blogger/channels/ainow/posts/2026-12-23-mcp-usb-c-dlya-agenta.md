@@ -14,6 +14,9 @@ spell_ignore: "MCP, USB-C, AI-клиент, Model Context Protocol, Anthropic, L
 published_at: 2026-12-23T19:30:09+03:00
 message_id: mid.ffffba0066fb9aa301a2a3bd1b1906a0
 url: https://max.ru/channel_ainow/AaKjvRsZBqA
+vk_post_id: 2
+vk_url: https://vk.ru/wall-244506301_2
+vk_note: первый пост опубликован вручную 24.12.2026; id из ссылки /wall-244506301_2
 ---
 
 **MCP: USB-C для агента 🔌**

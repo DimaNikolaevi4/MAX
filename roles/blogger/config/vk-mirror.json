@@ -1,0 +1,64 @@
+{
+  "_": "VK-зеркало каналов MAX (docs/methodology/vk-mirror.md). Секретов здесь нет: токены — в local/vk.json (gitignored), ключ — slug канала. Проверено 24.12.2026: ключ сообщества публикует ТЕКСТ через wall.post (owner_id=-group_id, from_group=1), но photos.getWallUploadServer/saveWallPhoto для него недоступны (27, group auth); обходной upload через getMessagesUploadServer/saveMessagesPhoto работает, однако VK может молча выбросить фото из записи — проверять пост. Пользовательский токен с wall/photos нужен только для штатной загрузки обложек. enabled=true только у пилота ainow; остальные каналы включаются после отработки пилота. since — с какой даты published_at разрешён автопостинг свежих постов (старые — только вручную с --allow-old).",
+  "version": 1,
+  "api_version": "5.199",
+  "state_file": "local/vk-mirror-state.json",
+  "secrets_file": "local/vk.json",
+  "channels": {
+    "ainow": {
+      "enabled": true,
+      "group_id": 244506301,
+      "community_url": "https://vk.ru/club244506301",
+      "max_url": "https://max.ru/channel_ainow",
+      "cta_label_vk": "AI во ВКонтакте",
+      "cta_label_max": "AI в MAX",
+      "cta_style": "dual",
+      "mode": "manual",
+      "since": "2026-12-24T00:00:00+03:00"
+    },
+    "na100": {
+      "enabled": false,
+      "group_id": 0,
+      "community_url": "",
+      "max_url": "https://max.ru/channel_na100",
+      "cta_label_vk": "Своё положено во ВКонтакте",
+      "cta_label_max": "Своё положено в MAX",
+      "cta_style": "dual",
+      "mode": "manual",
+      "since": null
+    },
+    "catden": {
+      "enabled": false,
+      "group_id": 0,
+      "community_url": "",
+      "max_url": "https://max.ru/channel_catden",
+      "cta_label_vk": "Коты, кошки и котята во ВКонтакте",
+      "cta_label_max": "Коты, кошки и котята в MAX",
+      "cta_style": "dual",
+      "mode": "manual",
+      "since": null
+    },
+    "zabava": {
+      "enabled": false,
+      "group_id": 0,
+      "community_url": "",
+      "max_url": "https://max.ru/channel_zabava",
+      "cta_label_vk": "Забавное во ВКонтакте",
+      "cta_label_max": "Забавное в MAX",
+      "cta_style": "dual",
+      "mode": "manual",
+      "since": null
+    },
+    "administrator": {
+      "enabled": false,
+      "group_id": 0,
+      "community_url": "",
+      "max_url": "https://max.ru/channel_administrator",
+      "cta_label_vk": "Кабинет преподавателя во ВКонтакте",
+      "cta_label_max": "Кабинет преподавателя в MAX",
+      "cta_style": "dual",
+      "mode": "manual",
+      "since": null
+    }
+  }
+}
