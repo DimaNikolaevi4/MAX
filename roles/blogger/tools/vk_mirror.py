@@ -11,7 +11,9 @@
     в `roles/blogger/config/vk-mirror.json` и токеном сообщества в `local/vk.json`;
   * секреты не выводятся в консоль и не попадают в отчёт;
   * в текущем пилоте только одиночное изображение (`image_file`); альбомы и видео —
-    после отработки пилота (понятная ошибка, без тихой обрезки);
+    после отработки пилота (понятная ошибка, без тихой обрезки). Проверено
+    24.12.2026: обложка, загруженная ключом сообщества через messages-upload,
+    в wall.post не сохраняется — для публикации используйте --no-image;
   * CTA MAX заменяется на строку с двумя ссылками: VK-сообщество и MAX-канал.
 
 Выход: превью `local/vk-preview-<slug>-<post>.{txt,html}` (dry-run) или отчёт
@@ -426,8 +428,9 @@ def upload_photo(token: str, group_id: int, api_version: str, filename: str, dat
     1) Пользовательский токен: photos.getWallUploadServer -> saveWallPhoto.
     2) Ключ сообщества: getWallUploadServer недоступен (27, group auth), поэтому
        fallback на photos.getMessagesUploadServer -> photos.saveMessagesPhoto.
-       ВНИМАНИЕ: по живым замерам VK может принять такое вложение в wall.post и
-       молча выбросить его из записи — после публикации проверять пост глазами.
+       ПРОВЕРЕНО 24.12.2026: VK принимает такое вложение в wall.post и молча
+       выбрасывает его из записи (в событии wall_post_new attachments пуст) —
+       обложки через этот fallback не публикуются; для поста используйте --no-image.
     """
     try:
         srv = vk_api("photos.getWallUploadServer", token, {"group_id": group_id}, api_version)
@@ -439,8 +442,8 @@ def upload_photo(token: str, group_id: int, api_version: str, filename: str, dat
         if warnings is not None:
             warnings.append(
                 "photos.getWallUploadServer недоступен ключу сообщества — обложка загружена "
-                "через photos.getMessagesUploadServer/saveMessagesPhoto; VK может молча "
-                "выбросить её из wall.post — проверьте пост после публикации"
+                "через photos.getMessagesUploadServer/saveMessagesPhoto, но VK не сохраняет "
+                "её в wall.post (проверено 24.12.2026) — публикуйте с --no-image"
             )
     srv = vk_api("photos.getMessagesUploadServer", token, {"group_id": group_id}, api_version)
     return _save_uploaded_photo(srv, "photos.saveMessagesPhoto", token, group_id,
@@ -825,8 +828,9 @@ def main(argv: list[str] | None = None) -> int:
                 "VK не разрешает этот метод ключу сообщества (method is unavailable with group auth). "
                 "Для wall.post проверьте owner_id=-group_id и from_group=1 (текст с ключом сообщества "
                 "публикуется); photos.getWallUploadServer/saveWallPhoto ключу сообщества недоступны — "
-                "нужен пользовательский токен с photos либо fallback через getMessagesUploadServer "
-                "(VK может выбросить фото из записи). Исходная ошибка: " + msg
+                "нужен пользовательский токен с photos либо публикация без обложки (--no-image): "
+                "fallback через getMessagesUploadServer загружает фото, но wall.post его не сохраняет "
+                "(проверено 24.12.2026). Исходная ошибка: " + msg
             )
         print(f"ERROR: {msg}", file=sys.stderr)
         return 1
