@@ -2465,7 +2465,7 @@
       "title": "Перенести VK-зеркало ainow на хостинг (текст: свежие + старые 1/день, существующие окна крона)",
       "when": "2026-12-24",
       "time": null,
-      "status": "todo",
+      "status": "done",
       "why": "Полный протокол: E:\\github\\kalendar\\docs\\ai-orchestration\\prompts\\06-vk-mirror-hosting.md. Цель: текстовое зеркало ainow -> VK (group_id 244506301) на хостинге Beget по образцу tg_mirror; свежие — через существующие хуки post_cron.php/morning_publish.php, старые 1/день — через существующее окно 16:00 (tg_mirror_backfill.php), новых cron не добавлять. Токен VK — /0s3/blogger-data/vk_ainow_token.txt; состояние — /0s3/blogger-data/vk-mirror-state.json с засиженными mid постов /wall-244506301_2 и /wall-244506301_3. Референс: roles/blogger/tools/vk_mirror_sync.py, docs/methodology/vk-mirror.md. Локальные автоматизации OpenCode удалены.",
       "link": "docs/methodology/vk-mirror.md",
       "source": "owner"
