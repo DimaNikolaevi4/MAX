@@ -256,6 +256,14 @@ try {
             } catch (Throwable $e) {
                 mp_publish_log('WARN tg-mirror: ' . $e->getMessage());
             }
+            // Зеркало в VK (текст, fresh): 07:00 утренний и 12:00 дневной (--label noon).
+            try {
+                require_once __DIR__ . '/vk_mirror_lib.php';
+                $vkReport = vkmPublish($mid, $cfg['data_dir'], 'fresh');
+                mp_publish_log('VK_MIRROR: ' . implode(' | ', $vkReport));
+            } catch (Throwable $e) {
+                mp_publish_log('WARN vk-mirror: ' . $e->getMessage());
+            }
         }
     }
     mp_atomic($cfg['queue_dir'] . '/publish-report-' . $today . $suffix . '.txt',

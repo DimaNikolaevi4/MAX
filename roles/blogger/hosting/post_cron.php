@@ -370,6 +370,14 @@ function runChannel(string $slug, array $conf, bool $isDry, string $dataDir): vo
                     } catch (Throwable $e) {
                         logLine("$tag WARN tg-mirror: " . $e->getMessage());
                     }
+                    // Зеркало в VK (текст, fresh): 12:00 / 19:30 / 21:01 — сразу после MAX.
+                    try {
+                        require_once __DIR__ . '/vk_mirror_lib.php';
+                        $vkReport = vkmPublish((string) $result['mid'], $dataDir, 'fresh');
+                        logLine("$tag vk-mirror: " . implode(' | ', $vkReport));
+                    } catch (Throwable $e) {
+                        logLine("$tag WARN vk-mirror: " . $e->getMessage());
+                    }
                 }
                 // Медиа больше не нужны (картинки ушли в MAX, CDN) — удаляем.
                 foreach ($media as $c) {

@@ -247,22 +247,53 @@ Fallback: если файла нет или генерация не удалас
 Gemini 3.5 Flash-Lite — 4871 знак и ошибку «LTE — долгосрочное эволюционное
 развитие», gpt-oss-120b — 5366 знаков с опечаткой и неверной атрибуцией денег.
 
+## VK-зеркало ainow (с 24.12.2026)
+
+Текстовое зеркало `ainow` → VK-сообщество `AI` (`group_id 244506301`,
+`https://vk.ru/club244506301`). Только **plain text**, без обложек: загрузка фото
+через `getMessagesUploadServer`/`saveMessagesPhoto` в `wall.post` не сохраняется
+(проверено 24.12.2026). CTA — обычная строка с двумя URL: VK-сообщество и MAX.
+
+- **Свежие посты** — синхронно после успешной публикации в MAX:
+  - `morning_publish.php` (07:00 утренний выпуск и 12:00 дневной `--label noon`) —
+    `vkmPublish($mid, $cfg['data_dir'], 'fresh')`;
+  - `post_cron.php` (12:00 резерв плана, 19:30, 21:01) — `vkmPublish($mid, $dataDir, 'fresh')`.
+  Ошибка VK ловится в `try/catch` (`WARN vk-mirror`), MAX и Telegram работают.
+- **Бэкфилл** — в окне 16:00: `tg_mirror_backfill.php` до TG-логики (и её ранних
+  `exit`) вызывает `vkmBackfillRun(...)`; публикуется не более одного старого
+  поста в сутки (`timestamp < 2026-12-24 00:00 МСК`, метка `backfill_last_date` в
+  состоянии). При детерминированном отказе (пустой текст, `forbidden_orgs`,
+  длина > 20000) `mid` пишется в `skipped`; ошибка сети/API — повтор на следующий
+  день. Ручной запуск: `php vk_mirror_backfill.php` (DRY), `--run`, `--mid=mid.xxx`.
+- **Секреты и данные:** токен — `/0s3/blogger-data/vk_ainow_token.txt` (chmod
+  600, вне git); состояние — `/0s3/blogger-data/vk-mirror-state.json` (chmod 600;
+  засеяны `mid` постов `/wall-244506301_2` и `/wall-244506301_3`, чтобы не
+  дублировать); логи — `/0s3/blogger-data/vk-mirror-<дата>-<kind>.txt`.
+- **Новых cron-записей нет** — используются существующие окна 07:00, 12:00,
+  19:30, 21:01 и 16:00. Бэкапы боевых файлов при деплое:
+  `post_cron.backup-2026-12-24.php`, `morning_publish.backup-2026-12-24.php`,
+  `tg_mirror_backfill.backup-2026-12-24.php`.
+- **Проверено 24.12.2026:** PHP lint OK; dry-run бэкфилла выбрал пост 16.07.2026;
+  ручной `--run` опубликовал `https://vk.ru/wall-244506301_4`; повторный запуск
+  и seed-посты пропускаются по состоянию.
+
 ## Состав
 
 | Файл | Назначение |
 | --- | --- |
 | `morning_prepare.php` | сбор, фильтры, скоринг, перевод, генерация, обложка, очередь `<дата>.json` и `<дата>-noon.json` |
-| `morning_publish.php` | публикация утреннего слота (07:00) и дневного (`--label noon`) |
+| `morning_publish.php` | публикация утреннего слота (07:00) и дневного (`--label noon`); хуки TG/VK-зеркал |
 | `morning_translate.php` | перевод сюжетов, LLM-цепочка, проверки качества, `mt_image_titles` |
 | `morning_cover.php` | обложка PHP/GD, авто-кегль по `imagettfbbox` |
 | `morning_image.php` | подбор фонового изображения |
 | `morning_telegram_mirror.php` | ручной/служебный проход зеркала |
 | `noon_prepare.php` | дневной Deep Dive (12:00) из `main_story.full_text` |
-| `post_cron.php` | автопилот плана (12:00 / 19:30 / 20:00, administrator), хук noon, вызов пул-автоповтора zabava при отсутствии поста плана |
+| `post_cron.php` | автопилот плана (12:00 / 19:30 / 20:00 / 21:01, administrator), хук noon, вызов пул-автоповтора zabava при отсутствии поста плана; хук VK-зеркала |
 | `zabava_autorepost.php` | пул-автоповтор zabava: все посты канала, курсор, интервал 180 дней, сверка и двухпроходный стоп |
 | `zabava_pool_web.php` | защищённая web-обёртка только для zabava (`?s=<секрет>`, `&go=1`), не трогает другие каналы |
 | `stats_cron.php` | снимки статистики 4 каналов (02:00) |
-| `tg_mirror_lib.php` / `tg_mirror_backfill.php` | зеркало ainow → Telegram (текст, до 4000); fresh — по событию, backfill — 16:00, 1 пост/день |
+| `tg_mirror_lib.php` / `tg_mirror_backfill.php` | зеркало ainow → Telegram (текст, до 4000); fresh — по событию, backfill — 16:00, 1 пост/день; окно 16:00 также запускает VK-бэкфилл |
+| `vk_mirror_lib.php` / `vk_mirror_backfill.php` | зеркало ainow → VK (текст, CTA с двумя URL); fresh — хуки, backfill — 16:00, 1 пост/день |
 | `tg-relay.php` | релей Telegram, живёт на `0s3.ru/tg-relay/` |
 | `na100_config.php` / `na100_validator.php` | конфиг и валидатор (digest/free-режимы) |
 | `bot1_webhook_template.php` | шаблон webhook бота `@se14808890_bot` (эксперимент newsbot) |
@@ -274,10 +305,12 @@ Gemini 3.5 Flash-Lite — 4871 знак и ошибку «LTE — долгоср
 | --- | --- |
 | 02:00 | `stats_cron.php` |
 | 06:30 | `morning_prepare.php` |
-| 07:00 | `morning_publish.php --channel ainow` |
-| 12:00 | `post_cron.php` (Format 1 + хук дневного Deep Dive) |
-| 19:30 | `post_cron.php` (посты плана ainow, zabava; для zabava без поста плана — пул-автоповтор `zabava_autorepost.php`) |
+| 07:00 | `morning_publish.php --channel ainow` (+ свежий VK-пост текстом) |
+| 12:00 | `post_cron.php` (Format 1 + хук дневного Deep Dive; + свежий VK-пост текстом) |
+| 16:00 | `tg_mirror_backfill.php` (1 старый пост в Telegram + 1 старый пост в VK) |
+| 19:30 | `post_cron.php` (посты плана ainow, zabava; для zabava без поста плана — пул-автоповтор `zabava_autorepost.php`; + свежий VK-пост текстом) |
 | 20:00 | `post_cron.php` (catden) |
+| 21:01 | `post_cron.php` (серия ainow; + свежий VK-пост текстом) |
 | вт/чт 09:00 | `post_cron.php` (administrator) |
 
 Таблица времён — `docs/scheduled-tasks.md`.

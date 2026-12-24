@@ -26,6 +26,19 @@ $today = date('Y-m-d');
 $token = na100_secret($cfg['token_file']);
 $ca = $cfg['data_dir'] . '/russian_ca_bundle.pem';
 
+// VK-зеркало: один старый пост в сутки в том же окне 16:00. Вызываем ДО
+// TG-логики: у TG-скрипта есть ранние exit(0), иначе VK-бэкфилл мог бы не
+// выполниться. Ошибка VK не должна ломать TG-бэкфилл.
+try {
+    require_once __DIR__ . '/vk_mirror_backfill.php';
+    $vkmLines = vkmBackfillRun($cfg['data_dir'], $dry, $forcedMid);
+    foreach ($vkmLines as $vkmLine) {
+        echo 'VK: ' . $vkmLine . "\n";
+    }
+} catch (Throwable $e) {
+    echo 'WARN vk-backfill: ' . $e->getMessage() . "\n";
+}
+
 // История ainow: листаем страницами по 100 (from = «не новее метки»), иначе
 // при росте канала старейшие посты выпадают из выборки и бэкфилл их теряет.
 $messages = [];
