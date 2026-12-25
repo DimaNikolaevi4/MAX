@@ -141,7 +141,9 @@ def main() -> int:
     a = ap.parse_args()
 
     cfg = json.loads((REPO / "local" / "vk.json").read_text(encoding="utf-8"))
-    token, gid = cfg["token"], int(cfg["group_id"])
+    # структура: {"na100": {"token": ..., "group_id": ...}, "ainow": {...}}
+    ch = cfg["na100"]
+    token, gid = ch["token"], int(ch["group_id"])
     owner = -gid
 
     path = Path(a.post)
