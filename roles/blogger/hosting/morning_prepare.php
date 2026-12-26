@@ -1280,6 +1280,8 @@ function mp_call_model_retry(string $prompt, array $cfg, int $maxAttempts = 2): 
     $lastText = '';
     $lastError = '';
     $chain = mp_model_chain($cfg);
+    $primaryModel = (string) ($chain[0] ?? '');
+    $primaryError = '';
     for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
         foreach ($chain as $idx => $model) {
             [$text, $error] = mp_call_model($prompt, $cfg, $model);
@@ -1287,11 +1289,17 @@ function mp_call_model_retry(string $prompt, array $cfg, int $maxAttempts = 2): 
                 $GLOBALS['mp_model_preferred'] = $model;
                 if ($idx > 0) {
                     $GLOBALS['mp_model_fallback_used'] = $model;
+                    if ($primaryError !== '') {
+                        $GLOBALS['mp_model_fallback_error'] = $primaryModel . ': ' . $primaryError;
+                    }
                 }
                 if ($attempt > 1) {
                     $GLOBALS['mp_model_retry_used'] = ($GLOBALS['mp_model_retry_used'] ?? 0) + 1;
                 }
                 return [$text, ''];
+            }
+            if ($idx === 0) {
+                $primaryError = $error;
             }
             $lastText = $text;
             $lastError = $error;
@@ -2179,6 +2187,11 @@ $report[] = 'MODEL_BACKUP=' . (int) ($GLOBALS['mp_model_backup_used'] ?? 0)
           . ' MODEL_RETRY=' . (int) ($GLOBALS['mp_model_retry_used'] ?? 0)
           . ' MODEL_FALLBACK=' . (string) ($GLOBALS['mp_model_fallback_used'] ?? '')
           . ' TRANSLATION_BACKUP=' . (int) ($GLOBALS['mt_backup_used'] ?? 0);
+$fallbackError = (string) ($GLOBALS['mp_model_fallback_error'] ?? '');
+if ($fallbackError !== '') {
+    $fallbackError = preg_replace('/\s+/u', ' ', $fallbackError) ?? $fallbackError;
+    $report[] = 'MODEL_FALLBACK_ERROR=' . mb_substr(trim($fallbackError), 0, 600, 'UTF-8');
+}
 
 if ($text === '') {
     $report[] = 'MODEL_FAIL ' . ($modelError ?: 'VALIDATION_FAILED');
