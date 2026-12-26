@@ -460,6 +460,8 @@ function mp_roundup_reason(array $it): string
         'китайские 早报/晚报 (заголовок)' => '/^(?:(?:IT|AI|科技|数码|互联网|财经|汽车|游戏|手机)\s*)?(?:早报|晚报|午报|晨报|夜报|日报|周报)$/u',
         'китайская подборка' => '/(?:盘点|汇总|速览|一览|简报|要闻回顾|热点回顾|一周回顾|本周回顾|周末精选|每日精选)/u',
         'китайская неделя' => '/(?:一周|本周|每周|周末)(?:要闻|热点|新闻|科技|AI|回顾|盘点|速递|精选|大事|观察)/u',
+        'year in review' => '/\byear\s+in\s+review\b/u',
+        'was the year' => '/\b(?:19|20)\d{2}\s+was\s+the\s+year\b/u',
     ];
     foreach ($patterns as $label => $rx) {
         if (preg_match($rx, $title)) {
@@ -477,6 +479,39 @@ function mp_roundup_reason(array $it): string
  * только явные индексы, «stocks/shares + движение» и русские «акции/биржа/
  * котировки/индекс + движение».
  */
+/**
+ * Товарные скидки, распродажи и промокоды — не новости ИИ и не отраслевые события.
+ */
+function mp_deals_reason(array $it): string
+{
+    $title = str_replace('ё', 'е', mb_strtolower((string) ($it['title'] ?? ''), 'UTF-8'));
+    $url = strtolower((string) ($it['url'] ?? ''));
+    $patterns = [
+        'boxing day' => '/\bboxing\s+day\b/u',
+        'black friday' => '/\bblack\s+friday\b/u',
+        'cyber monday' => '/\bcyber\s+monday\b/u',
+        'best deals' => '/\b(?:best|top|great|hot)\b[^.!?\n]{0,50}\bdeals?\b/u',
+        'deals/save' => '/\bdeals?\b[^.!?\n]{0,50}\b(?:save|price|buy|shop|sale)\b/u',
+        'save up to' => '/\bsave\s+up\s+to\b/u',
+        'discount' => '/\bdiscount/u',
+        'coupon/promo' => '/\b(?:coupon|promo\s*code)\b/u',
+        'price drop' => '/\bprice\s+drop\b/u',
+        'распродажа' => '/распродаж/u',
+        'скидки' => '/скидк/u',
+        'промокод' => '/промокод/u',
+        'купон' => '/купон/u',
+    ];
+    foreach ($patterns as $label => $rx) {
+        if (preg_match($rx, $title)) {
+            return $label;
+        }
+    }
+    if (preg_match('#/(?:deals?|sales?|boxing-day|black-friday)(?:/|$|-)#', $url)) {
+        return 'deals-url';
+    }
+    return '';
+}
+
 function mp_market_reason(array $it): string
 {
     $title = str_replace('ё', 'е', mb_strtolower((string) ($it['title'] ?? ''), 'UTF-8'));
@@ -992,11 +1027,27 @@ function mp_score(array $it, array $now): array
     // Подтверждение несколькими источниками: 1 -> 6, 2 -> 9, 3+ -> 10.
     $n = max(1, (int) ($it['source_count'] ?? 1));
     $corroboration = min(10, 6 + ($n - 1) * 3);
+    // Приоритет ИИ-сюжетам: канал про ИИ, а не про любые гаджеты и скидки.
+    $aiHay = str_replace('ё', 'е', mb_strtolower(
+        (string) ($it['title'] ?? '') . ' ' . mb_substr((string) ($it['facts'] ?? ''), 0, 600, 'UTF-8'),
+        'UTF-8'));
+    $aiSignals = preg_match('/(?<![\p{L}\p{N}])(?:ии|ai|llm|gpt)(?![\p{L}\p{N}])/u', $aiHay) ? 1 : 0;
+    foreach (['нейросет', 'искусственн', 'машинн', 'модел', 'model', 'агент', 'agent',
+              'openai', 'anthropic', 'deepseek', 'qwen', 'chatgpt', 'claude', 'gemini', 'nvidia'] as $k) {
+        if (mb_strpos($aiHay, $k) !== false) {
+            $aiSignals++;
+        }
+    }
+    $aiBoost = min(0.9, 0.3 * $aiSignals);
+    $factsLen = mb_strlen((string) ($it['facts'] ?? ''), 'UTF-8');
+    $substance = $factsLen < 300 ? -0.4 : ($factsLen < 700 ? -0.15 : 0.0);
     $it['parts'] = ['fresh' => $fresh, 'influence' => $influence,
                     'novelty' => $novelty, 'authority' => $authority,
-                    'corroboration' => $corroboration, 'sources' => $n];
+                    'corroboration' => $corroboration, 'sources' => $n,
+                    'ai_signals' => $aiSignals, 'substance' => $substance];
     $it['total'] = round(0.25 * $fresh + 0.35 * $influence + 0.15 * $novelty
-                         + 0.05 * $authority + 0.20 * $corroboration, 2);
+                         + 0.05 * $authority + 0.20 * $corroboration
+                         + $aiBoost + $substance, 2);
     return $it;
 }
 
@@ -1029,7 +1080,8 @@ function mp_normalize_cta(string $text, array $cfg): string
         } elseif (preg_match('/Подписывайтесь на AI\s*[—-]\s*(.+)$/u', $line, $m)) {
             $phrase = trim($m[1]);
         }
-        if ($phrase === '') {
+        $phraseKey = mb_strtolower(trim($phrase, " .\t\n\r\0\x0B"), 'UTF-8');
+        if ($phrase === '' || in_array($phraseKey, ['фраза', '<фраза>', 'фраза канала'], true)) {
             $phrase = 'нейросети и инструменты без воды';
         }
         $line = '> **Подписывайтесь на [AI](' . $cfg['ainow_url'] . ')** — ' . $phrase;
@@ -1303,7 +1355,7 @@ foreach (($argv ?? []) as $i => $arg) {
 $suffix = $label === '' ? '' : '-' . $label;
 $now = ['ts' => time(), 'date' => date('Y-m-d')];
 $report = [];
-$promptVersion = 6;
+$promptVersion = 7;
 
 $feedsRaw = @file_get_contents($cfg['feeds_file']);
 $feeds = $feedsRaw ? json_decode($feedsRaw, true) : null;
@@ -1493,6 +1545,23 @@ foreach ($items as $it) {
 $items = $roundupFiltered;
 $report[] = 'ROUNDUP_FILTER in=' . $roundupIn . ' left=' . count($items)
           . ' dropped=' . $roundupDropped;
+
+$dealsIn = count($items);
+$dealsFiltered = [];
+$dealsDropped = 0;
+foreach ($items as $it) {
+    $reason = mp_deals_reason($it);
+    if ($reason !== '') {
+        $report[] = 'DROP_DEALS ' . $reason . ' | '
+                  . mp_title60((string) ($it['title'] ?? ''));
+        $dealsDropped++;
+        continue;
+    }
+    $dealsFiltered[] = $it;
+}
+$items = $dealsFiltered;
+$report[] = 'DEALS_FILTER in=' . $dealsIn . ' left=' . count($items)
+          . ' dropped=' . $dealsDropped;
 
 $clusterDiag = mp_cluster_diag($items);
 $beforeClusters = count($items);
@@ -1895,7 +1964,7 @@ $promptTemplate = <<<'PROMPT'
 - Между блоками — пустая строка. Под жирным подзаголовком пустой строки быть не должно, текст идет сразу за ним.
 - Общая длина 2000–3500 знаков, распредели равномерно между блоками. Завершающий абзац — обычным текстом, без жирного подзаголовка.
 - Жирным выделяй ТОЛЬКО заголовок, подзаголовки блоков (ровно {{N}}) и строку подписки. Других жирных сегментов быть не должно.
-- CTA, реакция и вопрос — по желанию, только в конце. Подписка — строго одной строкой: > **Подписывайтесь на AI** — фраза. Обратные кавычки не используй.
+- CTA, реакция и вопрос — по желанию, только в конце. Подписка — строго одной строкой: > **Подписывайтесь на AI** — нейросети и инструменты без воды. Вместо этой фразы можно написать свою короткую фразу о канале (3–7 слов), но слово «фраза» буквально не пиши. Обратные кавычки не используй.
 
 ФАКТЫ И ТОН:
 - Факты — сырьё на языке оригинала (английский, китайский или русский). Если в блоке есть текст статьи, используй его как основной источник деталей. Пересказывай факты своими словами, естественным русским; не копируй кальки и кривые обороты; имена, компании и должности — в общепринятом написании.
