@@ -28,6 +28,18 @@ russia_access: "не проверено — сверить перед публи
 — AnythingLLM — локальный поиск по документам с контролем источников; MIT.
 — PrivateGPT — сейчас это скорее API-слой для приватных приложений, а не просто чат с PDF.
 
+**Активность и лицензия (по каждому сервису, проверка 27.12.2026):**
+PyGPT (`szczyglis-dev/py-gpt`) — активность: поддерживается (релиз v2.9.1 от 06.10.2026, новых релизов/коммитов после этой даты не видно, репозиторий не архивирован). Лицензия: MIT (https://github.com/szczyglis-dev/py-gpt/blob/master/LICENSE).
+FlexiGPT App (`flexigpt/flexigpt-app`) — активность: активная (релиз v0.2.42 от 26.12.2026, push 27.12.2026; проект маленький, 4 звезды; одноимённые продукты flexigpt.site / FlexiGPT от Tenx — статус неясен). Лицензия: MPL-2.0 (GitHub API, https://github.com/flexigpt/flexigpt-app).
+Jan (`menloresearch/jan`) — активность: активная (релиз v0.8.8 от 28.10.2026, push 23.11.2026, репозиторий не архивирован). Лицензия: Apache-2.0 (https://github.com/janhq/jan/blob/dev/LICENSE).
+GPT4All (`nomic-ai/gpt4all`) — активность: заброшена (релиз v3.10.0 от 25.02.2025, последний коммит 27.05.2025, репозиторий не архивирован). Лицензия: MIT (GitHub API, https://github.com/nomic-ai/gpt4all).
+LM Studio (lmstudio.ai) — активность: активная (проприетарный продукт, регулярные обновления: блог 22.12.2026, 18.12.2026, 16.11.2026 и далее). Лицензия: проприетарная (закрытый код), бесплатно для личного/рабочего использования (https://lmstudio.ai/).
+Msty (msty.ai) — активность: активная (проприетарный продукт, Msty Studio 3.0.3 от 25.12.2026, changelog активен). Лицензия: проприетарная (закрытый код), freemium (https://msty.ai/).
+Newelle (`qwersyk/Newelle`) — активность: активная (релиз 1.6.2 от 27.11.2026, push 26.12.2026, репозиторий не архивирован). Лицензия: GPL-3.0 (GitHub API, https://github.com/qwersyk/Newelle).
+Hermes (`NousResearch/hermes-agent`) — активность: активная (релиз v1.1.1 от 24.12.2026, push 27.12.2026, репозиторий не архивирован). Лицензия: MIT (https://github.com/NousResearch/hermes-agent/blob/main/LICENSE).
+AnythingLLM (`Mintplex-Labs/anything-llm`) — активность: активная (релиз v1.21.0 от 11.12.2026, push 24.12.2026, репозиторий не архивирован). Лицензия: MIT (GitHub API, https://github.com/Mintplex-Labs/anything-llm).
+PrivateGPT (`zylon-ai/private-gpt`) — активность: поддерживается (релиз v1.0.1 от 18.06.2026, но коммиты продолжаются, push 23.12.2026, репозиторий не архивирован). Лицензия: Apache-2.0 (GitHub API, https://github.com/zylon-ai/private-gpt).
+
 ⚙️ **Как подключаются модели**
 Из коробки локальные модели несут Jan, LM Studio и GPT4All. Через Ollama или LM Studio работают PyGPT, AnythingLLM и PrivateGPT. Свои ключи и эндпоинты — у FlexiGPT, облачные и локальные вместе — у Msty и Newelle. То есть «локальный чат» — это целый спектр: от полностью автономного приложения до оболочки над чужими API.
 
