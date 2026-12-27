@@ -1,5 +1,5 @@
 {
-  "_": "VK-зеркало каналов MAX (docs/methodology/vk-mirror.md). Секретов здесь нет: токены — в local/vk.json (gitignored), ключ — slug канала. Проверено 24.12.2026: ключ сообщества публикует ТЕКСТ через wall.post (owner_id=-group_id, from_group=1), но photos.getWallUploadServer/saveWallPhoto для него недоступны (27, group auth); обходной upload через getMessagesUploadServer/saveMessagesPhoto фото загружает, однако wall.post его НЕ сохраняет (проверено: событие wall_post_new с attachments: []) — автопостинг только текстом (--no-image); обложки вручную через веб или пользовательским токеном с wall/photos. enabled=true только у пилота ainow; остальные каналы включаются после отработки пилота. since — с какой даты published_at разрешён автопостинг свежих постов (старые — только вручную с --allow-old).",
+  "_": "VK-зеркало каналов MAX (docs/methodology/vk-mirror.md). Секретов здесь нет: токены — в local/vk.json (gitignored), ключ — slug канала. Проверено 24.12.2026: ключ сообщества публикует ТЕКСТ через wall.post (owner_id=-group_id, from_group=1), но photos.getWallUploadServer/saveWallPhoto для него недоступны (27, group auth); обходной upload через getMessagesUploadServer/saveMessagesPhoto фото загружает, однако wall.post его НЕ сохраняет (проверено: событие wall_post_new с attachments: []) — автопостинг только текстом (--no-image); обложки вручную через веб или пользовательским токеном с wall/photos. enabled=true у ainow (с 24.12.2026) и na100 (с 27.12.2026, все посты; отдельное состояние vk-mirror-state-na100.json); остальные каналы включаются после отработки пилота. since — с какой даты published_at разрешён автопостинг свежих постов (старые — только вручную с --allow-old).",
   "version": 1,
   "api_version": "5.199",
   "state_file": "local/vk-mirror-state.json",
@@ -17,7 +17,7 @@
       "since": "2026-12-24T00:00:00+03:00"
     },
     "na100": {
-      "enabled": false,
+      "enabled": true,
       "group_id": 244523269,
       "community_url": "https://vk.ru/club244523269",
       "max_url": "https://max.ru/channel_na100",
@@ -25,7 +25,7 @@
       "cta_label_max": "Своё положено в MAX",
       "cta_style": "dual",
       "mode": "manual",
-      "since": null
+      "since": "2026-12-21T00:00:00+03:00"
     },
     "catden": {
       "enabled": false,

@@ -68,6 +68,17 @@ function mp_mark_seen(array $state, array $q, string $now): array
 
 $dry = in_array('--dry', $argv ?? [], true);
 $cfg = na100_config();
+// VK-зеркало na100: догон всех постов и планирование отложенных записей VK
+// (в окне 07:00, до возможных ранних exit ниже). Ошибка VK не ломает MAX.
+try {
+    require_once __DIR__ . '/vk_mirror_lib.php';
+    $na100Vk = vkmSyncAll('na100', $cfg['data_dir'], $dry);
+    foreach ($na100Vk as $na100VkLine) {
+        mp_publish_log('VK_NA100: ' . $na100VkLine);
+    }
+} catch (Throwable $e) {
+    mp_publish_log('WARN vk-na100: ' . $e->getMessage());
+}
 $today = date('Y-m-d');
 $label = '';
 $channel = 'ainow';
@@ -259,7 +270,7 @@ try {
             // Зеркало в VK (текст, fresh): 07:00 утренний и 12:00 дневной (--label noon).
             try {
                 require_once __DIR__ . '/vk_mirror_lib.php';
-                $vkReport = vkmPublish($mid, $cfg['data_dir'], 'fresh');
+                $vkReport = vkmPublish($mid, $cfg['data_dir'], 'fresh', 'ainow');
                 mp_publish_log('VK_MIRROR: ' . implode(' | ', $vkReport));
             } catch (Throwable $e) {
                 mp_publish_log('WARN vk-mirror: ' . $e->getMessage());

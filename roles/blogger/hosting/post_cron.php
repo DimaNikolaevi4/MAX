@@ -111,6 +111,19 @@ if ($IS_WEB) {
 header('Content-Type: text/plain; charset=utf-8');
 logLine(sprintf('=== запуск %s (%s) PHP %s', date('c'), $isDry ? 'DRY' : 'REAL', PHP_VERSION));
 
+// VK-зеркало na100: догон всех постов и планирование отложенных записей VK
+// (publish_date = scheduled_at из MAX) на каждом запуске крона. Отдельный крон
+// не нужен; ошибка VK не должна ломать публикации MAX.
+try {
+    require_once __DIR__ . '/vk_mirror_lib.php';
+    $na100Vk = vkmSyncAll('na100', $DATA_DIR, $isDry);
+    foreach ($na100Vk as $na100VkLine) {
+        logLine('[vk-na100] ' . $na100VkLine);
+    }
+} catch (Throwable $e) {
+    logLine('[vk-na100] WARN: ' . $e->getMessage());
+}
+
 // Слот 12:00 (ainow): дневной Deep Dive из главной темы дня.
 // Выполняется до публикации постов плана: если дневной выпуск готов/опубликован,
 // слот 12:00 у ainow занимает он (см. проверку -noon.json в runChannel).
@@ -138,6 +151,12 @@ foreach ($CHANNELS as $slug => $conf) {
 }
 
 logLine('=== конец запуска каналов');
+
+// MAIL_OUTREACH_HOOK — изолированный хук рассылки; не влияет на публикации каналов.
+if (PHP_SAPI === 'cli' && !$isDry && is_file('/home/m/mitiba/0s3/mail-cron/mail_hook.php')) {
+    try { require '/home/m/mitiba/0s3/mail-cron/mail_hook.php'; }
+    catch (Throwable $e) { error_log('mail_hook: ' . $e->getMessage()); }
+}
 
 exit;
 
@@ -373,7 +392,7 @@ function runChannel(string $slug, array $conf, bool $isDry, string $dataDir): vo
                     // Зеркало в VK (текст, fresh): 12:00 / 19:30 / 21:01 — сразу после MAX.
                     try {
                         require_once __DIR__ . '/vk_mirror_lib.php';
-                        $vkReport = vkmPublish((string) $result['mid'], $dataDir, 'fresh');
+                        $vkReport = vkmPublish((string) $result['mid'], $dataDir, 'fresh', 'ainow');
                         logLine("$tag vk-mirror: " . implode(' | ', $vkReport));
                     } catch (Throwable $e) {
                         logLine("$tag WARN vk-mirror: " . $e->getMessage());

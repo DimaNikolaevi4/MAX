@@ -25,6 +25,7 @@
 | Зеркало ainow → Telegram (бэкфилл) | 16:00 | хостинг, `tg_mirror_backfill.php` | 1 старый пост/день, без обложки; прогресс — в `telegram-mirror-state.json` |
 | Зеркало ainow → VK (свежие) | 07:00, 12:00, 19:30, 21:01 | хостинг, хуки `morning_publish.php` / `post_cron.php` | сразу после публикации в MAX, только текст, без обложек; прогресс — в `vk-mirror-state.json` |
 | Зеркало ainow → VK (бэкфилл) | 16:00 | хостинг, `tg_mirror_backfill.php` → `vkmBackfillRun()` | 1 старый пост/день (`timestamp < 24.12.2026 00:00 МСК`), только текст; прогресс — в `vk-mirror-state.json` |
+| Зеркало na100 → VK (все посты) | 07:00, 12:00, 16:00, 19:30, 20:00, 21:01 | хостинг, хуки `morning_publish.php` / `post_cron.php` / `tg_mirror_backfill.php` → `vkmSyncAll('na100')` | ВСЕ посты na100 (решение владельца 27.12.2026): опубликованные — текстом сразу, отложенные из `GET /scheduled-messages` — записью VK с `publish_date = scheduled_at`; CTA `self`/`ainow`; прогресс — в `vk-mirror-state-na100.json` |
 
 **Format 1** — кросс-пост `ainow` в 12:00 МСК: пост `ainow` с полем
 `publish_time` во front matter, который хостинг публикует в дневной слот вместо
@@ -52,7 +53,7 @@
   `morning_publish_cron.log`.
 - Старая схема с локальным таймером и ручным дайджестом из `digests/` упразднена.
 
-## VK-зеркало ainow
+## VK-зеркало ainow и na100
 
 С 24.12.2026 текстовое зеркало `ainow → VK` (сообщество `AI`, `group_id 244506301`)
 работает на хостинге: свежие посты уходят в VK сразу после успешной публикации в
@@ -62,6 +63,20 @@ MAX в окнах 07:00, 12:00, 19:30 и 21:01 (хуки в `morning_publish.php
 ссылками (VK + MAX), обложки не используются. Токен —
 `/0s3/blogger-data/vk_ainow_token.txt`, состояние —
 `/0s3/blogger-data/vk-mirror-state.json`.
+
+С 27.12.2026 на хостинге работает текстовое зеркало `na100 → VK` (новое
+сообщество `club244523269`, `group_id 244523269`) — **все посты**. Функция
+`vkmSyncAll('na100', ...)` вызывается в окнах 07:00, 12:00, 16:00, 19:30,
+20:00, 21:01 (хуки в `morning_publish.php`, `post_cron.php`,
+`tg_mirror_backfill.php`; новых cron-записей нет): зеркалит все неотзеркаленные
+опубликованные сообщения MAX и планирует отложенные записи VK (`wall.post` с
+`publish_date = scheduled_at`) для сообщений из `GET /scheduled-messages`.
+CTA определяется по `markup` MAX: `self` → VK/MAX `na100`, `ainow` → VK/MAX
+`ainow`. Токен — `/0s3/blogger-data/vk_na100_token.txt`, состояние —
+`/0s3/blogger-data/vk-mirror-state-na100.json` (отдельные lock и логи
+`vk-mirror-na100-*`). Ручной запуск: `php vk_mirror_na100_sync.php` (DRY),
+`--run`, `--limit=N`. Бэкфилл 27.12.2026: 14 опубликованных + 6 отложенных
+постов (все 20 на тот момент) — `/wall-244523269_2…21`.
 
 ## Календарь блогера
 

@@ -280,27 +280,45 @@ MAX (источник истины)                 VK (зеркало)
   `backfill_last_date`); повторные запуски и уже зеркалированные посты не дают
   дублей.
 
-### 5.7 Хостинг (реализовано и задеплоено 24.12.2026)
+### 5.7 Хостинг (реализовано и задеплоено 24.12.2026; na100 — 27.12.2026)
 
 - Файлы: `roles/blogger/hosting/vk_mirror_lib.php` (VK API, формат, состояние,
-  блокировка, `forbidden_orgs` fail-closed) и
-  `roles/blogger/hosting/vk_mirror_backfill.php` (ручной/CLI-запуск, DRY по
-  умолчанию, `--run`, `--mid=...`).
-- **Свежие посты (текст):**
+  блокировка, `forbidden_orgs` fail-closed; реестр каналов `vkmChannels()`:
+  `ainow` и `na100`), `roles/blogger/hosting/vk_mirror_backfill.php`
+  (ручной/CLI-запуск ainow, DRY по умолчанию, `--run`, `--mid=...`) и
+  `roles/blogger/hosting/vk_mirror_na100_sync.php` (ручной полный догон na100:
+  `--run`, `--limit=N`, по умолчанию DRY).
+- **Свежие посты ainow (текст):**
   - `morning_publish.php` после успешной публикации `ainow` (07:00 утренний и
     12:00 дневной Deep Dive с `--label noon`) вызывает
-    `vkmPublish($mid, $cfg['data_dir'], 'fresh')`;
+    `vkmPublish($mid, $cfg['data_dir'], 'fresh', 'ainow')`;
   - `post_cron.php` после успешной публикации `ainow` (12:00 резерв плана,
-    19:30, 21:01) вызывает `vkmPublish((string)$result['mid'], $dataDir, 'fresh')`.
+    19:30, 21:01) вызывает
+    `vkmPublish((string)$result['mid'], $dataDir, 'fresh', 'ainow')`.
   - Оба вызова обёрнуты в `try/catch`: ошибка VK пишется в лог как
     `WARN vk-mirror` и не ломает публикацию MAX/TG.
-- **Бэкфилл (16:00):** `tg_mirror_backfill.php` до TG-логики и её ранних `exit`
-  вызывает `vkmBackfillRun($cfg['data_dir'], $dry, $forcedMid)`. Выбирается самый
-  старый незеркалированный пост с `timestamp < since`; до 5 попыток при
+- **Бэкфилл ainow (16:00):** `tg_mirror_backfill.php` до TG-логики и её ранних
+  `exit` вызывает `vkmBackfillRun($cfg['data_dir'], $dry, $forcedMid)`. Выбирается
+  самый старый незеркалированный пост с `timestamp < since`; до 5 попыток при
   детерминированных пропусках (`skipped`), ошибка сети/API не помечает пост
   пропущенным. В сутки — не более одного старого поста
   (`backfill_last_date` в состоянии).
-- **Токен и состояние:** токен — `/0s3/blogger-data/vk_ainow_token.txt`
+- **na100 — все посты (решение владельца 27.12.2026):**
+  - `vkmSyncAll('na100', $dataDir, $dry)` вызывается из `post_cron.php`,
+    `morning_publish.php` и `tg_mirror_backfill.php` (существующие окна 07:00,
+    12:00, 16:00, 19:30, 20:00, 21:01; новых cron-записей нет);
+  - опубликованные сообщения (`GET /messages`) зеркалятся все и без суточного
+    лимита; отложенные (`GET /scheduled-messages`) планируются в VK через
+    `wall.post` с `publish_date = scheduled_at` — запись выходит одновременно
+    с постом MAX; состояние по `mid` исключает дубли после выхода;
+  - CTA определяется по ссылке в `markup` MAX: `self` → VK-сообщество и MAX-канал
+    `na100` (`https://vk.ru/club244523269`, `https://max.ru/channel_na100`),
+    `ainow` → VK-сообщество и MAX-канал `ainow` (`https://vk.ru/club244506301`,
+    `https://max.ru/channel_ainow`);
+  - отдельные токен `/0s3/blogger-data/vk_na100_token.txt`, состояние
+    `vk-mirror-state-na100.json`, lock `vk-mirror-na100.lock` и логи
+    `vk-mirror-na100-<дата>-<kind>.txt`.
+- **Токен и состояние ainow:** токен — `/0s3/blogger-data/vk_ainow_token.txt`
   (chmod 600, в git не попадает); состояние — `/0s3/blogger-data/vk-mirror-state.json`
   (chmod 600; засеяны `mid.ffffba0066fb9aa301a2a3bd1b1906a0` → `/wall-244506301_2`
   и `mid.ffffba0066fb9aa301a2a634b9a00e7f` → `/wall-244506301_3`); логи —
@@ -314,6 +332,12 @@ MAX (источник истины)                 VK (зеркало)
   бэкфилла выбрал пост 16.07.2026 (993 знака); ручной `vk_mirror_backfill.php
   --run` опубликовал `/wall-244506301_4`; повторный запуск и seed-посты
   пропускаются по состоянию.
+- **Проверено 27.12.2026 на хостинге (na100):** PHP lint OK; dry-run выбрал
+  20 постов (14 опубликованных + 6 отложенных, 27–30.12); реальный
+  `vk_mirror_na100_sync.php --run` опубликовал 14 постов
+  (`/wall-244523269_2…15`) и запланировал 6 отложенных записей VK
+  (`/wall-244523269_16…21`); повторный запуск — «новых постов и отложенных
+  нет»; CTA `self` и `ainow` проверены синтетически.
 
 ## 6. Правила адаптации поста
 
@@ -501,7 +525,12 @@ unavailable with group auth`; fallback `photos.getMessagesUploadServer` →
   отдельному решению владельца пользовательский токен с `photos`/SMM-сервис.
 - [ ] При желании удалить тестовые записи `na100` `/wall-244461575_4` и
   `/wall-244461575_5` (созданы при проверке; вложений в них нет).
-- [ ] После пилота: порядок подключения `na100`, `catden`, `zabava`, `administrator`.
+- [x] 27.12.2026: `na100` подключён к VK-зеркалу (решение владельца: **все
+  посты**): отдельные токен/состояние/lock/логи, CTA `self`/`ainow`, все
+  опубликованные посты + отложенные из MAX (`publish_date = scheduled_at`);
+  бэкфилл 27.12 — 14 постов и 6 отложенных (`/wall-244523269_2…21`).
+- [ ] После пилота: порядок подключения `catden`, `zabava`, `administrator`
+  (`na100` уже подключён 27.12.2026).
 
 ## 11. Что уже есть в репозитории и чего не хватает
 
@@ -513,16 +542,20 @@ unavailable with group auth`; fallback `photos.getMessagesUploadServer` →
     `vk_post_id`/`vk_url`/`vk_published_at` в md;
   - `shared/vk_format.py` — адаптер markdown → VK HTML, экранирование, проверки;
   - `roles/blogger/config/vk-mirror.json` — каналы, метки CTA, `group_id` и
-    `community_url` (заполнены у `ainow`, остальные каналы выключены), `since`
-    для автопостинга;
+    `community_url` (включены `ainow` с 24.12.2026 и `na100` с 27.12.2026,
+    остальные каналы выключены), `since` для автопостинга;
   - `tests/test_vk_format.py` — unit-тесты адаптера (17 тестов);
   - `roles/blogger/tools/vk_mirror_sync.py` — локальный автопилот текстового
     зеркала (свежие и один старый пост в день; локальные automations OpenCode
     удалены 24.12.2026), состояние в `local/vk-mirror-state.json`;
-  - `roles/blogger/hosting/vk_mirror_lib.php` и `vk_mirror_backfill.php` —
-    боевое хостинговое зеркало (свежие через хуки `morning_publish.php` /
-    `post_cron.php`, бэкфилл в 16:00, состояние `/0s3/blogger-data/vk-mirror-state.json`,
-    токен `/0s3/blogger-data/vk_ainow_token.txt`);
+  - `roles/blogger/hosting/vk_mirror_lib.php`, `vk_mirror_backfill.php` и
+    `vk_mirror_na100_sync.php` — боевое хостинговое зеркало (ainow: свежие через
+    хуки `morning_publish.php` / `post_cron.php`, бэкфилл в 16:00, состояние
+    `/0s3/blogger-data/vk-mirror-state.json`, токен
+    `/0s3/blogger-data/vk_ainow_token.txt`; na100: `vkmSyncAll('na100')` из тех
+    же хуков и окна 16:00 — все посты/отложенные, состояние
+    `/0s3/blogger-data/vk-mirror-state-na100.json`, токен
+    `/0s3/blogger-data/vk_na100_token.txt`);
   - первый ручной пост `https://vk.ru/wall-244506301_2` (с обложкой), первый
     автопост `https://vk.ru/wall-244506301_3` (текст) и первый хостинговый
     бэкфилл `https://vk.ru/wall-244506301_4` (16.07.2026, 24.12.2026)

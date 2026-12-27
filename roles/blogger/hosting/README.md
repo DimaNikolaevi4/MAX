@@ -270,35 +270,63 @@ Gemini 3.5 Flash-Lite — 4871 знак и ошибку «LTE — долгоср
 2810 знаков, `WARN SPELL_UNRESOLVED` по пунктуации `, -` (LT предлагает
 длинное тире, но оно запрещено стилем), опубликовано в 16:22.
 
-## VK-зеркало ainow (с 24.12.2026)
+## VK-зеркало ainow и na100 (с 24.12.2026 / 27.12.2026)
 
-Текстовое зеркало `ainow` → VK-сообщество `AI` (`group_id 244506301`,
-`https://vk.ru/club244506301`). Только **plain text**, без обложек: загрузка фото
-через `getMessagesUploadServer`/`saveMessagesPhoto` в `wall.post` не сохраняется
-(проверено 24.12.2026). CTA — обычная строка с двумя URL: VK-сообщество и MAX.
+Текстовое зеркало каналов MAX → VK. Только **plain text**, без обложек: загрузка
+фото через `getMessagesUploadServer`/`saveMessagesPhoto` в `wall.post` не
+сохраняется (проверено 24.12.2026). CTA — обычная строка с двумя URL:
+VK-сообщество и MAX. Конфиг каналов — `vkmChannels()` в `vk_mirror_lib.php`
+(синхронно с `roles/blogger/config/vk-mirror.json`).
 
-- **Свежие посты** — синхронно после успешной публикации в MAX:
+| Канал | VK-сообщество | Токен | Состояние |
+| --- | --- | --- | --- |
+| `ainow` | `group_id 244506301`, `https://vk.ru/club244506301` | `vk_ainow_token.txt` | `vk-mirror-state.json` |
+| `na100` | `group_id 244523269`, `https://vk.ru/club244523269` | `vk_na100_token.txt` | `vk-mirror-state-na100.json` |
+
+- **ainow, свежие посты** — синхронно после успешной публикации в MAX:
   - `morning_publish.php` (07:00 утренний выпуск и 12:00 дневной `--label noon`) —
-    `vkmPublish($mid, $cfg['data_dir'], 'fresh')`;
-  - `post_cron.php` (12:00 резерв плана, 19:30, 21:01) — `vkmPublish($mid, $dataDir, 'fresh')`.
+    `vkmPublish($mid, $cfg['data_dir'], 'fresh', 'ainow')`;
+  - `post_cron.php` (12:00 резерв плана, 19:30, 21:01) —
+    `vkmPublish($mid, $dataDir, 'fresh', 'ainow')`.
   Ошибка VK ловится в `try/catch` (`WARN vk-mirror`), MAX и Telegram работают.
-- **Бэкфилл** — в окне 16:00: `tg_mirror_backfill.php` до TG-логики (и её ранних
-  `exit`) вызывает `vkmBackfillRun(...)`; публикуется не более одного старого
-  поста в сутки (`timestamp < 2026-12-24 00:00 МСК`, метка `backfill_last_date` в
-  состоянии). При детерминированном отказе (пустой текст, `forbidden_orgs`,
-  длина > 20000) `mid` пишется в `skipped`; ошибка сети/API — повтор на следующий
-  день. Ручной запуск: `php vk_mirror_backfill.php` (DRY), `--run`, `--mid=mid.xxx`.
-- **Секреты и данные:** токен — `/0s3/blogger-data/vk_ainow_token.txt` (chmod
-  600, вне git); состояние — `/0s3/blogger-data/vk-mirror-state.json` (chmod 600;
-  засеяны `mid` постов `/wall-244506301_2` и `/wall-244506301_3`, чтобы не
-  дублировать); логи — `/0s3/blogger-data/vk-mirror-<дата>-<kind>.txt`.
-- **Новых cron-записей нет** — используются существующие окна 07:00, 12:00,
-  19:30, 21:01 и 16:00. Бэкапы боевых файлов при деплое:
+- **ainow, бэкфилл** — в окне 16:00: `tg_mirror_backfill.php` до TG-логики (и её
+  ранних `exit`) вызывает `vkmBackfillRun(...)`; публикуется не более одного
+  старого поста в сутки (`timestamp < 2026-12-24 00:00 МСК`, метка
+  `backfill_last_date` в состоянии). При детерминированном отказе (пустой текст,
+  `forbidden_orgs`, длина > 20000) `mid` пишется в `skipped`; ошибка сети/API —
+  повтор на следующий день. Ручной запуск: `php vk_mirror_backfill.php` (DRY),
+  `--run`, `--mid=mid.xxx`.
+- **na100, ВСЕ посты** — `vkmSyncAll('na100', ...)` вызывается из
+  `post_cron.php`, `morning_publish.php` и `tg_mirror_backfill.php` (окна 07:00,
+  12:00, 16:00, 19:30, 20:00, 21:01; новых cron-записей нет). Функция:
+  - зеркалит все неотзеркаленные опубликованные сообщения канала MAX
+    (`GET /messages`), без суточного лимита;
+  - читает отложенные сообщения (`GET /scheduled-messages`) и создаёт
+    отложенные записи VK через `wall.post` с `publish_date = scheduled_at`,
+    чтобы запись в VK вышла одновременно с постом в MAX;
+  - CTA определяет по ссылке в `markup` MAX: `cta_target: self` → своё
+    сообщество/канал na100, `cta_target: ainow` → сообщество/канал ainow;
+  - идемпотентность по `mid` в `vk-mirror-state-na100.json` (в т.ч. для
+    отложенных записей: после выхода в MAX повторно не публикуются).
+  Ручной запуск: `php vk_mirror_na100_sync.php` (DRY), `--run`, `--limit=N`.
+- **Секреты и данные:** токены — `/0s3/blogger-data/vk_ainow_token.txt` и
+  `/0s3/blogger-data/vk_na100_token.txt` (chmod 600, вне git); состояния —
+  `vk-mirror-state.json` (засеяны `mid` постов `/wall-244506301_2` и
+  `/wall-244506301_3`) и `vk-mirror-state-na100.json` (chmod 600); логи —
+  `/0s3/blogger-data/vk-mirror-<дата>-<kind>.txt` и
+  `/0s3/blogger-data/vk-mirror-na100-<дата>-<kind>.txt`.
+- **Бэкапы боевых файлов при деплое 24.12 / 27.12:**
   `post_cron.backup-2026-12-24.php`, `morning_publish.backup-2026-12-24.php`,
-  `tg_mirror_backfill.backup-2026-12-24.php`.
+  `tg_mirror_backfill.backup-2026-12-24.php`, `*.backup-2026-12-27.php`,
+  `vk_mirror_lib.backup-2026-12-27.php`.
 - **Проверено 24.12.2026:** PHP lint OK; dry-run бэкфилла выбрал пост 16.07.2026;
   ручной `--run` опубликовал `https://vk.ru/wall-244506301_4`; повторный запуск
   и seed-посты пропускаются по состоянию.
+- **Проверено 27.12.2026:** PHP lint OK; dry-run na100 выбрал 20 постов
+  (14 опубликованных + 6 отложенных); реальный `vk_mirror_na100_sync.php --run`
+  опубликовал 14 постов (`/wall-244523269_2…15`) и запланировал 6 отложенных
+  (`/wall-244523269_16…21`, 27–30.12); повторный запуск — «новых постов и
+  отложенных нет»; CTA `self`/`ainow` проверены синтетически.
 
 ## Состав
 
@@ -316,7 +344,8 @@ Gemini 3.5 Flash-Lite — 4871 знак и ошибку «LTE — долгоср
 | `zabava_pool_web.php` | защищённая web-обёртка только для zabava (`?s=<секрет>`, `&go=1`), не трогает другие каналы |
 | `stats_cron.php` | снимки статистики 4 каналов (02:00) |
 | `tg_mirror_lib.php` / `tg_mirror_backfill.php` | зеркало ainow → Telegram (текст, до 4000); fresh — по событию, backfill — 16:00, 1 пост/день; окно 16:00 также запускает VK-бэкфилл |
-| `vk_mirror_lib.php` / `vk_mirror_backfill.php` | зеркало ainow → VK (текст, CTA с двумя URL); fresh — хуки, backfill — 16:00, 1 пост/день |
+| `vk_mirror_lib.php` / `vk_mirror_backfill.php` | зеркало ainow/na100 → VK (текст, CTA с двумя URL, каналы и отдельные состояния); fresh — хуки, backfill ainow — 16:00, 1 пост/день; `vkmSyncAll('na100')` — все посты/отложенные |
+| `vk_mirror_na100_sync.php` | ручной запуск полного догона na100 (`--run`); по умолчанию DRY |
 | `tg-relay.php` | релей Telegram, живёт на `0s3.ru/tg-relay/` |
 | `na100_config.php` / `na100_validator.php` | конфиг и валидатор (digest/free-режимы) |
 | `bot1_webhook_template.php` | шаблон webhook бота `@se14808890_bot` (эксперимент newsbot) |
@@ -328,12 +357,12 @@ Gemini 3.5 Flash-Lite — 4871 знак и ошибку «LTE — долгоср
 | --- | --- |
 | 02:00 | `stats_cron.php` |
 | 06:30 | `morning_prepare.php` |
-| 07:00 | `morning_publish.php --channel ainow` (+ свежий VK-пост текстом) |
-| 12:00 | `post_cron.php` (Format 1 + хук дневного Deep Dive; + свежий VK-пост текстом) |
-| 16:00 | `tg_mirror_backfill.php` (1 старый пост в Telegram + 1 старый пост в VK) |
-| 19:30 | `post_cron.php` (посты плана ainow, zabava; для zabava без поста плана — пул-автоповтор `zabava_autorepost.php`; + свежий VK-пост текстом) |
-| 20:00 | `post_cron.php` (catden) |
-| 21:01 | `post_cron.php` (серия ainow; + свежий VK-пост текстом) |
+| 07:00 | `morning_publish.php --channel ainow` (+ свежий VK-пост ainow текстом; + догон/планирование na100 → VK) |
+| 12:00 | `post_cron.php` (Format 1 + хук дневного Deep Dive; + свежий VK-пост ainow текстом; + догон/планирование na100 → VK) |
+| 16:00 | `tg_mirror_backfill.php` (1 старый пост в Telegram + 1 старый пост ainow в VK + догон/планирование na100 → VK) |
+| 19:30 | `post_cron.php` (посты плана ainow, zabava; для zabava без поста плана — пул-автоповтор `zabava_autorepost.php`; + свежий VK-пост ainow текстом; + догон/планирование na100 → VK) |
+| 20:00 | `post_cron.php` (catden; + догон/планирование na100 → VK) |
+| 21:01 | `post_cron.php` (серия ainow; + свежий VK-пост ainow текстом; + догон/планирование na100 → VK) |
 | вт/чт 09:00 | `post_cron.php` (administrator) |
 
 Таблица времён — `docs/scheduled-tasks.md`.

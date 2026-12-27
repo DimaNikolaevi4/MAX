@@ -39,6 +39,18 @@ try {
     echo 'WARN vk-backfill: ' . $e->getMessage() . "\n";
 }
 
+// VK-зеркало na100: в окне 16:00 догоняем все неотзеркаленные посты и
+// планируем отложенные записи VK на ближайшие слоты MAX.
+try {
+    require_once __DIR__ . '/vk_mirror_lib.php';
+    $na100VkLines = vkmSyncAll('na100', $cfg['data_dir'], $dry);
+    foreach ($na100VkLines as $na100VkLine) {
+        echo 'VK na100: ' . $na100VkLine . "\n";
+    }
+} catch (Throwable $e) {
+    echo 'WARN vk-na100: ' . $e->getMessage() . "\n";
+}
+
 // История ainow: листаем страницами по 100 (from = «не новее метки»), иначе
 // при росте канала старейшие посты выпадают из выборки и бэкфилл их теряет.
 $messages = [];
