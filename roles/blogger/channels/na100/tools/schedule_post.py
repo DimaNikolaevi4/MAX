@@ -119,7 +119,7 @@ def main() -> int:
     if status == "published":
         raise SystemExit(f"{post_path.name}: уже опубликован (status: published)")
     if fm.get("scheduled_at"):
-        raise SystemExit(f"{post_path.name}: уже отложен ({fm['scheduled_at']})")
+        raise SystemExit(f"{post_path.name}: уже отложен ({fm.get('scheduled_at')})")
 
     if not a.no_check:
         res = format_core.check_post(post_path, channel=a.channel, fm=fm, text=text,
