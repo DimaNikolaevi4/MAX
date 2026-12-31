@@ -165,6 +165,10 @@ exit;
 /** Слот 12:00: сгенерировать (draft -> prepared) и опубликовать дневной Deep Dive. */
 function noonTryPublish(string $dataDir): void
 {
+    if (is_file($dataDir . '/na100/ainow_morning_noon_pause.json')) {
+        logLine('[noon] PAUSED: дневной пост ainow отключён до распоряжения владельца');
+        return;
+    }
     $today = date('Y-m-d');
     $file = $dataDir . '/na100/' . $today . '-noon.json';
     if (!is_file($file)) {
@@ -254,6 +258,11 @@ function runChannel(string $slug, array $conf, bool $isDry, string $dataDir): vo
                 // (morning_publish.php --label noon). Если он подготовлен или уже
                 // вышел, ручной Format 1 в тот же слот не публикуем — иначе два
                 // поста в одну минуту.
+                if ($slug === 'ainow' && $postTime === '12:00'
+                    && is_file($dataDir . '/na100/ainow_morning_noon_pause.json')) {
+                    logLine("$tag skip $name: слот 12:00 у ainow на паузе до распоряжения владельца");
+                    continue;
+                }
                 if ($slug === 'ainow' && $postTime === '12:00') {
                     $noonQueue = $dataDir . '/na100/' . $today . '-noon.json';
                     if (is_file($noonQueue)) {

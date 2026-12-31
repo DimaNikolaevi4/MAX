@@ -1347,6 +1347,12 @@ function mp_cover(string $path, array $titles, string $font): void
 }
 
 $cfg = na100_config();
+// Пауза утреннего (07:00) и дневного (12:00) выпусков ainow до распоряжения владельца:
+// наличие файла-флага останавливает подготовку и публикацию; для возобновления удалить файл.
+if (is_file($cfg['queue_dir'] . '/ainow_morning_noon_pause.json')) {
+    mp_log('PAUSED: подготовка утреннего и дневного ainow отключена до распоряжения владельца');
+    exit(0);
+}
 $label = '';
 $sourcesFile = '';
 foreach (($argv ?? []) as $i => $arg) {

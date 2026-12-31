@@ -276,6 +276,10 @@ function np_normalize_cta(string $text, array $cfg): string
 // ==================== MAIN ====================
 
 $cfg = na100_config();
+if (is_file($cfg['queue_dir'] . '/ainow_morning_noon_pause.json')) {
+    np_log('PAUSED: подготовка дневного ainow отключена до распоряжения владельца');
+    exit(0);
+}
 $today = date('Y-m-d');
 $noonFile = $cfg['queue_dir'] . '/' . $today . '-noon.json';
 $report = [];

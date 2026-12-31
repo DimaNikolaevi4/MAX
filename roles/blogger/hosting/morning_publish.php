@@ -91,6 +91,10 @@ foreach (($argv ?? []) as $i => $arg) {
     }
 }
 $suffix = $label === '' ? '' : '-' . $label;
+if ($channel === 'ainow' && is_file($cfg['queue_dir'] . '/ainow_morning_noon_pause.json')) {
+    mp_publish_log('PAUSED: утренний и дневной посты ainow отключены до распоряжения владельца');
+    exit(0);
+}
 $queueFile = $cfg['queue_dir'] . '/' . $today . $suffix . '.json';
 $lockFile = $cfg['queue_dir'] . '/publish' . $suffix . '.lock';
 $stateFile = $cfg['state_file'];

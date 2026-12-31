@@ -20,6 +20,14 @@
    копия на хостинге `/0s3/blogger-data/style-guard.json`. После правки —
    залить по FTP и проверить `sync_check.py`.
 
+## Пауза утреннего и дневного ainow (31.12.2026)
+
+Флаг `/0s3/blogger-data/na100/ainow_morning_noon_pause.json` (JSON, файл существует = пауза)
+отключает подготовку и публикацию утреннего (07:00) и дневного (12:00) выпусков `ainow`.
+Проверяют флаг: `morning_prepare.php`, `morning_publish.php` (`--channel ainow`),
+`noon_prepare.php`, `post_cron.php` (`noonTryPublish` и `publish_time: 12:00` у ainow).
+Для возобновления достаточно удалить файл на хостинге. Слот 19:30 не затрагивается.
+
 ## Инцидент 13.12.2026
 
 При внедрении «Главной темы дня» боевой `morning_prepare.php` был перезаписан
