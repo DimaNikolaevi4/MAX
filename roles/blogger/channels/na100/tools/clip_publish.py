@@ -139,7 +139,8 @@ def main() -> int:
         print(f"FAIL: отправка не удалась: {err}")
         return 1
 
-    # GET-контроль
+    # GET-контроль. MAX отдаёт рендер (без markdown), поэтому сравниваем
+    # нормализованные тексты: снимаем **, ссылки, цитаты и схлопываем переводы.
     got_body, got_code = pv.http(f"/messages/{mid}", "GET", token=token)
     try:
         got = json.loads(got_body)
@@ -150,9 +151,18 @@ def main() -> int:
     got_text = b.get("text") or ""
     atts = b.get("attachments") or []
     types = [a.get("type") for a in atts]
+
+    def norm(s: str) -> str:
+        import re
+        s = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", s)   # [текст](url) -> текст
+        s = s.replace("**", "").replace("`", "")
+        s = re.sub(r"(?m)^>\s?", "", s)                  # маркер цитаты
+        s = re.sub(r"\n+", "\n", s)                      # схлопываем переводы
+        return s.strip()
+
     checks = {
         "видео на месте": "video" in types,
-        "текст совпадает": got_text == text,
+        "текст совпадает": norm(got_text) == norm(text),
         "CTA-ссылка в разметке": any(
             m.get("type") == "link" and m.get("url") == "https://max.ru/channel_na100"
             for m in (b.get("markup") or [])),
